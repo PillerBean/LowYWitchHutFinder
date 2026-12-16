@@ -1,0 +1,6 @@
+﻿<RCC>
+    <qresource prefix="/">
+        <file>styles.qss</file>
+        <file>app.png</file>
+    </qresource>
+</RCC>
