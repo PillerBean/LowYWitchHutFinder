@@ -1,0 +1,3 @@
+[submodule "reference/cubiomes"]
+	path = reference/cubiomes
+	url = https://github.com/xpple/cubiomes.git

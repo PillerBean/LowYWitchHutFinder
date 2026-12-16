@@ -1,0 +1,27 @@
+# Build trees
+/build/
+/build-*/
+/out/
+/dist/
+/_oracle/
+CMakeUserPresets.json
+
+# IDE / compiler state
+.vs/
+.vscode/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+compile_commands.json
+
+# Runtime artifacts
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# Local reverse-engineering / scratch material (never part of the repository)
+/_scratch/
+/_ref_*/
