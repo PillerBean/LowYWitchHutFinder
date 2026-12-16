@@ -25,8 +25,9 @@ Local adaptation notes for the port are in
 
 The desktop UI is built with Qt 6.11.2 (Widgets, Core, Gui, Linguist tools). Qt is
 available under LGPLv3 / GPLv3 / commercial licenses. Binary distributions of this
-application ship Qt's dynamic libraries; see `licenses/Qt-LGPLv3.txt` and the Qt
-documentation for the applicable terms.
+application ship Qt's dynamic libraries; see `licenses/Qt-LGPLv3.txt` (which
+incorporates `licenses/GPLv3.txt` by reference) and the Qt documentation for the
+applicable terms.
 
 ## Other
 
