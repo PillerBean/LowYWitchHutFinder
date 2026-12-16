@@ -23,7 +23,7 @@
 | 平台 | Windows 10/11 x64；MSVC + Qt 6.11.2 构建 |
 | 许可 | 原创代码 PolyForm Noncommercial 1.0.0；算法参考 cubiomes（MIT） |
 
-**状态：** v0.1.0 尚未正式发布（unreleased），开发分支 `feat/v0.1-minimal`；当前以源码构建 / 本地打包为主。
+**状态：** v0.1.0 开发快照（已合并至 `main`，未上传 GitHub Release 资产）；当前以源码构建 / 本地打包为主。
 
 ## v0.1 做什么、不做什么
 

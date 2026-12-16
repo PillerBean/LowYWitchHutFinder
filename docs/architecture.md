@@ -1,6 +1,6 @@
 # 架构与目录约定
 
-> 适用版本：**v0.1.0**（`feat/v0.1-minimal`，2026-12-16）。本文件描述当前实际实现，与 [requirements.md](requirements.md)、[verification.md](verification.md) 配套。设计决策记录见 [docs/adr/](adr/)。
+> 适用版本：**v0.1.0**（2026-12-16）。本文件描述当前实际实现，与 [requirements.md](requirements.md)、[verification.md](verification.md) 配套。设计决策记录见 [docs/adr/](adr/)。
 
 ## 1. 产品边界
 
