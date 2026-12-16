@@ -450,8 +450,20 @@ void MainWindow::onStartClicked() {
     std::int64_t seed = 0;
     const QString text = seedEdit_->text();
     if (!parseSeed(text.toStdString(), seed)) {
+        // Never leave a previous seed's results on screen under a new, invalid
+        // seed value: clear them before showing the validation error.
+        hits_.clear();
+        lastProgress_ = SearchProgress{};
+        state_ = UiState::Idle;
+        table_->clearContents();
+        table_->setRowCount(0);
         errorKey_ = QStringLiteral("error.invalidSeed");
         refreshError();
+        refreshButtons();
+        refreshProgress();
+        refreshStatus();
+        refreshCount();
+        refreshEmptyState();
         seedEdit_->setFocus();
         seedEdit_->selectAll();
         return;
@@ -548,6 +560,8 @@ void MainWindow::onLanguageChanged(int index) {
     } else {
         errorKey_ = QStringLiteral("error.translation");
         refreshError();
+        // Roll the visible selection back to the language that is still loaded.
+        populateLanguageCombo();
     }
 }
 

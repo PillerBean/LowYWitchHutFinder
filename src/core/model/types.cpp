@@ -20,8 +20,9 @@ std::int64_t regionCount(const SearchConfig& config) {
     if (config.regionMaxX < config.regionMinX || config.regionMaxZ < config.regionMinZ) {
         return 0;
     }
-    return static_cast<std::int64_t>(config.regionMaxX - config.regionMinX + 1) *
-           static_cast<std::int64_t>(config.regionMaxZ - config.regionMinZ + 1);
+    // Cast before subtracting so even extreme invalid inputs cannot overflow int.
+    return (static_cast<std::int64_t>(config.regionMaxX) - config.regionMinX + 1) *
+           (static_cast<std::int64_t>(config.regionMaxZ) - config.regionMinZ + 1);
 }
 
 bool validateSearchConfig(const SearchConfig& config, std::string* reason) {
@@ -38,6 +39,9 @@ bool validateSearchConfig(const SearchConfig& config, std::string* reason) {
     }
     if (config.lowYThreshold < -64 || config.lowYThreshold > 320) {
         return fail("lowYThreshold out of range");
+    }
+    if (config.threads < 0) {
+        return fail("threads must be >= 0 (0 means auto)");
     }
     return true;
 }

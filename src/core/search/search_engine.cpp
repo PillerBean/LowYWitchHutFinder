@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <condition_variable>
 #include <cstdint>
 #include <exception>
 #include <mutex>
@@ -63,14 +64,30 @@ SearchOutcome runSearch(const SearchConfig& config,
     std::atomic<int> nextRow{minZ};
     std::atomic<std::int64_t> processed{0};
     std::atomic<int> hitCount{0};
-    std::atomic<int> activeWorkers{threadCount};
+    std::atomic<int> activeWorkers{0};
     std::atomic<bool> cancelSeen{false};
     std::atomic<bool> workerFailed{false};
+    std::atomic<bool> abortRequested{false};
     std::mutex resultsMutex;
     std::vector<SearchHit> results;
+    std::mutex doneMutex;
+    std::condition_variable doneCv;
 
     auto isCancelled = [&]() {
-        return cancelRequested != nullptr && cancelRequested->load(std::memory_order_relaxed);
+        return abortRequested.load(std::memory_order_relaxed) ||
+               (cancelRequested != nullptr && cancelRequested->load(std::memory_order_relaxed));
+    };
+
+    auto reportProgress = [&](const SearchProgress& p) {
+        if (!onProgress) return;
+        try {
+            onProgress(p);
+        } catch (...) {
+            // A throwing progress callback must not unwind through joinable
+            // worker threads. Treat it as a search failure and stop workers.
+            workerFailed.store(true, std::memory_order_relaxed);
+            abortRequested.store(true, std::memory_order_relaxed);
+        }
     };
 
     auto worker = [&]() {
@@ -110,21 +127,50 @@ SearchOutcome runSearch(const SearchConfig& config,
         } catch (...) {
             workerFailed.store(true, std::memory_order_relaxed);
             cancelSeen.store(true, std::memory_order_relaxed);
+            abortRequested.store(true, std::memory_order_relaxed);
         }
-        activeWorkers.fetch_sub(1, std::memory_order_release);
+        if (activeWorkers.fetch_sub(1, std::memory_order_acq_rel) == 1) {
+            // Wake the coordinator immediately; do not make short searches pay
+            // for an unconditional progress-tick sleep.
+            std::lock_guard<std::mutex> lock(doneMutex);
+            doneCv.notify_all();
+        }
     };
 
     std::vector<std::thread> threads;
     threads.reserve(static_cast<std::size_t>(threadCount));
     for (int i = 0; i < threadCount; ++i) {
-        threads.emplace_back(worker);
+        activeWorkers.fetch_add(1, std::memory_order_acq_rel);
+        try {
+            threads.emplace_back(worker);
+        } catch (...) {
+            activeWorkers.fetch_sub(1, std::memory_order_acq_rel);
+            workerFailed.store(true, std::memory_order_relaxed);
+            abortRequested.store(true, std::memory_order_relaxed);
+            cancelSeen.store(true, std::memory_order_relaxed);
+            // If no worker was started there is nobody else to signal the
+            // coordinator; otherwise the already-running workers will stop
+            // after observing abortRequested.
+            if (activeWorkers.load(std::memory_order_acquire) == 0) {
+                std::lock_guard<std::mutex> lock(doneMutex);
+                doneCv.notify_all();
+            }
+            break;
+        }
     }
 
     // Coordinator loop: report throttled progress until all workers finish.
-    while (activeWorkers.load(std::memory_order_acquire) > 0) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(kProgressIntervalMs));
-        if (onProgress) {
-            onProgress(snapshotProgress(config, processed, hitCount));
+    // Workers signal doneCv so a fast search returns immediately.
+    {
+        std::unique_lock<std::mutex> lock(doneMutex);
+        while (activeWorkers.load(std::memory_order_acquire) > 0) {
+            const bool finished = doneCv.wait_for(
+                lock, std::chrono::milliseconds(kProgressIntervalMs),
+                [&]() { return activeWorkers.load(std::memory_order_acquire) == 0; });
+            if (finished) break;
+            lock.unlock();
+            reportProgress(snapshotProgress(config, processed, hitCount));
+            lock.lock();
         }
     }
     for (auto& t : threads) {
@@ -152,9 +198,7 @@ SearchOutcome runSearch(const SearchConfig& config,
     outcome.elapsedSeconds =
         std::chrono::duration<double>(std::chrono::steady_clock::now() - startTime).count();
 
-    if (onProgress) {
-        onProgress(outcome.progress);
-    }
+    reportProgress(outcome.progress);
     return outcome;
 }
 

@@ -60,8 +60,13 @@ Write-Host "==> Staging $appDir"
 Copy-Item -LiteralPath $exe -Destination (Join-Path $appDir "$appName.exe") -Force
 
 $windeployqt = Join-Path $qt "bin\windeployqt.exe"
-& $windeployqt --release --no-translations --no-system-d3d-compiler --no-opengl-sw --dir $appDir (Join-Path $appDir "$appName.exe")
-if ($LASTEXITCODE -ne 0) { throw "windeployqt failed ($LASTEXITCODE)." }
+$previousErrorAction = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+$deployOutput = & $windeployqt --release --no-translations --no-system-d3d-compiler --no-opengl-sw --dir $appDir (Join-Path $appDir "$appName.exe") 2>&1
+$deployCode = $LASTEXITCODE
+$ErrorActionPreference = $previousErrorAction
+$deployOutput | ForEach-Object { Write-Host $_ }
+if ($deployCode -ne 0) { throw "windeployqt failed ($deployCode)." }
 
 # External translations are copied separately and remain plain files on disk.
 $qmDir = Join-Path $BuildDir "i18n"
