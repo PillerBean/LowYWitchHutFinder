@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  core-tests:
+    name: Core build and tests (Windows / MSVC)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: Configure (core + tests; no Qt required)
+        run: cmake -S . -B build-ci -A x64 -DLYWH_BUILD_GUI=OFF -DLYWH_BUILD_TESTS=ON
+
+      - name: Build
+        run: cmake --build build-ci --config Release --parallel
+
+      - name: Run tests
+        run: ctest --test-dir build-ci -C Release --output-on-failure

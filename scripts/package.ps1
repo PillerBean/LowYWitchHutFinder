@@ -1,0 +1,116 @@
+<#
+.SYNOPSIS
+    Build (unless -SkipBuild) and stage a portable Windows x64 distribution.
+
+.DESCRIPTION
+    Output:
+      dist\LowYWitchHutFinder\LowYWitchHutFinder.exe   (portable folder)
+      dist\LowYWitchHutFinder-v0.1.0-win64.zip
+    The folder contains Qt DLLs/plugins, external i18n\*.qm, VC runtime DLLs,
+    README/LICENSE/NOTICES and docs\USAGE.md.
+#>
+[CmdletBinding()]
+param(
+    [switch]$SkipBuild,
+    [switch]$SkipTests,
+    [string]$QtPrefix = "",
+    [string]$BuildDir = ""
+)
+
+$ErrorActionPreference = "Stop"
+$root = Split-Path -Parent $PSScriptRoot
+if (-not $BuildDir) { $BuildDir = Join-Path $root "build" }
+
+if (-not $SkipBuild) {
+    $buildArgs = @{ SkipTests = $SkipTests; BuildDir = $BuildDir }
+    if ($QtPrefix) { $buildArgs.QtPrefix = $QtPrefix }
+    & (Join-Path $PSScriptRoot "build.ps1") @buildArgs
+    if ($LASTEXITCODE -ne 0) { throw "build.ps1 failed ($LASTEXITCODE)." }
+}
+
+function Find-QtPrefix {
+    param([string]$Requested)
+    $candidates = @()
+    if ($Requested) { $candidates += $Requested }
+    if ($env:QT_PREFIX) { $candidates += $env:QT_PREFIX }
+    $candidates += @("C:\Qt\6.11.2\msvc2022_64")
+    foreach ($c in $candidates) {
+        if ($c -and (Test-Path (Join-Path $c "bin\windeployqt.exe"))) { return $c }
+    }
+    throw "Qt with windeployqt was not found. Pass -QtPrefix."
+}
+
+$qt = Find-QtPrefix -Requested $QtPrefix
+$exe = Join-Path $BuildDir "bin\Release\LowYWitchHutFinder.exe"
+if (-not (Test-Path -LiteralPath $exe)) { throw "Executable missing: $exe. Build first." }
+
+$distRoot = Join-Path $root "dist"
+$appName = "LowYWitchHutFinder"
+$appDir = Join-Path $distRoot $appName
+if (Test-Path -LiteralPath $appDir) {
+    $resolved = (Resolve-Path -LiteralPath $appDir).Path
+    if (-not $resolved.StartsWith((Join-Path $distRoot ""), [System.StringComparison]::OrdinalIgnoreCase)) {
+        throw "Refusing to remove unexpected path: $resolved"
+    }
+    Remove-Item -LiteralPath $resolved -Recurse -Force
+}
+New-Item -ItemType Directory -Force -Path $appDir | Out-Null
+Write-Host "==> Staging $appDir"
+
+Copy-Item -LiteralPath $exe -Destination (Join-Path $appDir "$appName.exe") -Force
+
+$windeployqt = Join-Path $qt "bin\windeployqt.exe"
+& $windeployqt --release --no-translations --no-system-d3d-compiler --no-opengl-sw --dir $appDir (Join-Path $appDir "$appName.exe")
+if ($LASTEXITCODE -ne 0) { throw "windeployqt failed ($LASTEXITCODE)." }
+
+# External translations are copied separately and remain plain files on disk.
+$qmDir = Join-Path $BuildDir "i18n"
+if (-not (Test-Path $qmDir)) { throw "Missing compiled translations: $qmDir" }
+New-Item -ItemType Directory -Force -Path (Join-Path $appDir "i18n") | Out-Null
+Copy-Item -Path (Join-Path $qmDir "*.qm") -Destination (Join-Path $appDir "i18n") -Force
+
+# MSVC runtime (VC145 / VC143) for a portable folder without a VC++ redist install.
+$vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+$vsRoot = ""
+if (Test-Path $vswhere) {
+    $vsRoot = (& $vswhere -latest -products * -property installationPath 2>$null | Select-Object -First 1)
+}
+if (-not $vsRoot -and (Test-Path "D:\Visual Studio\Visual Studio")) { $vsRoot = "D:\Visual Studio\Visual Studio" }
+$redistRoot = if ($vsRoot) { Join-Path $vsRoot "VC\Redist\MSVC" } else { "" }
+$crtDirs = @()
+if ($redistRoot -and (Test-Path $redistRoot)) {
+    $crtDirs = Get-ChildItem -LiteralPath $redistRoot -Recurse -Directory -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '^Microsoft\.VC14\d\.CRT$' -and $_.FullName -match '\\x64\\' } |
+        Sort-Object FullName -Descending
+}
+if ($crtDirs.Count -gt 0) {
+    $crt = $crtDirs[0].FullName
+    Write-Host "==> VC runtime: $crt"
+    Copy-Item -Path (Join-Path $crt "*.dll") -Destination $appDir -Force
+} else {
+    Write-Warning "VC runtime redist folder not found; the package will rely on the system VC++ runtime."
+}
+
+# Documentation and licenses.
+foreach ($f in @("README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "CHANGELOG.md")) {
+    $p = Join-Path $root $f
+    if (Test-Path $p) { Copy-Item -LiteralPath $p -Destination $appDir -Force }
+}
+if (Test-Path (Join-Path $root "docs\USAGE.md")) {
+    New-Item -ItemType Directory -Force -Path (Join-Path $appDir "docs") | Out-Null
+    Copy-Item -LiteralPath (Join-Path $root "docs\USAGE.md") -Destination (Join-Path $appDir "docs") -Force
+}
+if (Test-Path (Join-Path $root "licenses")) {
+    Copy-Item -LiteralPath (Join-Path $root "licenses") -Destination $appDir -Recurse -Force
+}
+
+$version = "0.1.0"
+$zip = Join-Path $distRoot "$appName-v$version-win64.zip"
+if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
+Compress-Archive -Path (Join-Path $appDir "*") -DestinationPath $zip -CompressionLevel Optimal
+if (-not (Test-Path $zip)) { throw "Zip creation failed: $zip" }
+
+Write-Host "==> Portable folder: $appDir"
+Write-Host "==> Archive: $zip"
+Get-FileHash -Algorithm SHA256 -LiteralPath $zip, (Join-Path $appDir "$appName.exe") |
+    ForEach-Object { Write-Host ("    {0}  {1}" -f $_.Hash, $_.Path) }
