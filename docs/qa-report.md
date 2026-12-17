@@ -1,4 +1,4 @@
-# WitchFinder QA 与实测报告（v0.1 历史 + v0.2.0 + v0.3.0）
+# WitchFinder QA 与实测报告（v0.1 历史 + v0.2.0 + v0.3.0 + v0.3.1）
 
 > **版本导航**：第 1–11 节是 **v0.1.0**（2026-12-16，旧 `LowYWitchHutFinder` / Qt Widgets 路线）的历史 QA
 > 记录，原文保留不改；v0.1 的 11 点近似误差、对拍与核心结论继续有效（v0.2 核心搜索/精度逻辑未变）。
@@ -7,6 +7,9 @@
 > **WitchFinder v0.3.0**（2026-12-17 晚，Java 26.4/Bedrock 26.71 版本组、中心/半径/世界边界、Bedrock
 > 球壳覆盖、真实群系地图、早退优化、597 条 i18n）见文末 **「第三部分：WitchFinder v0.3.0 QA 与实测报告」**
 > （§23–§38）。
+> **WitchFinder v0.3.1**（2026-12-17 晚，Java 第三方精确档 LowYSwampHut 2.0.3、Bedrock pre-1.20.50
+> 96 格限制、地图矩形/绝对缩放/模拟距离 D 控件修复、642 条 i18n）见 **「第四部分：WitchFinder v0.3.1 QA 与实测报告」**
+> （§39–§53）。
 
 > 适用版本：**v0.1.0（近似模式）**，分支 `feat/v0.1-minimal`，QA 时 HEAD `08c038e`（工作区另含
 > docs-writer / Lead 的文档改动与 QA 新增的 `tests/**`、`benchmarks/**`、本报告）。日期：2026-12-16
@@ -1456,3 +1459,254 @@ robocopy .\build\bin\Release .\build-qa\app-snapshot /MIR /NFL /NDL /NJH /NJS /N
 `build-qa\v03-coverage-probe2.log`、`build-qa\benchmark-v03-latest.log` / `benchmark-results-v03.json`、
 `build-qa\v03-i18n-final5.log`、`build-qa\ui-shots-v03-final\`、`build-qa\dist-v03-unzip\`、
 `build-qa\dist-v03-shots\` 等，均为本地构建产物）。*
+
+---
+
+# 第四部分：WitchFinder v0.3.1 QA 与实测报告（2026-12-17 晚）
+
+> 适用版本：**WitchFinder v0.3.1**（Java 第三方精确低 Y 档 + Bedrock pre-1.20.50 96 格限制 + 地图/缩放/模拟距离 UI 修复）；
+> 分支 `fix/v0.3.1-map-controls`；QA 时 HEAD `afbc6b4`（v0.3.0 合并点）+ 未提交 v0.3.1 工作树；
+> 最终 GUI 构建 `2026-12-17 20:58:17`（exe 4,891,136 B，SHA-256 `5202768B8AC82D0A498B9CCD2E45E2E30963ECA5329EC8ADB88F80983DD940B9`）；
+> 最终 dist 重打包 `2026-12-17 21:10:42`（zip SHA-256 `3B45EA817801F3BD0510A8472545E8A2C6E83B70B04F9272187871C5731EA249`，以 QA 独立解压核验为准）。
+>
+> **v0.3.1 范围**：① Java 1.21.5/1.21.6–26.1.2/26.2/26.3 自动走 MIT **LowYSwampHutFinderBase 2.0.3** 精确档
+> （`SearchHit::approxY` 承载 exact footprint avg_y；默认 26.4 仍近似）；② Bedrock 1.16–1.17.41 / 1.18 / 1.19
+> 三整组在 D≥6 时叠加 **chunk NW 中心(+7) 距玩家 ≤96 格**（MCPE-102197）限制，求解器精确并入；③ 地图矩形填满
+> 卡片、统一比例、绝对缩放限 **0.5–8.0 px/block**（fit 感知、减号在最小比例变暗禁用）；④ 模拟距离行去掉重复
+> D 与「范围 4–12」，4..12 刻度对齐滑块；⑤ 精度徽标/提示（第三方精确档 / 近似估算、精确 Y / 估算 Y）；
+> ⑥ i18n 597 → **642** 条。v0.1 §1–§11、v0.2 §12–§22、v0.3 §23–§38 历史记录保留不变。
+
+## 39. v0.3.1 结论摘要
+
+| 项目 | 结果 |
+|---|---|
+| 核心 `witchfinder_tests` | **通过**：**2479 checks**、exit 0、4.24 s（v0.3.0 的 1743 全保留；Java 精确档 2167 基础上 QA 追加 **+312** 个 96/fallback 断言） |
+| CTest | **2/2 通过**：`witchfinder_core_tests` 4.19 s；`witchfinder_bedrock_coverage_probe` **134 checks** / 5.73 s；总 9.93 s |
+| Java 第三方精确档 | `lowyExactSupported`: true=0(26.3)、1(26.2)、2(1.21.6–26.1.2)、3(1.21.5)；false=4(1.21.4)、5(1.21–1.21.3)、6(26.4 默认)；**11 参考点 26.2 exact 11/11**；默认范围 id0–3 均 1 hit `(15008, −54, −2784)`（exact Y −54）；id4/5/6 仍 `(15008, −55, −2784)`；exact 默认范围 **median 0.155 s / best 0.144 s**，26.4 近似 median 1.574 / best 1.455（≈**10×**）；seed 123456789 exact 0 hits |
+| Bedrock 96 格限制 | 仅 idx **7/8/9** 且 **D≥6**、非 legacy 启用：`floorDiv(x,16)*16+7` 的 NW 中心距 AFK 欧氏 **≤96（含端点）**，叠加 24–128+taxicab；D≤5/legacy/mixed idx10/modern 不启用。seed12345 r=30000：1.18 D8 → 149 huts / count1 / **AFK(−17129,12087)**；1.18 D5 → 149 / count1 / **(−4848,−29888)**；1.19 D8 → 99 / 1 / (−4633,−29849)；1.16 D8 → 307 / 1 / (−28569,−11225)；1.21.60/mixed 1.20/26.60 D8 → 99 / 1 / (−4896,−29888) 不变；legacy 1.14 → 308 / 1 / (−30000,−8477) 不变 |
+| 地图 / 缩放 / D | MapPanel 矩形 `plotX=0, plotY=4, plotW=width, plotH=height−8`；`minScale=min(0.5,fitScale)`、`maxScale=max(8.0,fitScale)`；atMinScale 减号 0.62 且不响应；wheel 1.25、atFit 禁平移、resetView 回 fit。D 行单标签 `模拟距离 D = N`、无「范围 4–12」、9 个刻度 4..12 按 `simTickX` 对齐。静态 22 项 + 截图验证；**zoom 点击/滚轮为静态审阅，非 CUA 输入级** |
+| i18n | 最终 **642 条**（QML 751 calls / C++ 59 calls / 唯一 642）；三 `.ts` 各 642、missing 0 / unused 0、zh_CN==源、en 无 CJK、QML 32 + C++ 22 占位全匹配、probe 三语 642 keys 0 mismatch；`.qm` en **134,915** / zh_CN **90,017** / zh_TW **90,093** B；build/dist/extracted 与新鲜 lrelease 字节相同 → **25/25 checks PASS**（打包前仅 dist 旧 597-key qm 为 1 FAIL，重打包后已复核；§46/§49） |
+| UI 静态审阅 | **73 checks PASS**（v0.3 的 51 + 22 项 v0.3.1：exact 映射/提示/分发、MapPanel 矩形与缩放限、D 刻度、96 hint/接线） |
+| UI env smoke | **52/52 场景 exit 0、368 checks 全 PASS**（344.1 s；stderr/stdout 全空；52 PNG 有效且两两不同；48×1280×860 + 4×1000×650；147,519–347,685 B）；含 exact/approx 徽标、1.18/1.19 D8 96、1.18 D5 对照、mixed 1.20 hint、max-range 地图、exact/96 英文版 |
+| 性能（benchmark） | **60 checks PASS，14.9 s**；exact median 0.155 / best 0.144 vs 26.4 近似 median 1.574 / best 1.455（约 10×）；no-hit exact 0.111/0.122；缩放 160k 1/4/12T = 1.484/0.447/0.241 s；Bedrock D4 0.773 s / D8 0.794 s / r30k D8 0.016 s；**96 case 0.013 s / 149 huts / count1 / AFK(−17129,12087)** |
+| 打包验证 | **通过**：最终 zip **40,660,724 B / SHA-256 `3B45EA81…EA249` / 21:10:42**；**1,441 files**；exe `5202768B…40B9`、Bedrock DLL `45FA4EB1…8F38`、642-key `.qm`（134,915/90,017/90,093 B）与 build/新鲜 lrelease 相同；README 85,774 B 等文档与根一致；**13 张 docs 图**在包内；独立解压 19 场景全 PASS；`test_i18n.ps1` **25/25 PASS**（§49） |
+| 阻断性缺陷 | 当前覆盖范围内**未发现**应用逻辑级阻断缺陷；残余风险见 §50（精确档 26.3 近似、mixed 1.20 子集 96 未建模、D=5 口径、96 模型口径、大簇启发式、无官方 oracle/BDS 等） |
+| 发布建议 | **建议发布 v0.3.1**（main + tag；不传 Release）。必须保留“精确档=第三方 LowYSwampHut 2.0.3 的精确 footprint 模型、非官方 oracle”“26.3 沿用 btree262 属近似”“96 仅整组 idx7–9 D≥6、mixed 1.20 子集未建模”等 caveats |
+
+## 40. 环境、构建与 QA 资产（v0.3.1）
+
+| 项 | 值 |
+|---|---|
+| 日期 | 2026-12-17 晚（Asia/Shanghai，v0.3.1 轮） |
+| OS / CPU / RAM | Windows 11 10.0.26300 x64；AMD Ryzen 5 5600 6C/12T；15.9 GB |
+| 编译器 / CMake / Qt | MSVC 19.51.36257（toolset 14.51.36231）；CMake 4.3.1-msvc1；Qt 6.11.2 msvc2022_64 |
+| 分支 / 起点 | `fix/v0.3.1-map-controls`；v0.3.0 合并点 `afbc6b4` + 未提交 v0.3.1 工作树 |
+| 第三方精确档 | `third_party/lowyswamphut/`（LowYSwampHutFinderBase **2.0.3**，commit `89df28b501c5adc7e9d62cbb2d593acee7caf427`，MIT；静态库 `WitchFinderLowYSwampHut`，Bedrock DLL 不链接它）；`licenses/lowyswamphut-MIT.txt` + `docs/THIRD_PARTY_NOTICES` 记录 |
+| 独立构建 | `build-qa`（重新 configure；GUI OFF、tests ON；`WITCHFINDER_BUILD_GUI=OFF`、`WITCHFINDER_BUILD_TESTS=ON`；构建 core/tests/DLL/coverage probe） |
+| 最终 GUI | `2026-12-17 20:58:17`（`build\bin\Release\WitchFinder.exe`；**4,891,136 B**；SHA-256 `5202768B8AC82D0A498B9CCD2E45E2E30963ECA5329EC8ADB88F80983DD940B9`）；最终 dist `2026-12-17 21:10:42` |
+| CTest | `witchfinder_core_tests` 4.19 s + `witchfinder_bedrock_coverage_probe` 5.73 s（**134 checks**）→ 2/2 Passed，总 **9.93 s** |
+| QA 资产 | `build-qa\v031-core-run4.log`、`v031-coverage-probe2.log`、`benchmark-v031.log` / `benchmark-results-v031.json`、`v031-i18n-run5.log`、`v031-ui-static-run3.log`、`ui-shots-v031-final\`、`v031-ui-smoke-final2.log`、`dist-v031-*`；均为本地构建产物 |
+| 边界 | QA 未改 `src/**`、`CMakeLists.txt`、`i18n/**`、`scripts/**`、README/docs 其它；仅改 `tests/**`、`benchmarks/**`、`docs/qa-report.md` |
+
+## 41. Java 第三方精确档（LowYSwampHut 2.0.3）
+
+- **映射（`lowyExactSupported`）**：id0 **26.3**、id1 **26.2** → 上游 `V26_2_26_3`（btree262）；id2 **1.21.6–26.1.2**、id3 **1.21.5** → `V1_19_TO_26_1`（btree215）；id4 **1.21.4**、id5 **1.21–1.21.3**、id6 **26.4（默认）** → false（cubiomes 近似）。所有 Bedrock id 及未知 id → false。
+- **运行时分发**：`runSearch()` 对 `Platform::Java && lowyExactSupported(versionId)` 自动调用 `runLowyExactSearch()`；`runLowyExactSearch` 对不支持组返回 `InvalidConfiguration`；`SearchHit::approxY` 在精确档承载上游 `avg_y`（精确 footprint 平均高度，含含水层/雕刻层/真实群系门），Java 行仍按 (Y,x,z) 排序、原 bounds 过滤/进度/取消/异常契约保留。
+- **11 参考点（M33Galaxy/LowYSwampHut README §4.2，26.2/id1）**：exact **11/11**（全部 Y/x/z 精确），11 次单区域搜索约 0.14 s（含一次性初始化）。
+- **默认范围（centre 0,0 r=262144，1,050,625 区域，12T auto）**：id0/1/2/3 各 1 hit `(15008, −54, −2784)`；id1 11 点之外，log 实测 0.118–0.140 s（本轮 core：0.125/0.140/0.129/0.118 s）。**id4/5/6 单区域同一命中仍为 Y −55（`(15008,−55,−2784)`）**，即 fallback 组未误走精确档。
+- **单区域 fallback 断言（QA 新增）**：centre(15008,−2784) r=0 → id0–3 命中 Y −54；id4–6 命中 Y −55；每项 1 region/1 hit；`lowyExactSupported(id)` 与 id≤3 完全一致。
+- **确定性/取消/异常**：1T vs 4T 同 hit；预取消 cancelled、processed=0；中途中止（大范围 16,785,409 区域）取消→等待 0.007 s、processed 介于 0/total；progress 回调抛异常 → `InternalError`（非 cancelled、非 completed、hits 空）；progress 串行不重叠；原点过滤（扫描整 region 但只保留命中位于有效 bounds 内，progress.hits=过滤后）。
+- **性能（见 §45）**：exact 默认范围 median **0.155 s** / best **0.144 s**；26.4 近似 median **1.574 s** / best **1.455 s**（≈10×）；exact no-hit 0.111–0.130 s。
+- **Caveats（必须保留）**：
+  - **26.3 属于“精确档”但上游 2.0.3 无独立 26.3 树**，复用 `biome_tree_262.h`（V26_2_26_3）→ **对 26.3 仍属近似**；UI 精确档提示已写明「26.3 沿用上游 26.2–26.3 参数树，属近似」。
+  - **26.4（默认）、1.21.4、1.21–1.21.3 仍为 cubiomes 近似**（26.4 的 ice caves/distance 变化未被上游 2.0.3 覆盖），默认 26.4 命中仍 Y −55；UI 显示“近似估算”并提示精确档支持组。
+  - 1.21.6–26.1.2 / 1.21.5 走上游 `V1_19_TO_26_1` 分支（btree215）；**无官方 26.x oracle、无真实游戏生成对拍**；“exact”指上游低 Y 引擎的精确 footprint 平均高度模型（Normal 世界），不是 Mojang 官方保证。Bedrock 全组不走此档。
+  - QA 只验证了 11 公开参考点 + 默认范围 + 单区域 fallback + 取消/确定性/边界；未穷举所有种子。
+
+## 42. 地图矩形 / 绝对缩放 / 模拟距离 D（UI 回归）
+
+**MapPanel 矩形化**
+- `readonly plotX=0, plotY=4, plotW=max(1,width), plotH=max(1,height−8)`；`aspect=plotW/plotH`；`fitSpanZ=max(searchSpanZ, searchSpanX/aspect)`、`fitSpanX=fitSpanZ*aspect`；`worldToX/Y = plotX/Y + plotW/H/2 + (world−curC)*pxPerBlock`；网格、球壳/覆盖标记、命中、点击、浮层与缩放均按该矩形（静态检查 + 截图）。
+- 截图目检：v0.3.1 的 43/46/48/49/50 等地图填满整张地图卡（不再留左右方形空白），坐标轴/图例/标记/缩放读数位置正确；50 最大范围 fit 时矩形完整；旧 42 场景 01/02/03/34/35 等地图仍正常。
+- **缩放限**：`fitScale=plotH/fitSpanZ`；`minScale=min(0.5, fitScale)`、`maxScale=max(8.0, fitScale)`（fit 永远在范围内；大范围 fit 是最远；小范围最远可到 0.5 px/block）；`zoomBy` clamp 到 [minScale,maxScale]；落回 fit ±0.5% 自动 resetView；`atMinScale = pxPerBlock ≤ minScale*1.001` → 减号 0.62 透明度/不响应/Arrow 光标，`atMaxScale` 类似；wheel 1.25×/档；atFit 时禁止平移；focus 不越出 fit；resetView 恢复 fitSpan。
+- **限制**：无 CUA → **未做真实鼠标点击 +/-、滚轮、拖动、fit 按钮的输入级测试**；缩放逻辑由 22 项静态断言 + 截图中的 fit 初始状态验证。缩放边界（0.5/8.0、小范围 fit）在代码层验证，未逐档实拍。
+
+**模拟距离 D 行**
+- 单行 `模拟距离 D` + `= N`（不再出现 `D  D = 8` 重复、不再有「范围 4–12」）；Slider `from:4 to:12 stepSize:1 snapMode:SnapAlways`；`Repeater model:[4..12]` 九刻度由 `simTickX(modelData)` 对齐滑块 handle 中心。
+- 截图 46（D8）与 48（D5）可见 handle 正对 8 / 5，4 在左端、8 居中、12 在右端；46 提示 `球壳 24–128 格 · 模拟距离 8 区块（区块 taxicab ≤7） · chunk 中心(+7) 距玩家 ≤96 格限制已建模`，48 提示无 96 后缀且显示 `taxicab ≤4`；49 mixed 显示 `1.20.50 前 D≥6 的 96 格限制未建模`。
+- 同轮修复/保留：MapPanel info pill 的 `精确 Y`/`估算 Y` 条件化（v0.3.1 最后补的 key）、SearchPage 传 `javaExact`；v0.3.0 英文 1000×650 的 About/页签截断整体保持修复（29/30 复检，长说明仍用省略号）。
+
+## 43. Bedrock pre-1.20.50 96 格限制（MCPE-102197）
+
+**模型与接线**
+- `kPre12050HorizontalRadius = 96`；`BedrockSpawnModel::pre12050HorizontalLimit`；仅 **idx 7 (1.16–1.17.41)、8 (1.18)、9 (1.19)** 三整组、**D≥6**、非 legacy 时为 true；`bedrockGroupUsesPre12050HorizontalLimit(idx)` 与 `bedrockSpawnModel(legacy, simDistance, flag)` 统一规则；`search_engine` 按 `bedrockIndex 7..9` 传 flag；`qml_bridge` 的 `resolveBedrockSpawnModel`/`bedrockSpawnHint` 同规则；coverage 求解器直接在 `coversHut`/候选枚举/剪枝中并入 **hut chunk 的 NW 中心 block `(floorDiv(x,16)*16+7, floorDiv(z,16)*16+7)` 到 AFK 中心的欧氏距离 ≤96（含端点）**，不是有效半径近似；D≤5、legacy、modern 组不加。
+- 模型叠加：仍要求 24≤距 hut 欧氏≤128（D>4 时）且 chunk taxicab≤D−1；96 在此之上。D=4 仍 24–44；D=5 仍 128+taxicab4（不套 96）；D 6..12 套用；legacy 仍 24–54 忽略 D 与 96。
+- `bedrockSpawnHint`：idx7–9 且 D≥6 追加 `chunk 中心(+7) 距玩家 ≤96 格限制已建模`；idx7 仍带 `1.16.100 前为近似`；idx10（1.20–1.21.44）D≥6 追加 `1.20.50 前 D≥6 的 96 格限制未建模`；D≤5/legacy/modern 无 96 文案；UI 截图为证（46/47/48/49/36）。
+
+**直接 solver 边界（QA 新增）**
+- D8+96，hut(0,0) → chunk(0,0) → NW(7,7)：center **(103,7)** 距 NW 恰 96 且 24..128/taxicab7 → valid；**(104,7)** 97 → invalid（无 96 时 valid）；**(−89,7)** valid / **(−90,7)** invalid；**(−104,0)** 无 96 valid、有 96 invalid（距 NW sqrt(12370)>96）；D5 模型 pre flag=false（同一 96 caller flag 被忽略）。
+- 负 chunk：hut(−17,−17) → chunk(−2,−2) → NW(−25,−25)：**(71,−25)** valid / **(72,−25)** invalid（无 96 valid）。全部通过，端点含入。
+
+**`runSearch` 集成（seed 12345，r=30000，13,924 regions，12T）**
+
+| id / 组 | D | totalHuts | count | AFK 中心 | 覆盖 hut | AFK→NW 中心 | 结果 |
+|---|---|---|---|---|---|---|---|
+| 108 1.18 | 8 | 149 | 1 | **(−17129,12087)** | (−17032,12088) | **96（恰端点）** | 96 生效 |
+| 108 1.18 | 6 | 149 | 1 | (−17120,12080) | — | ≤96 | 96 生效（D≥6） |
+| 108 1.18 | 5 | 149 | 1 | **(−4848,−29888)** | (−4776,−29880) | 71.3 | 96 不生效（D<6） |
+| 107 1.19 | 8 | 99 | 1 | **(−4633,−29849)** | (−4536,−29848) | **96（恰端点）** | 96 生效 |
+| 109 1.16–1.17.41 | 8 | 307 | 1 | **(−28569,−11225)** | (−28472,−11224) | **96（恰端点）** | 96 生效 |
+| 104 1.21.60–26.13 | 8 | 99 | 1 | (−4896,−29888) | (−4776,−29880) | 119.2 | modern 不变 |
+| 106 mixed 1.20–1.21.44 | 8 | 99 | 1 | (−4896,−29888) | (−4776,−29880) | 119.2 | 未建模（整组 modern） |
+| 100 26.60–26.71 | 8 | 99 | 1 | (−4896,−29888) | (−4776,−29880) | 119.2 | 不变 |
+| 110 1.14 legacy | 8 | 308 | 1 | (−30000,−8477) | (−29992,−8424) | — | 24–54，96 不套 |
+
+- 断言：D8 与 D5 中心不同（同一 1.18 组同 149 huts/同 count1）；D6 与 D5 不同；D8 与 D6 不同；1.19/1.16 与 modern 不同；104/106/100 完全相同；110 仍 outer54/taxicab0/legacy；三种 96 命中点 AFK→NW 距离平方恰为 9216（端点含入的直接证据）。
+
+## 44. 核心回归、探针与 CTest（v0.3.1）
+
+- **`witchfinder_tests` 2479 checks, exit 0, 4.24 s**（`v031-core-run4.log`）。2167 个 v0.3.1 原有用例（含 1743 v0.3 保留 + 424 Java 精确档/上游向量等）全保留；QA 追加 **312** 个检查：`testV031Bedrock96AndJavaFallback`（96 模型/映射 40+、直接 solver 14 边界组、9 个 runSearch 集成 case、现代/legacy 对照、Java 7 组单区域 fallback）。
+- **coverage probe 134 checks, 0 fail, 5.73 s**（`v031-coverage-probe2.log`；v0.3 的 72 保留，新增 62：96 谓词、615 brute pre12050 0 mismatch、边界/组合/取消/性能等）。
+- **CTest 2/2**：core 4.19 s + probe 5.73 s；总 **9.93 s**；`--output-on-failure` 无失败。
+- 其他 v0.3 回归继续通过：26.4 11 点 exact 8/11、within1 10/11、within10 11/11、#11 −9；默认命中 `(15008,−55,−2784)`；线程一致性/排序/取消/SearchJob；版本组 24（7 Java + 17 Bedrock）；边界/裁剪；生物群系调色板/网格。详情见 §27、§29。
+
+## 45. 性能基准（v0.3.1）
+
+命令：`.\benchmarks\benchmark.ps1 -JsonPath .\build-qa\benchmark-results-v031.json`（**60 checks PASS，14.9 s**，`benchmark-v031.log`；**本机同轮有 Lead/UI 构建/截图/翻译并行，未绑核，仅同机参考**）。
+
+| 场景 | v0.3.0 参考 | v0.3.1 实测 |
+|---|---|---|
+| Java 26.4 近似默认，12T×3 | 1.418 / 1.503 / 1.499（best 1.418、median 1.499） | **1.455 / 1.574 / 1.765 s**（best **1.455**、median **1.574**；≈0.67–0.72 M 区域/s） |
+| Java 26.4 no-hit 123456789，12T×3 | 1.553/1.550/1.401（best 1.401、median 1.550） | **1.480 / 1.530 / 1.588 s**（best 1.480、median 1.530） |
+| **Java 26.2 exact 默认，12T×3**（新） | — | **0.155 / 0.156 / 0.144 s**（best **0.144**、median **0.155**；≈6.8–7.3 M 区域/s）；1 hit `(15008,−54,−2784)` |
+| **Java 26.2 exact no-hit，12T×3**（新） | — | 0.130 / 0.122 / 0.111 s（best 0.111、median 0.122；0 hits） |
+| 一致性 patch（1,600 区域，threshold 320）1/4/12T | 0.034/0.011/0.010 | 0.033 / 0.011 / 0.012 s（均 33 hits） |
+| 缩放 160k 区域 1/4/12T | 1.412/0.414/0.222 | 1.484 / 0.447 / 0.241 s（speedup 3.32× / 6.16×） |
+| tiny centre r=0（1 区域） | 0.002/0.001/0.001 | 0.002 / 0.001 / 0.001 s |
+| Bedrock D4 默认（8110 huts） | 0.657 s | 0.773 s（1.36 M 区域/s；8110 huts / count1） |
+| Bedrock D8 默认 | 0.686 s | 0.794 s（1.32 M 区域/s；8110 / count2 / AFK(−79984,−12000)） |
+| Bedrock D8 r=30000 | 0.015 s | 0.016 s（0.87 M 区域/s；99 huts / count1 / AFK(−4896,−29888)） |
+| **Bedrock 96：1.18 r30k D8**（新） | — | **0.013 s**；149 huts / count1 / **AFK(−17129,12087)** |
+| **Bedrock 1.18 D5 对照**（新） | — | 0.012 s；149 huts / count1 / **(−4848,−29888)** |
+| **Bedrock modern 1.21.60 D8**（新） | — | 0.012 s；99 huts / count1 / (−4896,−29888) 不变 |
+
+- **精确档 vs 近似**：exact median 0.155 s vs 26.4 median 1.574 s ≈ **10.2×**（best 1.455/0.144 ≈ 10.1×）；同轮实测，远低于 v0.3.0 的 1.5 s 量级。
+- 说明：v0.3.1 的 26.4 近似 / Bedrock 数值比 v0.3.0 列略慢（同代码、并行任务更多）；不作“性能回退”，只引用同轮相对值。docs/README 采用的 approx 基准 1.455–1.574 / exact 0.144–0.155 即本表。其余 v0.3.0 性能结论（热路径 early-stop、仅 footprint 采样）不变。
+
+## 46. i18n（642 条，v0.3.1 最终）
+
+- 源提取：**29 个 QML / 751 处** `qsTranslate("WitchFinder", "...")` + C++ **59 处** `I18n::t("...")`（`qml_bridge.cpp`）全 literal；唯一 **642 条**（v0.3.0 597 → 641（净增 44，round-2）→ 642（最后补 `精确 Y`）；比 597 多 45 条净新源、旧 22 条不再引用）。
+- 三 `.ts` 各 **642**、key 集合一致、单一 context、**missing 0 / unused 0**、zh_CN==源（0 mismatch）、en 无 CJK（4 条与源相同：`GitHub-only`、`Java`、`WitchFinder v`、`Y ≤ −40`；zh_TW 76 条相同）；占位符集合/连续性通过；C++ 22 条 + QML 32 条带占位消息的 `.arg()` 链全部匹配（QA 扩展了三元 `(cond ? qsTranslate(...) : qsTranslate(...)).arg(x)` 的共享链识别）。
+- **lrelease**：en **134,915 B**、zh_CN **90,017 B**、zh_TW **90,093 B**（exit 0）；`build\bin\Release\i18n` 与新鲜编译字节相同；`tests/i18n_probe` → `I18N PROBE PASSED`（三语各 642 keys、0 mismatch、0 empty）；exe 未内嵌长译文（外部 `.qm` 唯一来源）；GUI 窗口的原文/英文/繁中在 smoke 中核对（43/45/46/49/51/52）。
+- 新 key 覆盖：精确档/近似档提示与徽标、精确 Y / 估算 Y、开始日志「精确档 LowYSwampHut · 精确 Y ≤」、96 hint（已建模/未建模）、round-2 的 Validate/About/Seeds/LowY 文案；`精确 Y` 为 v0.3.1 最后补入（642 的第 642 条）。
+- **`tests\test_i18n.ps1` 最终：25/25 PASS**（因最终 zip 重打包后复跑；dist/extracted 的 642-key `.qm` 与新鲜 lrelease 字节相同）。打包前一轮为 24 PASS / 1 FAIL（仅 dist 仍是 v0.3.0 的 597-key `.qm`）；该问题已随最终 zip 解决，详见 §49。
+- 说明：`translations.json`、`.ts/.qm`、build 输出由 Lead/翻译代理生成；QA 校验一致性、占位符、probe 与 dist 字节。
+
+## 47. UI 静态审阅（`tests\test_ui_static.ps1`，73 checks 全 PASS）
+
+- v0.3 的 51 项全部保留；**新增 22 项 v0.3.1**：
+  - exact：`Q_PROPERTY javaExact/javaPrecisionHint`、`versionOptions[].exact` 仅由 `lowyExactSupported` + Java 平台决定、`javaPrecisionHint` 精确/fallback 双文案与 26.3 btree262 caveat、精确档 LowYSwampHut 日志、`third-party` 徽标/精确 Y/无命中精确文案、`runSearch` 分发、`lowyExactSupported` 映射头。
+  - map/zoom：矩形 plotX/Y/W/H、worldToX/Y、fit-aware min/max 0.5/8.0、`zoomBy` clamp、atMinScale 0.62/禁用、wheel 1.25、atFit pan 门控、resetView fitSpan。
+  - D：单 `模拟距离 D` 标签 + `= N`、无「范围 4–12」、Slider 4..12 step1、9 刻度 `simTickX`。
+  - 96：mechanics 常量/索引 7..9/D≥6、bridge 96 已建模/未建模文案、bridge 与 engine 同规则接线、`isPre12050Group`。
+- 结果：**UI STATIC CHECKS PASSED (73 checks)**（`v031-ui-static-run3.log`）。注意 1 项旧检查说明文字仍写 `AboutOverlay states v0.2 is a preview`（仅文案标签，断言内容为预览声明存在，实际版本已是 0.3.1；非功能性）。
+
+## 48. UI env smoke（v0.3.1，52 场景 / 368 checks）
+
+命令：`.\tests\test_ui_smoke.ps1 -OutDir .\build-qa\ui-shots-v031-final`（最终快照 exe 20:58:17，SHA-256 `5202768B…40B9`；**52 场景**；wall **344.1 s**；`build-qa\ui-shots-v031-final\ui-smoke-results.json`；`v031-ui-smoke-final2.log`）。每场景 `WITCHFINDER_RESET_SETTINGS=1` + 整棵 `HKCU\Software\PillerBean\WitchFinder` 导出/还原；脚本不 OCR，布局结论逐张目检。
+
+- **结果**：**52/52 场景 exit 0、368 checks 全 PASS**；52/52 stderr/stdout 全空（无 QML/binding 警告）；52 PNG 有效且两两不同；**48×1280×860 + 4×1000×650**（26/29/30/32）；大小 **147,519–347,685 B**；单场景 3.0–11.2 s（总 344.1 s，脚本内 wall 求和 336 s）。
+- **保留的 42 场景**（01–42）全部复跑通过：初始/运行/26.4 已知命中/no-hit/invalid/Bedrock idle/农场预览/种子页/设置/7 overlays/dark/English/繁中/活动/反馈/log/terminal/update-check/min-size/locale 切换/26.4、26.3、1.21.5、Bedrock 26.60 默认与 r30000/1.16/1.14/自定义 center r0/非法半径/dark Bedrock。
+- **新增 10 场景（43–52）**：
+  - **43 Java 26.2 exact done**：顶栏「第三方精确档」、提示“LowYSwampHut 2.0.3（精确 footprint 高度 + 含水层 + 雕刻层 + 真实群系门；26.3 沿用…属近似）”、结果 **Y −54** 精确芯片、`精确 Y` 列头、`/tp 15008 -54 -2784`；**44 Java 1.21.5 exact done**：同样 Y −54/精确档。
+  - **45 Java 1.21.4 fallback**：顶栏「近似估算」、提示“当前版本 1.21.4 暂无第三方精确引擎…精确档支持 26.3、26.2、1.21.6–26.1.2、1.21.5”、结果 **Y −55**、估算芯片/`估算 Y` 列头。
+  - **46 Bedrock 1.18 D8 96**：149 huts、覆盖 1、AFK **(−17,129, 12,087)**、覆盖行 (−17,032,12,088) 距 AFK 97 格（NW 中心恰 96）、提示含 `chunk 中心(+7) 距玩家 ≤96 格限制已建模`；地图/球壳/图例正常。**47 1.19 D8 96**：99 huts、覆盖 1、AFK **(−4,633,−29,849)**、hint 同样 96 已建模。
+  - **48 Bedrock 1.18 D5**：149 huts、覆盖 1、AFK **(−4,848,−29,888)**、提示 `球壳 24–128 格 · 模拟距离 5 区块（区块 taxicab ≤4）`（**无 96 后缀**）、D 刻度 handle 对 5。**49 mixed 1.20–1.21.44 D8**：99 huts、覆盖 1、AFK **(−4,896,−29,888)**、提示 `… · 1.20.50 前 D≥6 的 96 格限制未建模`。
+  - **50 Java max range idle**（r=30,000,000）：范围自动裁剪提示 ±29,999,984、13,733,027,344 区域；**地图矩形填满卡片** fit 视图。**51 exact EN done**：英文精确档 hint/badge/`Exact Y`；**52 1.18 D8 EN**：英文 96 hint 完整换行（`chunk-centre (+7) ≤96 blocks ... modeled` 文案在英文 prompt 中显示正常，无裁切/溢出）。
+- 关键目检：43/45/46/48/49 的精确 Y/估算 Y、shell/hint、D 刻度、矩形地图与 AFK/覆盖行均正确；英文 1280×860（51/52）无溢出；29/30 min-size 复检仍正常（此前修复保持）。旧 01–42 未见 v0.3.1 回归；36 的 1.16–1.17.41 提示在 v0.3.1 变为 96 已建模 + 1.16.100 前近似，37 legacy 不变。
+- **限制**：无 CUA；未做真实鼠标/键盘/滚轮（含 zoom 加减、拖动、D 滑块点击、fit 按钮）输入级测试；见 §50、§51。
+
+## 49. 打包验证（最终 zip / 独立解压）
+
+最终 zip 由 Lead 于 **21:10:42** 重打包（含最终 docs/13 图/642 `.qm`/LowYSwampHut 许可）；QA 独立解压到 `build-qa\dist-v031-unzip`（`Expand-Archive`，非 dist/build）核验：
+
+| 检查 | 实测结果 |
+|---|---|
+| 最终 zip | `dist\WitchFinder-v0.3.1-win64.zip`：**40,660,724 B**；SHA-256 **`3B45EA817801F3BD0510A8472545E8A2C6E83B70B04F9272187871C5731EA249`**；21:10:42；**1,441 files**（解压后同为 1,441） |
+| exe | **4,891,136 B**；SHA-256 **`5202768B8AC82D0A498B9CCD2E45E2E30963ECA5329EC8ADB88F80983DD940B9`**（20:58:17 build）；`build\bin\Release`、`dist\WitchFinder`、解压三方相同 |
+| Bedrock DLL | `WitchFinderBedrock.dll` 938,496 B；SHA-256 `45FA4EB1C2B3E043B87F31A2C47094D81456974EA961F74625049219CD338F38`；dist/解压/`build-qa\bin\Release` 相同（位于 exe 同目录） |
+| 文件/许可 | 1,441 files：exe、DLL、Qt Quick/QML 模块、`WitchFinder\qmldir`+src、3 `.qm`、Qt6 DLL/platforms/imageformats 插件、VC runtime、`licenses\`（cubiomes-MIT、cubiomes-bedrock-MIT、lowyswamphut-MIT、Qt-LGPLv3、GPLv3、README）、`docs\USAGE.md`、README、CHANGELOG、THIRD_PARTY_NOTICES、LICENSE、**13 张 docs 图**（含新增 `screenshot-java-exact.png`、`screenshot-bedrock-96.png`） |
+| 文档一致 | README **85,774 B**、CHANGELOG 36,379 B、THIRD_PARTY_NOTICES 9,668 B、LICENSE 4,676 B、docs/USAGE 72,736 B、licenses/lowyswamphut-MIT.txt 1,079 B；仓库根 / dist / 解压 SHA-256 全部相同；13 图与 `docs\images` 逐张 SHA 相同（0 mismatch） |
+| i18n | dist/extracted `en.qm` **134,915** / `zh_CN.qm` **90,017** / `zh_TW.qm` **90,093** B（642 keys），与最新 lrelease/build 字节相同 → **`tests\test_i18n.ps1` 25/25 PASS**（`v031-i18n-final-afterzip.log`） |
+| 独立解压 smoke | `-AppDir build-qa\dist-v031-unzip -Filter 'smoke-(03|06|18|29|30|34|38|41|42|43|44|45|46|47|48|49|50|51|52)'`：**19 场景**——26.4 approx 03、Bedrock idle 06、English 18、min-size EN 29/30、Bedrock small 34、**Java 26.3 exact 38**、invalid radius 41、dark Bedrock 42、**exact 26.2/1.21.5 43/44**、**fallback 1.21.4 45**、**1.18 D8 96 46**、**1.19 D8 96 47**、**1.18 D5 48**、**mixed 1.20 D8 49**、max-range 50、**exact EN 51**、**1.18 D8 EN 52**。首轮 18/19 PASS（133 checks），**`smoke-49` 一次瞬时未生成截图**（app exit 0、stderr/stdout 0；非应用错误，属 QA harness 截图落盘竞态）；**单独重跑 49 通过（10 checks，234,295 B）**，故 19/19 场景均通过（两轮共 **143 checks 全 PASS**）；全量 snapshot 52/52 中 49 亦已通过。`build-qa\v031-dist-smoke.log`、`v031-dist-smoke-retry49.log`、`dist-v031-shots*` |
+| 历史 | dist 根目录仍保留旧 `WitchFinder-v0.2.0-win64.zip`、`v0.3.0` zip（历史归档）。未在干净 VM/无 VC 运行库/其它 OS/代码签名/安装器环境验证 |
+
+> 说明：52 场景全量在 `build-qa\app-snapshot`（同一 20:58:17 exe）上运行（344.1 s / 368 checks）；独立解压版跑上述 19 场景
+> 复核打包/运行库/DLL/642-key i18n/13 docs 图/许可/已知向量无缺失。QA 报告本身不进 zip（回填后无需重打包）。
+> 唯一瞬时项：`smoke-49` 首轮截图缺失（进程 exit0、stderr/stdout 空，无 QML 警告），重跑同 exe 通过；记入 §50.2 的 QA harness 观察。
+
+## 50. 发现的问题与风险（v0.3.1 变化）
+
+### 50.1 已修复 / 改善（QA 回归）
+
+- **地图矩形 + 缩放限 + D 行**：v0.3.0 地图左右留白/方形几何、缩放无绝对限与 D 行重复标签/D 刻度未对齐 → v0.3.1 已修（§42；静态 22 项 + 52 场景截图）。
+- **Bedrock 96 未建模**：v0.3.0 的 1.16–1.17.41 / 1.18 / 1.19 整组预 1.20.50 限制未计 → v0.3.1 求解器精确并入；1.18 D8 从 AFK(−4848,−29888) 变为 (−17129,12087)，1.19/D8 与 1.16/D8 相应改变；1.18 D5/modern/mixed/legacy 不变（§43）。
+- **Java 默认 26.4 仍近似**：故意保留；支持组（0–3）自动精确；UI 徽标/提示/日志已区分；v0.3.0 的 26.4 Y −55 fallback 保持。
+- v0.3 的英文 1000×650 About/最小窗裁切修复在 20:58:17 仍保持（29/30/51/52 复检）；仍余 Settings 行内长说明省略号（cosmetic，低优先）。
+- v0.3.0 已有修复继续有效（负 chunk floorDiv、默认/校验一致性等，见 §35.1）。
+
+### 50.2 残余风险 / 低优先观察（当前版本未改）
+
+**Java 精确档**
+- **26.3 在精确档但用 btree262 参数树** → 对 26.3 是近似（UI 已注明；不要把 26.3 当官方 26.3 精确）。
+- **26.4 默认 / 1.21.4 / 1.21–1.21.3 仍近似**：26.4 ice caves+distance 修正未被上游 2.0.3 覆盖；26.4 命中 Y −55（精确档为 −54）；UI 已标注。
+- 1.21.6–26.1.2 与 1.21.5 用上游 V1_19_TO_26_1（btree215）；上游 2.0.3 无独立 26.3 分支的边界；**无官方 26.x oracle / 无真实游戏生成对拍**；“精确”是第三方低 Y 引擎的 footprint 模型，不是 Mojang 官方结果；Normal 世界；仅 11 公开参考点 + 默认范围 + 单区域回归，未穷举全部种子；Cancellation/progress 契约在精确档重新实现，已测预取消/中途/异常但属新代码。
+- **26.4 近似 vs exact 的 10× 性能差**：exact 快是上游专用算法；近似路径仍用于 26.4、1.21.4、1.21–1.21.3、Bedrock，不可解读为 26.4 变快或所有版本都 0.15 s。
+
+**Bedrock 96 / 覆盖**
+- **mixed idx10（1.20–1.21.44）整组按 modern**：其 **1.20–1.20.41** 子集实际受 96 限制但未建模（UI hint 已写“未建模”）；如需精确需细分版本组。
+- **1.16–1.17.41**：MCPE-102197 生效起点 1.16.100.57–1.17.41 的边界仍在整组近似中；UI 已写 `1.16.100 前为近似`。1.16.100.57 前/1.16.20–1.16.61 旧半径证据仍有限（legacy 24–54 为近似）。
+- **96 模型口径**：用 hut chunk NW-center block（x/z = floorDiv*16+7）到 AFK 的二维欧氏 ≤96；不是 hut origin 距离（UI 行距 AFK 显示 hut 欧氏 97 格，NW 中心恰 96，二者不同）；不建模 Y/高度、玩家小数坐标、实体碰撞、实际游戏刷怪 AI；不是 BDS 实测。
+- **D=5 口径仍冲突**：实现 D≤5 不套 96、D≥6 套（Mojira/Wiki 的 D≥6 描述）；若 BDS 实测 D=5 也触发，需要改阈值；D=5 的 128/taxicab4 仍按 D>4 模型。
+- **D≥6 的 96 叠加 taxicab**：过 96 约束的候选会改变覆盖中心（如 1.18 D8 → (−17129,12087)）；大簇候选仍启发式、不保证全局最优；AFK 覆盖数非农场产出最优；覆盖忽略 Y。
+- 其余 v0.3 覆盖风险继续适用（大簇 64M 预算、24–54 legacy、0.14–0.16 proxy、1.16 旧群系门/现代 spawn、+8 锚点、y=63 地图 vs y≈316 gate、实验版本近似等，§35.2）。
+
+**UI / 通用**
+- **QA harness 截图偶发竞态（观察，非应用）**：独立解压 19 场景首轮 smoke-49 进程 exit0/stderr0 但 PNG 未落盘（重跑即通过；20:58:17 全量 52 场景中 49 也通过）。app 本身无错误；若 CI 采用截图断言，建议保存前重试/等待文件。
+- **无 CUA**：zoom +/-、滚轮、拖动、fit、D 滑块点击、复制按钮、终端逐条输入等仍是静态审阅 + 截图（env 钩子）；缩放 0.5/8.0 端点、小范围 0.5 min、atMinScale 减号禁用**没有输入级实拍**；只验证了代码路径/常量与 fit 截图。D 刻度对齐由静态+截图（D5/D8）验证。
+- **English 1000×650**：v0.3.1 新 exact/96 英文文案在 1280×860（51/52）目检正常；**未做英文 1000×650 的 exact/96 截图**（现有 min-size 场景是 26.4 近似）；Settings 行内长说明仍有省略号（cosmetic）。
+- 继承自 v0.3：AMD 退出钩子规避仍在；更新检查无显式超时；`bedrock` 取消后 `totalHuts` 未保留；运行中终端 `seed` 旧值；exe 无 Windows 版本资源；`bedrock_mechanics` 等注释/文档与 registry 旧表述的细节（legacy 24–54 近似）；版本时间敏感（27.0 开发版/26.71 最新）。
+- **仓库工程**：vendor `third_party/lowyswamphut` MIT 许可/来源记录（VENDORED.md、licenses/、THIRD_PARTY_NOTICES、README）需随 zip 分发；QA 未做许可法律审阅；exe 增大（4,277,248 → 4,891,136 B，静态链接精确档）与包体略增属预期。
+
+## 51. 未覆盖 / 限制（v0.3.1）
+
+- **Java 精确档**：未对任意种子/任意版本做游戏内或官方 oracle 对拍（无 26.x oracle）；只 11 公开点 + 默认范围 + 单区域；未测 26.3 真实差异（仅 btree262 caveat）；未测真实世界类型（仅 Normal）；未做 26.4 exact（上游不支持）。
+- **Bedrock 96**：未 BDS/游戏内 AFK 实测；未覆盖 1.20–1.20.41 子集细分、1.16.100.57 前时代细分、D=5 实测、Y/洞穴/亮度；未证明大簇全局最优；未穷举全部版本组/种子（仅 r30k seed12345 的 7 组及直接边界/615 brute 等）。
+- **UI**：无 CUA 真实输入（zoom 控制、D 滑块、拖动地图、copy/tp、终端逐条）；只 env 钩子 + 52 截图/368 checks + 静态 73；未在干净 VM/无 VC 运行库/其它 OS/高 DPI 测；英文 1000×650 的 v0.3.1 新文案未实拍（仅 1280×860 EN 51/52）。
+- **性能**：同机并行构建/截图/翻译；未绑核；只 Ryzen5 5600 单机；不引用绝对时间承诺；exact 与近似在不同线程模型下比较仅作量级参考。
+- **打包**：见 §49；未代码签名/安装器/干净 VM；dist 独立 smoke 为子集（12+ 场景），全量 52 在 snapshot 上跑。
+
+## 52. 复现命令（v0.3.1）
+
+```powershell
+$cmake = 'D:\Visual Studio\Visual Studio\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe'
+$ctest = 'D:\Visual Studio\Visual Studio\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\ctest.exe'
+& $cmake -S . -B build-qa -G "Visual Studio 18 2026" -A x64 `
+    -DCMAKE_BUILD_TYPE=Release -DWITCHFINDER_BUILD_GUI=OFF -DWITCHFINDER_BUILD_TESTS=ON
+& $cmake --build build-qa --config Release --parallel
+.\build-qa\bin\Release\witchfinder_tests.exe
+& $ctest --test-dir build-qa -C Release --output-on-failure
+.\tests\test_i18n.ps1                # 最终 zip 后应 25/25；打包前 dist 旧 qm 会 1 fail
+.\tests\test_ui_static.ps1           # 73 checks
+.\benchmarks\benchmark.ps1 -JsonPath .\build-qa\benchmark-results-v031.json
+# UI：先复制 build\bin\Release 到 build-qa\app-snapshot（不能用旧快照）
+robocopy .\build\bin\Release .\build-qa\app-snapshot /MIR /NFL /NDL /NJH /NJS /NP
+.\tests\test_ui_smoke.ps1 -OutDir .\build-qa\ui-shots-v031-final   # 52 场景；需要无其它 WitchFinder 进程
+# 独立 dist：.\tests\test_ui_smoke.ps1 -AppDir <解压目录> -OutDir .\build-qa\dist-v031-shots -Filter 'smoke-(03|34|43|44|46|47|49|51|52|...)'
+```
+
+## 53. 发布建议（v0.3.1）
+
+- **建议发布 v0.3.1**（main + tag；不传 Release）：核心 2479 / probe 134 / CTest 2/2 / benchmark 60 / static 73 / i18n 642（打包后 25/25）/ UI smoke 52–368 全过；无阻断缺陷。
+- **发布说明必须保留的限定**：① Java 精确档是第三方 LowYSwampHutFinderBase 2.0.3 的精确 footprint 模型，非官方 oracle、无真实生成对拍；**26.3 沿用 btree262 属近似**；26.4/1.21.4/1.21–1.21.3 仍近似（默认 26.4 Y −55）；② Bedrock 96 只对 **1.16–1.17.41 / 1.18 / 1.19 整组且 D≥6**，用 chunk NW 中心(+7) 欧氏 ≤96 模型；**mixed 1.20–1.21.44 的 1.20–1.20.41 子集未建模**、D=5 不套 96、legacy/1.16 早期仍近似；③ 大簇启发式、覆盖忽略 Y、不是 BDS 实测；④ 地图缩放/D 滑块未做 CUA 输入级测试；⑤ 继承 AMD/更新超时等 v0.3 残余风险（§35、§50）。
+- **建议发布文案**：写“新增 Java 第三方精确档（支持组）/ Bedrock 96 限制建模 / 地图与缩放修复”，不要写“所有版本官方精确”“BDS 实测一致”“100% 稳定”；提供 §50/§51 的 caveat 与 QUICKSTART 的“精度档”说明。

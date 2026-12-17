@@ -128,8 +128,8 @@
       <translation>Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选估算 Y 较低的女巫小屋候选；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.3 为预览版：估算 Y 与覆盖模型都是近似值，不是官方精确结果。</source>
-      <translation>An offline desktop tool for Minecraft Java Edition and Bedrock Edition: Java supports multiple version groups and screens witch hut candidates with lower estimated Y; Bedrock solves for the AFK center covering the most huts using spawn shell coverage. Supports an adjustable center and radius, a real biome-colored map, and one-click copying of the /tp command. The current v0.3 is a preview: estimated Y and the coverage model are approximations, not official exact results.</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5 提供第三方精确档，26.4、1.21.4、1.21–1.21.3 为 cubiomes 近似档）；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.3.1 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>Offline desktop tool for Minecraft Java and Bedrock: Java supports multiple version groups and filters low-Y witch hut candidates (26.3, 26.2, 1.21.6–26.1.2 and 1.21.5 provide the third-party exact tier; 26.4, 1.21.4 and 1.21–1.21.3 use the cubiomes approx. tier); Bedrock solves the AFK centre covering the most huts under the spawn-shell model (the 96-block limit is modelled for the 1.16–1.17.41 / 1.18 / 1.19 groups at D≥6; the 1.20–1.20.41 subset is still not modelled). Supports an adjustable centre and radius, a real biome-coloured map, and one-click /tp command copying. This v0.3.1 build is a preview: the exact tier, estimated Y and coverage model are not official in-game measurements and are for screening reference only.</translation>
     </message>
     <message>
       <source>版本</source>
@@ -148,16 +148,16 @@
       <translation>Algorithm reference</translation>
     </message>
     <message>
-      <source>cubiomes 与 cubiomes-bedrock（MIT，独立移植；不包含 Mojang 代码）</source>
-      <translation>cubiomes and cubiomes-bedrock (MIT, independent port; does not include Mojang code)</translation>
+      <source>cubiomes 与 cubiomes-bedrock（MIT，独立移植；不包含 Mojang 代码）；LowYSwampHutFinderBase 2.0.3（MIT，第三方精确档）</source>
+      <translation>cubiomes and cubiomes-bedrock (MIT, independently ported; contains no Mojang code); LowYSwampHutFinderBase 2.0.3 (MIT, third-party exact tier)</translation>
     </message>
     <message>
       <source>版本与地图</source>
       <translation>Versions and map</translation>
     </message>
     <message>
-      <source>Java / Bedrock 多版本组；群系地图按 y=63 真实群系采样（0.14–0.16 为近似）</source>
-      <translation>Java / Bedrock multi-version groups; biome map samples real biomes at y=63 (0.14–0.16 approximate)</translation>
+      <source>Java / Bedrock 多版本组（Java 部分版本提供第三方精确档，其余为近似档）；群系地图按 y=63 真实群系采样（0.14–0.16 为近似）</source>
+      <translation>Java / Bedrock multi-version groups (the third-party exact tier is available for some Java versions; the rest use the approx. tier); biome map sampled from real biomes at y=63 (0.14–0.16 approximate)</translation>
     </message>
     <message>
       <source>界面来源</source>
@@ -172,8 +172,8 @@
       <translation>Project repository</translation>
     </message>
     <message>
-      <source>致谢：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；SlimeFinder 界面与图标（同一作者）。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。</source>
-      <translation>Credits: cubiomes / cubiomes-bedrock (Cubitect and other upstream authors, MIT); SlimeFinder UI and icons (same author). This tool is not affiliated with Mojang / Microsoft; Minecraft is a trademark of Mojang Studios. Checking for updates only accesses GitHub Releases; all other features run offline.</translation>
+      <source>致谢：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；LowYSwampHutFinderBase 2.0.3（MIT，第三方精确档）；SlimeFinder 界面与图标（同一作者）。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。</source>
+      <translation>Credits: cubiomes / cubiomes-bedrock (Cubitect and upstream authors, MIT); LowYSwampHutFinderBase 2.0.3 (MIT, third-party exact tier); SlimeFinder UI and icons (same author). This tool is not affiliated with Mojang / Microsoft; Minecraft is a trademark of Mojang Studios. Update checks contact GitHub Releases only; all other features run offline.</translation>
     </message>
     <message>
       <source>进度</source>
@@ -384,24 +384,24 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>② Enter the world seed (e.g. -143551518615525778), then set center X / Z and radius R in “Search range”; parts beyond the world border ±29,999,984 are clipped automatically.</translation>
     </message>
     <message>
-      <source>③ 点击「开始搜索」：Java 按估算 Y 筛选低 Y 候选；Bedrock 在「Bedrock 覆盖搜索」中设置模拟距离，求解覆盖最多小屋的 AFK 中心。</source>
-      <translation>③ Click “Start search”: Java screens low-Y candidates by estimated Y; for Bedrock, set the simulation distance in “Bedrock coverage” to solve for the AFK center covering the most huts.</translation>
+      <source>③ 点击「开始搜索」：Java 按 Y 门槛筛选低 Y 候选（精确档 / 近似档见下方「Java 精度档」）；Bedrock 在「Bedrock 覆盖搜索」中设置模拟距离，求解覆盖最多小屋的 AFK 中心。</source>
+      <translation>③ Click “Start search”: Java screens low-Y candidates by the Y threshold (see “Java accuracy tiers” below for the exact tier / approx tier); for Bedrock, set the simulation distance in “Bedrock coverage” to solve for the AFK center covering the most huts.</translation>
     </message>
     <message>
       <source>④ 结果中点击任意一行可复制 /tp（Bedrock 的 Y 使用 ~）；选中行后地图会高亮命中 / 覆盖小屋，也可用「验证候选」查看验证入口（规划中）。</source>
       <translation>④ Click any row in the results to copy /tp (Bedrock uses ~ for Y); selecting a row highlights the hit / covered huts on the map, and “Verify candidate” opens the verification entry (planned).</translation>
     </message>
     <message>
-      <source>当前版本（v0.3）提供什么</source>
-      <translation>What the current version (v0.3) offers</translation>
+      <source>当前版本（v0.3.1）提供什么</source>
+      <translation>What the current version (v0.3.1) offers</translation>
     </message>
     <message>
-      <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组）；仅保留估算 Y ≤ −40 的候选，按「估算 Y 升序 → X 升序 → Z 升序」排列。</source>
-      <translation>Java: multiple official versions grouped by biome-algorithm changes (see the “Search settings” dropdown for the full list and current selection, newest → oldest, defaulting to the newest group); only candidates with estimated Y ≤ −40 are kept, sorted by “estimated Y ascending → X ascending → Z ascending”.</translation>
+      <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；26.3、26.2、1.21.6–26.1.2、1.21.5 使用第三方精确档，26.4、1.21.4、1.21–1.21.3 使用 cubiomes 近似档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</source>
+      <translation>Java: multiple official versions grouped by biome-algorithm changes (see the “Search settings” dropdown for the full list and current selection, newest → oldest, defaulting to the newest group 26.4); 26.3, 26.2, 1.21.6–26.1.2, and 1.21.5 use the third-party exact tier; 26.4, 1.21.4, and 1.21–1.21.3 use the cubiomes approx tier. Only candidates with Y ≤ −40 are kept, sorted by “Y ascending → X ascending → Z ascending”.</translation>
     </message>
     <message>
-      <source>Bedrock：按群系算法变化分组的多个正式版本（完整列表与当前选择见下拉；0.14–0.16 会标注「近似」）；按 24 格内径的刷怪球壳与模拟距离 D（4–12，默认取游戏默认值 4，可在「Bedrock 覆盖搜索」调整）求解覆盖数量最多的单方案。</source>
-      <translation>Bedrock: multiple official versions grouped by biome-algorithm changes (see the dropdown for the full list and current selection; 0.14–0.16 is marked “Approx.”); uses a spawn shell with a 24-block inner radius and simulation distance D (4–12, defaulting to the game default of 4, adjustable in “Bedrock coverage”) to find the single plan covering the most huts.</translation>
+      <source>Bedrock：按群系算法变化分组的多个正式版本（完整列表与当前选择见下拉；0.14–0.16 会标注「近似」）；按 24 格内径的刷怪球壳与模拟距离 D（4–12，默认取游戏默认值 4，可在「Bedrock 覆盖搜索」调整）求解覆盖数量最多的单方案。1.16–1.17.41 / 1.18 / 1.19 组在 D≥6 时已建模 96 格水平限制。</source>
+      <translation>Bedrock: multiple official versions grouped by biome-algorithm changes (see the dropdown for the full list and current selection; 0.14–0.16 is marked “Approx.”); uses a spawn shell with a 24-block inner radius and simulation distance D (4–12, defaulting to the game default of 4, adjustable in “Bedrock coverage”) to find the single plan covering the most huts. The 1.16–1.17.41 / 1.18 / 1.19 groups have the 96-block horizontal limit modelled at D≥6.</translation>
     </message>
     <message>
       <source>搜索范围：中心 X / Z 可调，半径为正方形半边长；Java 上限 30,000,000 格，Bedrock 上限 2,097,152 格，并按世界边界裁剪。有效范围、区域数与区域边界会实时显示。</source>
@@ -416,20 +416,40 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>The seed list (batch filtering), farm planning, real generation verification, OpenCL acceleration, and range presets are still preview / planned and will not produce results.</translation>
     </message>
     <message>
+      <source>Java 精度档（v0.3.1）</source>
+      <translation>Java accuracy tiers (v0.3.1)</translation>
+    </message>
+    <message>
+      <source>精确档：第三方 LowYSwampHutFinderBase 2.0.3（MIT）。按实际朝向的 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，并使用真实沼泽群系门；11 个参考点 11/11 完全一致。</source>
+      <translation>Exact tier: third-party LowYSwampHutFinderBase 2.0.3 (MIT). Computes the exact surface height over the footprint for the actual orientation (including aquifers and carvers), averages it, and uses the true swamp biome gate; 11 reference points: 11/11 exact.</translation>
+    </message>
+    <message>
+      <source>支持 26.3、26.2、1.21.6–26.1.2、1.21.5；其中 26.3 沿用上游 26.2–26.3 参数树（属近似，精度提示会注明）。26.4、1.21.4、1.21–1.21.3 仍使用 cubiomes 近似档。</source>
+      <translation>Supports 26.3, 26.2, 1.21.6–26.1.2, and 1.21.5; 26.3 reuses the upstream 26.2–26.3 parameter tree (approximate; noted in the precision hint). 26.4, 1.21.4, and 1.21–1.21.3 still use the cubiomes approx tier.</translation>
+    </message>
+    <message>
+      <source>默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，26.3 精确档为 Y −54、耗时约 0.12 s（≈12.6× 近似档）；默认 26.4 仍是近似档，Y −55。</source>
+      <translation>At the default range (seed -143551518615525778, center 0, 0, radius 262,144), the 26.3 exact tier gives Y −54 in about 0.12 s (≈12.6× the approx tier); the default 26.4 is still approx tier, Y −55.</translation>
+    </message>
+    <message>
+      <source>精确档由第三方离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。</source>
+      <translation>The exact tier is computed offline by a third party; it is not an official in-game measurement or real structure generation. Verify in-game.</translation>
+    </message>
+    <message>
       <source>结果可信度</source>
       <translation>Result reliability</translation>
     </message>
     <message>
-      <source>Java 估算 Y：按实际朝向的 7×9 或 9×7 footprint，在所选版本的 cubiomes 等效地形噪声下取地表高度并平均（整数截断）。它不是游戏内精确高度，也不含雕刻层、含水层与真实结构生成。误差参考（26.4 · 11 个参考点，26.3 旧参考一致）：8 个完全一致、10 个误差 ≤1 格、11 个误差 ≤10 格，最大偏差 −9 格；其他版本组的实际精度请以游戏内验证为准。</source>
-      <translation>Java estimated Y: averages the surface height over the actual orientation's 7×9 or 9×7 footprint under the selected version's cubiomes-equivalent terrain noise (integer truncation). It is not the exact in-game height and does not include carvers, aquifers, or real structure generation. Error reference (26.4 · 11 reference points; consistent with the old 26.3 reference): 8 match exactly, 10 are within ≤1 block, 11 are within ≤10 blocks, and the largest deviation is −9 blocks; for the actual accuracy of other version groups, verify in-game.</translation>
+      <source>Java 近似档（26.4、1.21.4、1.21–1.21.3）：按实际朝向的 7×9 或 9×7 footprint，在所选版本的 cubiomes 等效地形噪声下取地表高度并平均（整数截断），不含雕刻层、含水层与真实结构生成。误差参考（近似档 26.4 · 11 个参考点）：8/11 完全一致、10/11 误差 ≤1 格、11/11 误差 ≤10 格，最大偏差 −9 格。</source>
+      <translation>Java approx tier (26.4, 1.21.4, 1.21–1.21.3): averages the surface height over the actual orientation's 7×9 or 9×7 footprint under the selected version's cubiomes-equivalent terrain noise (integer truncation); excludes carvers, aquifers, and real structure generation. Error reference (approx tier 26.4 · 11 reference points): 8/11 exact, 10/11 within ≤1 block, 11/11 within ≤10 blocks, max deviation −9 blocks.</translation>
     </message>
     <message>
-      <source>Bedrock 覆盖：按水平欧氏距离的球壳几何模型估算（内半径 24 格）。现代模型（1.16–1.17.41 起，1.16 早期为近似）：D = 4 时 24–44 格、D &gt; 4 时 24–128 格并附加区块 taxicab ≤ D−1；旧版模型（0.14–1.14 组）：约 24–54 格并忽略模拟距离。不模拟真实刷怪，也未建模 1.20.50 之前的 96 格边界行为，不估算 Y。</source>
-      <translation>Bedrock coverage: estimated with a geometric shell model using horizontal Euclidean distance (inner radius 24 blocks). Modern model (1.16–1.17.41 onward; early 1.16 approximate): at D = 4, 24–44 blocks; at D &gt; 4, 24–128 blocks plus chunk taxicab ≤ D−1; legacy model (0.14–1.14 groups): about 24–54 blocks, ignoring simulation distance. Does not simulate actual spawning, does not model the pre-1.20.50 96-block boundary behavior, and does not estimate Y.</translation>
+      <source>Bedrock 覆盖：按水平欧氏距离的球壳几何模型估算（内半径 24 格）。现代模型（1.16–1.17.41 起，1.16 早期为近似）：D = 4 时 24–44 格、D &gt; 4 时 24–128 格并附加区块 taxicab ≤ D−1；旧版模型（0.14–1.14 组）：约 24–54 格并忽略模拟距离。1.16–1.17.41 / 1.18 / 1.19 组在 D≥6 时已建模 1.20.50 前的 96 格水平限制（小屋所在区块 NW 中心 chunk×16+7 距 AFK 欧氏 ≤96 格，含端点），D=4/5 不受影响；1.20–1.21.44 混合组保持现代模型，其中 1.20–1.20.41 子集仍未建模。不模拟真实刷怪，不估算 Y。</source>
+      <translation>Bedrock coverage: estimated with a geometric shell model using horizontal Euclidean distance (inner radius 24 blocks). Modern model (1.16–1.17.41 onward; early 1.16 approximate): at D = 4, 24–44 blocks; at D &gt; 4, 24–128 blocks plus chunk taxicab ≤ D−1; legacy model (0.14–1.14 groups): about 24–54 blocks, ignoring simulation distance. The 1.16–1.17.41 / 1.18 / 1.19 groups have the pre-1.20.50 96-block horizontal limit modelled at D≥6 (the hut chunk's NW-centre at chunk×16+7 must be within Euclidean distance ≤96 blocks of the AFK point, endpoints inclusive); D=4/5 are unaffected; the 1.20–1.21.44 hybrid group keeps the modern model, with its 1.20–1.20.41 subset still not modelled. Does not simulate actual spawning and does not estimate Y.</translation>
     </message>
     <message>
-      <source>0.14–0.16 版本组的群系上色与生成按上游 1.0 近似；Bedrock 的覆盖结果与 Java 的估算 Y 都只是筛选依据，建议进游戏验证。</source>
-      <translation>The 0.14–0.16 version groups use an upstream 1.0 approximation for biome colors and generation; Bedrock coverage results and Java estimated Y are only screening aids; verify in-game.</translation>
+      <source>0.14–0.16 版本组的群系上色与生成按上游 1.0 近似；Bedrock 的覆盖结果、Java 的精确档与近似档都只是筛选依据，建议进游戏验证。</source>
+      <translation>The 0.14–0.16 version groups use an upstream 1.0 approximation for biome colors and generation; Bedrock coverage results and Java's exact tier / approx tier are only screening aids; verify in-game.</translation>
     </message>
     <message>
       <source>离线与隐私</source>
@@ -456,12 +476,20 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Spawn shell coverage model, simulation distance, and version differences</translation>
     </message>
     <message>
+      <source>Java 低 Y 筛选条件与「精确 Y」的含义（第三方精确档）</source>
+      <translation>Java low-Y filter conditions and what “exact Y” means (third-party exact tier)</translation>
+    </message>
+    <message>
       <source>Java 低 Y 筛选条件与「估算 Y」的含义</source>
       <translation>Java low-Y filter conditions and what “estimated Y” means</translation>
     </message>
     <message>
       <source>覆盖结果基于几何模型，请进游戏验证</source>
       <translation>Coverage results use a geometric model; verify in-game</translation>
+    </message>
+    <message>
+      <source>精确档由第三方离线计算，仍请进游戏确认</source>
+      <translation>The exact tier is computed offline by a third party; verify in-game</translation>
     </message>
     <message>
       <source>估算结果仅供筛选参考，请进游戏确认</source>
@@ -476,8 +504,20 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Current threshold</translation>
     </message>
     <message>
+      <source>精确 Y ≤ </source>
+      <translation>Exact Y ≤ </translation>
+    </message>
+    <message>
       <source>估算 Y ≤ </source>
       <translation>Estimated Y ≤ </translation>
+    </message>
+    <message>
+      <source>第三方精确档</source>
+      <translation>Third-party exact tier</translation>
+    </message>
+    <message>
+      <source>近似估算</source>
+      <translation>Approximate estimate</translation>
     </message>
     <message>
       <source>当前有效范围：</source>
@@ -488,8 +528,60 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation> (blocks; parts beyond the world border ±29,999,984 are clipped)</translation>
     </message>
     <message>
+      <source>当前公式（精确档）</source>
+      <translation>Current formula (exact tier)</translation>
+    </message>
+    <message>
+      <source>按实际朝向取 footprint：南 / 北 → 7×9，东 / 西 → 9×7（X×Z，共 63 列）。</source>
+      <translation>Take the footprint by actual orientation: south / north → 7×9, east / west → 9×7 (X×Z, 63 columns total).</translation>
+    </message>
+    <message>
+      <source>对 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，得到「精确 Y」；再通过真实沼泽群系门，只保留精确 Y ≤ −40 的候选。</source>
+      <translation>Compute the exact surface height over the footprint (including aquifers and carvers) and average it to get “exact Y”; then pass the true swamp biome gate and keep only candidates with exact Y ≤ −40.</translation>
+    </message>
+    <message>
+      <source>结果按精确 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。</source>
+      <translation>Results are output by exact Y ascending, then X and Z ascending; “Center dist” is the horizontal distance from the hut to the search center (center X, center Z).</translation>
+    </message>
+    <message>
+      <source>不包含什么 / 规划中（精确档）</source>
+      <translation>Not included / Planned (exact tier)</translation>
+    </message>
+    <message>
+      <source>精确档不是官方游戏内实测，也不运行真实结构 piece 生成、碰撞、玩家站立脚底 Y 或真实刷怪；不保证候选在游戏内一定生成，也不保证找到所有可能的小屋。请把它当作候选筛选工具，并进游戏确认。</source>
+      <translation>The exact tier is not an official in-game measurement, and it does not run real structure piece generation, collision, the player's standing foot Y, or actual spawning; candidates are not guaranteed to generate in-game, and not all possible huts are guaranteed to be found. Treat it as a candidate screening tool and verify in-game.</translation>
+    </message>
+    <message>
+      <source>真实生成验证（官方 oracle）仍规划中；结果表中的「验证」列在精确档显示「精确」（第三方精确档），不代表已进游戏验证。</source>
+      <translation>Real generation verification (official oracle) is still planned; in the exact tier, the “Verify” column in the results table shows “Exact” (third-party exact tier), which does not mean in-game verification.</translation>
+    </message>
+    <message>
+      <source>可建农场评分、覆盖率与 AFK 挂机点：规划中，结果表中的「农场」列目前显示为「—」。</source>
+      <translation>Farm feasibility score, coverage, and AFK spots: planned; the “Farm” column in the results table currently shows “—”.</translation>
+    </message>
+    <message>
+      <source>精度参考（精确档 · 11 个参考点）</source>
+      <translation>Accuracy reference (exact tier · 11 reference points)</translation>
+    </message>
+    <message>
+      <source>精确档 11 个参考点 11/11 完全一致；旧 11 点误差（8/11 完全一致、10/11 ≤1 格、11/11 ≤10 格，最大偏差 −9 格）是近似档（26.4）的结果。</source>
+      <translation>Exact tier: 11 reference points, 11/11 exact; the old 11-point error figures (8/11 exact, 10/11 within ≤1 block, 11/11 within ≤10 blocks, max deviation −9 blocks) are approx-tier (26.4) results.</translation>
+    </message>
+    <message>
+      <source>默认范围下种子 -143551518615525778 的 (15008, -2784)：26.3 精确档 Y −54；26.4 近似档估算 Y −55（公开参考约 −54）。</source>
+      <translation>At the default range, seed -143551518615525778 at (15008, -2784): 26.3 exact tier gives Y −54; 26.4 approx tier has estimated Y −55 (public reference about −54).</translation>
+    </message>
+    <message>
+      <source>参考点分布在全图；默认中心 (0, 0)、半径 262,144 格只覆盖其中的第 2 点。26.3 沿用上游 26.2–26.3 参数树（属近似），其他版本组的实际表现请以游戏内验证为准。</source>
+      <translation>The reference points span the full map; the default center (0, 0) and radius 262,144 blocks cover only point 2. 26.3 reuses the upstream 26.2–26.3 parameter tree (approximate); for the actual behavior of other version groups, verify in-game.</translation>
+    </message>
+    <message>
       <source>当前公式（近似）</source>
       <translation>Current formula (approximate)</translation>
+    </message>
+    <message>
+      <source>仅适用于近似档：26.4、1.21.4、1.21–1.21.3 等暂无第三方精确引擎的版本；精确档（26.3、26.2、1.21.6–26.1.2、1.21.5）使用 LowYSwampHut 2.0.3 公式。</source>
+      <translation>For the approx tier only: versions without a third-party exact engine, such as 26.4, 1.21.4, and 1.21–1.21.3; the exact tier (26.3, 26.2, 1.21.6–26.1.2, 1.21.5) uses the LowYSwampHut 2.0.3 formula.</translation>
     </message>
     <message>
       <source>先用所选版本的 cubiomes 等效算法求每个区域的女巫小屋候选原点，并检查群系是否为沼泽（群系门）。不同版本组对应各自的群系 / 群系算法。</source>
@@ -508,8 +600,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Keep only candidates with estimated Y ≤ −40 and output them by estimated Y ascending, then X and Z ascending. “Center dist” is the horizontal distance from the hut to the search center (center X, center Z).</translation>
     </message>
     <message>
-      <source>不包含什么</source>
-      <translation>What is not included</translation>
+      <source>不包含什么（近似档）</source>
+      <translation>Not included (approx tier)</translation>
     </message>
     <message>
       <source>不含雕刻层（carver）、含水层（aquifer）、真实结构 piece 生成与碰撞；因此它不是官方精确结构高度，也不是玩家站立脚底 Y。</source>
@@ -520,20 +612,20 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Candidates are not guaranteed to generate in-game, and not all possible huts are guaranteed to be found. Treat this as a candidate screening tool and verify in-game.</translation>
     </message>
     <message>
-      <source>误差参考（26.4 · 11 个参考点）</source>
-      <translation>Error reference (26.4 · 11 reference points)</translation>
+      <source>误差参考（近似档 26.4 · 11 个参考点）</source>
+      <translation>Error reference (approx tier 26.4 · 11 reference points)</translation>
     </message>
     <message>
-      <source>26.4 复测：8/11 完全一致 · 10/11 误差 ≤1 格 · 11/11 误差 ≤10 格；平均绝对偏差 1.0 格，最大偏差为第 11 点的 −9 格（与 26.3 旧参考结果一致）。</source>
-      <translation>26.4 re-test: 8/11 exact · 10/11 within ≤1 block · 11/11 within ≤10 blocks; mean absolute deviation 1.0 block, largest deviation −9 blocks at point 11 (consistent with the old 26.3 reference results).</translation>
+      <source>近似档 26.4 复测：8/11 完全一致 · 10/11 误差 ≤1 格 · 11/11 误差 ≤10 格；平均绝对偏差 1.0 格，最大偏差为第 11 点的 −9 格（与 26.3 旧参考结果一致）。以上均为近似档结果。</source>
+      <translation>Approx tier 26.4 re-test: 8/11 exact · 10/11 within ≤1 block · 11/11 within ≤10 blocks; mean absolute deviation 1.0 block, largest deviation −9 blocks at point 11 (consistent with the old 26.3 reference results). All of the above are approx-tier results.</translation>
     </message>
     <message>
-      <source>已知种子 -143551518615525778 的 (15008, -2784)：估算 Y −55，公开参考约 −54（偏差 −1）。</source>
-      <translation>Known seed -143551518615525778 at (15008, -2784): estimated Y −55, public reference about −54 (deviation −1).</translation>
+      <source>已知种子 -143551518615525778 的 (15008, -2784)：近似档估算 Y −55，公开参考约 −54（偏差 −1）；26.3 精确档为 Y −54。</source>
+      <translation>Known seed -143551518615525778 at (15008, -2784): approx tier has estimated Y −55, public reference about −54 (deviation −1); 26.3 exact tier gives Y −54.</translation>
     </message>
     <message>
-      <source>参考点分布在全图；搜索范围已可调，默认中心 (0, 0)、半径 262,144 格，只覆盖其中的第 2 点。其他版本组沿用同一套 footprint 估算方法，精度可能不同，请进游戏确认。</source>
-      <translation>The reference points span the full map; the search range is now adjustable, and the default center (0, 0) with radius 262,144 blocks covers only point 2. Other version groups use the same footprint estimation method; accuracy may differ, so verify in-game.</translation>
+      <source>参考点分布在全图；搜索范围已可调，默认中心 (0, 0)、半径 262,144 格，只覆盖其中的第 2 点。其他近似档版本组沿用同一套 footprint 估算方法，精度可能不同，请进游戏确认。</source>
+      <translation>The reference points span the full map; the search range is adjustable, and the default center (0, 0) with radius 262,144 blocks covers only point 2. Other approx-tier version groups use the same footprint estimation method; accuracy may differ, so verify in-game.</translation>
     </message>
     <message>
       <source>规划中（当前不参与筛选）</source>
@@ -542,10 +634,6 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>真实生成验证（官方 oracle）：规划中，结果表中的「验证」目前只标记为「估算」。</source>
       <translation>Real generation verification (official oracle): planned; the “Verify” column in the results table currently shows only “Estimated”.</translation>
-    </message>
-    <message>
-      <source>可建农场评分、覆盖率与 AFK 挂机点：规划中，结果表中的「农场」列目前显示为「—」。</source>
-      <translation>Farm feasibility score, coverage, and AFK spots: planned; the “Farm” column in the results table currently shows “—”.</translation>
     </message>
     <message>
       <source>覆盖模型（几何近似）</source>
@@ -560,12 +648,16 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Modern model (1.16–1.17.41 onward; early 1.16 treated as approximate): at simulation distance D = 4, the outer radius is 44 blocks with no extra chunk limit; at D &gt; 4, the outer radius is 128 blocks, and the taxicab distance between the player's chunk and the hut's chunk must be ≤ D−1.</translation>
     </message>
     <message>
+      <source>1.16–1.17.41 / 1.18 / 1.19 组在 D≥6 时另有 96 格水平限制：小屋所在区块 NW 中心（chunk×16+7）距 AFK 的欧氏距离须 ≤96 格（含端点）；D=4/5 不受影响。</source>
+      <translation>The 1.16–1.17.41 / 1.18 / 1.19 groups also have a 96-block horizontal limit at D≥6: the hut chunk's NW-centre (chunk×16+7) must be within Euclidean distance ≤96 blocks of the AFK point (endpoints inclusive); D=4/5 are unaffected.</translation>
+    </message>
+    <message>
       <source>旧版模型（0.14–1.14 等早期版本组）：球壳约 24–54 格、忽略模拟距离；1.16–1.17.41 组起已随模拟距离变化（1.16.100 起），1.16 早期为近似。</source>
       <translation>Legacy model (early version groups such as 0.14–1.14): a shell of about 24–54 blocks, ignoring simulation distance; from the 1.16–1.17.41 group onward it varies with simulation distance (from 1.16.100), while early 1.16 is approximate.</translation>
     </message>
     <message>
-      <source>结果给出覆盖数、建议 AFK 中心、覆盖小屋列表（按距离升序）、扫到的沼泽小屋总数与球壳参数；不估算 Y，/tp 命令的 Y 使用 ~ 以保持当前高度。</source>
-      <translation>Results give the coverage count, suggested AFK center, covered hut list (in ascending distance order), total swamp huts scanned, and shell parameters; Y is not estimated, and the /tp command uses ~ for Y to keep the current height.</translation>
+      <source>结果给出覆盖数、建议 AFK 中心、覆盖小屋列表（按小屋坐标 (x,z) 升序，界面显示距 AFK）、扫到的沼泽小屋总数与球壳参数；不估算 Y，/tp 命令的 Y 使用 ~ 以保持当前高度。</source>
+      <translation>The result gives the coverage count, suggested AFK centre, covered-hut list (ascending by hut coordinates (x,z); UI shows distance to AFK), total swamp huts found and shell parameters; Y is not estimated, and /tp uses ~ for Y to keep the current height.</translation>
     </message>
     <message>
       <source>版本与近似</source>
@@ -580,12 +672,16 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>The 0.14–0.16 version groups use an upstream 1.0 approximation for biome colors and generation (the UI marks them “Approx.”); legacy shells (early groups such as 0.14–1.14) are only approximated as 24–54 blocks and ignore simulation distance.</translation>
     </message>
     <message>
+      <source>1.20–1.21.44 混合组保持现代模型（1.20.50+ 行为）；其中 1.20–1.20.41 子集的 1.20.50 前 96 格限制仍未建模。</source>
+      <translation>The 1.20–1.21.44 hybrid group keeps the modern model (1.20.50+ behavior); the pre-1.20.50 96-block limit for its 1.20–1.20.41 subset is still not modelled.</translation>
+    </message>
+    <message>
       <source>不包含什么 / 规划中</source>
       <translation>Not included / Planned</translation>
     </message>
     <message>
-      <source>不模拟真实刷怪、生物上限、洞穴层、基岩层或玩家可达性，也未建模 1.20.50 之前的 96 格边界行为与结构碰撞；不是官方精确结果。</source>
-      <translation>Does not simulate actual spawning, mob caps, cave layers, bedrock layers, or player reachability; it also does not model the pre-1.20.50 96-block boundary behavior or structure collision. Not an official exact result.</translation>
+      <source>不模拟真实刷怪、生物上限、洞穴层、基岩层或玩家可达性，也不含结构碰撞；1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格水平限制已建模，但 1.20–1.21.44 混合组中的 1.20–1.20.41 子集仍未建模；不是官方精确结果。</source>
+      <translation>Does not simulate actual spawning, mob caps, cave layers, bedrock layers, or player reachability, and excludes structure collision; the 96-block horizontal limit at D≥6 for the 1.16–1.17.41 / 1.18 / 1.19 groups is modelled, but the 1.20–1.20.41 subset of the 1.20–1.21.44 hybrid group is still not modelled; not an official exact result.</translation>
     </message>
     <message>
       <source>真实生成验证、可建农场评分与覆盖率（含平台 / 挂机安全点）仍为规划中；覆盖方案仅用于筛选 AFK 中心候选，建议进游戏验证。</source>
@@ -618,6 +714,10 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>区域</source>
       <translation>Region</translation>
+    </message>
+    <message>
+      <source>精确 Y</source>
+      <translation>Exact Y</translation>
     </message>
     <message>
       <source>估算 Y</source>
@@ -654,6 +754,14 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>放大</source>
       <translation>Zoom in</translation>
+    </message>
+    <message>
+      <source>重置缩放，显示完整有效搜索范围</source>
+      <translation>Reset zoom to show the full effective search range</translation>
+    </message>
+    <message>
+      <source>适配</source>
+      <translation>Fit</translation>
     </message>
     <message>
       <source>缩小</source>
@@ -700,8 +808,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Bedrock Edition</translation>
     </message>
     <message>
-      <source>Java 低 Y 估算与 Bedrock 球壳覆盖均可搜索</source>
-      <translation>Java low-Y estimates and Bedrock shell coverage are both searchable</translation>
+      <source>Java 低 Y 筛选（精确档 / 近似档）与 Bedrock 球壳覆盖均可搜索</source>
+      <translation>Java low-Y filter (exact tier / approx tier) and Bedrock shell coverage are both searchable</translation>
     </message>
     <message>
       <source>搜索范围</source>
@@ -744,16 +852,24 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Shell coverage model</translation>
     </message>
     <message>
-      <source>地形估算</source>
-      <translation>Terrain estimate</translation>
+      <source>旧组 D≥6 的 96 格限制已建模；1.20–1.20.41 子集未建模；真实生成验证规划中</source>
+      <translation>Old groups: D≥6 96-block limit modelled; 1.20–1.20.41 subset not modelled; real generation verification planned</translation>
     </message>
     <message>
-      <source>真实生成验证规划中；当前结果均为估算 / 几何近似</source>
-      <translation>Real generation verification is planned; all current results are estimates / geometric approximations</translation>
+      <source>LowYSwampHut 2.0.3；支持 26.3/26.2/1.21.6–26.1.2/1.21.5；26.4/1.21.4/1.21–1.21.3 近似</source>
+      <translation>LowYSwampHut 2.0.3; supports 26.3/26.2/1.21.6–26.1.2/1.21.5; 26.4/1.21.4/1.21–1.21.3 approx</translation>
+    </message>
+    <message>
+      <source>当前版本暂无第三方精确引擎（支持 26.3/26.2/1.21.6–26.1.2/1.21.5）；真实生成验证规划中</source>
+      <translation>This version has no third-party exact engine (supports 26.3/26.2/1.21.6–26.1.2/1.21.5); real generation verification planned</translation>
     </message>
     <message>
       <source>模型</source>
       <translation>Model</translation>
+    </message>
+    <message>
+      <source>精确档</source>
+      <translation>Exact tier</translation>
     </message>
     <message>
       <source>估算</source>
@@ -904,10 +1020,6 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Selected candidate #</translation>
     </message>
     <message>
-      <source> · 估算 Y </source>
-      <translation> · estimated Y </translation>
-    </message>
-    <message>
       <source>（来自结果列表，尚未真实验证）</source>
       <translation> (from the results list, not yet verified in-game)</translation>
     </message>
@@ -932,8 +1044,12 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Verification is not integrated yet (planned)</translation>
     </message>
     <message>
-      <source>v0.3 的 Java 结果仍只提供估算 Y 与群系门 / 地形估算；官方生成 oracle 的真实生成验证尚未接入（Bedrock 的覆盖结果同样是几何模型，不估算 Y）。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。</source>
-      <translation>v0.3 Java results still provide only estimated Y and biome gate / terrain estimates; real generation verification with the official generation oracle is not integrated yet (Bedrock coverage results are also a geometric model and do not estimate Y). This form is a UI preview only; “Start verification” will not run calculations or modify results.</translation>
+      <source>精确档使用第三方 LowYSwampHutFinderBase 2.0.3（含含水层与雕刻层、真实沼泽群系门），但它不是官方游戏内实测或真实结构生成；官方生成 oracle 的真实生成验证尚未接入。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。</source>
+      <translation>The exact tier uses the third-party LowYSwampHutFinderBase 2.0.3 (with aquifer and carver, true swamp biome gate), but it is not an official in-game measurement or real structure generation; real-generation verification via an official generation oracle is not integrated yet. This form is a UI preview only: "Start validation" performs no computation and does not change results.</translation>
+    </message>
+    <message>
+      <source>近似档的 Java 结果只提供估算 Y 与群系门 / 地形估算；官方生成 oracle 的真实生成验证尚未接入。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。</source>
+      <translation>Approx-tier Java results provide only estimated Y and the biome gate / terrain estimate; real-generation verification via an official generation oracle is not integrated yet. This form is a UI preview only: "Start validation" performs no computation and does not change results.</translation>
     </message>
     <message>
       <source>接入后将检查</source>
@@ -942,6 +1058,10 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>候选原点是否属于该区域、群系门是否通过、雕刻与含水层后的真实 footprint 高度，以及结构 piece 是否能实际生成。</source>
       <translation>Whether the candidate origin belongs to the region, whether the biome gate passes, the real footprint height after carvers and aquifers, and whether the structure pieces can actually generate.</translation>
+    </message>
+    <message>
+      <source>验证会按当前所选版本组进行；验证结果将与本页的精确 Y 并列展示；在此之前，结果表中的「验证」列显示「精确」（第三方精确档），不代表已进游戏验证。</source>
+      <translation>Validation will use the currently selected version group; validation results will be shown alongside the exact Y on this page; until then, the Verify column shows "Exact" (third-party exact tier), which does not mean it has been verified in-game.</translation>
     </message>
     <message>
       <source>验证会按当前所选版本组进行；验证结果将与本页的估算 Y 并列展示；在此之前，结果表中的「验证」列仅表示「估算」。</source>
@@ -1168,6 +1288,10 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Start a search to see coverage</translation>
     </message>
     <message>
+      <source>没有找到精确 Y ≤ %1 的候选</source>
+      <translation>No hits with exact Y ≤ %1</translation>
+    </message>
+    <message>
       <source>没有找到估算 Y ≤ %1 的候选</source>
       <translation>No hits with est. Y ≤ %1</translation>
     </message>
@@ -1198,6 +1322,10 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>没有找到可覆盖的沼泽小屋。</source>
       <translation>No swamp huts available to cover.</translation>
+    </message>
+    <message>
+      <source>没有找到精确 Y ≤ %1 的候选。</source>
+      <translation>No candidates found with exact Y ≤ %1.</translation>
     </message>
     <message>
       <source>没有找到估算 Y ≤ %1 的候选。</source>
@@ -1268,6 +1396,10 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Set the seed and search range, then click “Start search” on the left; Bedrock results will give the AFK center covering the most huts.</translation>
     </message>
     <message>
+      <source>点击左侧「开始搜索」，结果会按精确 Y 升序显示。</source>
+      <translation>Click “Start search” on the left; results will be listed by exact Y ascending.</translation>
+    </message>
+    <message>
       <source>点击左侧「开始搜索」，结果会按估算 Y 升序显示。</source>
       <translation>Click “Start search” on the left; results will be listed by estimated Y ascending.</translation>
     </message>
@@ -1286,6 +1418,10 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>选择一行以查看候选详情与验证入口</source>
       <translation>Select a row to view candidate details and open verification</translation>
+    </message>
+    <message>
+      <source>已选 #%1 · 精确 Y %2 · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中） · 农场评分：未接入</source>
+      <translation>Selected #%1 · exact Y %2 · Biome: Swamp · Real gen: unverified (planned) · Farm: n/a</translation>
     </message>
     <message>
       <source>已选 #%1 · 估算 Y %2 · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中） · 农场评分：未接入</source>
@@ -1312,16 +1448,16 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Set version, seed, and search range; solve for the AFK center covering the most huts inside the spawn shell.</translation>
     </message>
     <message>
+      <source>设置版本、种子与搜索范围；找出精确高度较低的沼泽女巫小屋候选。</source>
+      <translation>Set version, seed, and search range; find swamp witch hut candidates with lower exact height.</translation>
+    </message>
+    <message>
       <source>设置版本、种子与搜索范围；找出估算高度较低的沼泽女巫小屋候选。</source>
       <translation>Set version, seed, and search range; find swamp witch hut candidates with lower estimated height.</translation>
     </message>
     <message>
       <source>覆盖模型</source>
       <translation>Coverage model</translation>
-    </message>
-    <message>
-      <source>近似估算</source>
-      <translation>Approximate estimate</translation>
     </message>
     <message>
       <source>建议进游戏验证</source>
@@ -1378,10 +1514,6 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>模拟距离 D</source>
       <translation>Simulation distance</translation>
-    </message>
-    <message>
-      <source>范围 4–12</source>
-      <translation>Range 4–12</translation>
     </message>
     <message>
       <source>旧版忽略 D</source>
@@ -1456,6 +1588,10 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Java</translation>
     </message>
     <message>
+      <source>精确 Y 门槛</source>
+      <translation>Exact Y threshold</translation>
+    </message>
+    <message>
       <source>估算 Y 门槛</source>
       <translation>Estimated Y threshold</translation>
     </message>
@@ -1466,6 +1602,10 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>沼泽群系门</source>
       <translation>Swamp biome gate</translation>
+    </message>
+    <message>
+      <source>精确 footprint 高度 + 含水层/雕刻</source>
+      <translation>Exact footprint height + aquifer/carver</translation>
     </message>
     <message>
       <source>footprint 地形估算</source>
@@ -1588,14 +1728,6 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Coverage shell</translation>
     </message>
     <message>
-      <source>适配</source>
-      <translation>Fit</translation>
-    </message>
-    <message>
-      <source>重置缩放，显示完整有效搜索范围</source>
-      <translation>Reset zoom to show the full effective search range</translation>
-    </message>
-    <message>
       <source>结果</source>
       <translation>Results</translation>
     </message>
@@ -1624,6 +1756,10 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Rank</translation>
     </message>
     <message>
+      <source>小屋精确坐标 (X / 精确 Y / Z)</source>
+      <translation>Hut coords (X / exact Y / Z)</translation>
+    </message>
+    <message>
       <source>小屋估算坐标 (X / 估算 Y / Z)</source>
       <translation>Hut coords (X / estimated Y / Z)</translation>
     </message>
@@ -1644,6 +1780,10 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Covered hut coords (X / Z)</translation>
     </message>
     <message>
+      <source>精确</source>
+      <translation>Exact</translation>
+    </message>
+    <message>
       <source>复制</source>
       <translation>Copy</translation>
     </message>
@@ -1654,6 +1794,10 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>球壳覆盖 · 最多覆盖优先</source>
       <translation>Shell coverage · Max coverage first</translation>
+    </message>
+    <message>
+      <source>精确 Y ≤ %1</source>
+      <translation>Exact Y ≤ %1</translation>
     </message>
     <message>
       <source>估算 Y ≤ %1</source>
@@ -1798,16 +1942,16 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Y threshold</translation>
     </message>
     <message>
-      <source>估算 Y ≤ −40</source>
-      <translation>Estimated Y ≤ −40</translation>
+      <source>Y ≤ −40</source>
+      <translation>Y ≤ −40</translation>
     </message>
     <message>
-      <source>估算 Y 升序</source>
+      <source>Y 升序</source>
       <translation>Y ascending</translation>
     </message>
     <message>
-      <source>批量筛选将复用与单种子搜索相同的平台 / 版本 / 范围与估算或覆盖规则；每个种子独立输出。</source>
-      <translation>Batch filtering will reuse the same platform / version / range and estimate or coverage rules as single-seed search; each seed is output independently.</translation>
+      <source>批量筛选将复用与单种子搜索相同的平台 / 版本 / 范围与精度档或覆盖规则；每个种子独立输出。</source>
+      <translation>Batch filtering will reuse the same platform / version / range and accuracy tier or coverage rules as single-seed search; each seed is output independently.</translation>
     </message>
     <message>
       <source>开始筛选</source>
@@ -1842,8 +1986,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Hits</translation>
     </message>
     <message>
-      <source>最低估算 Y</source>
-      <translation>Min estimated Y</translation>
+      <source>最低 Y</source>
+      <translation>Lowest Y</translation>
     </message>
     <message>
       <source>批量筛选尚未接入</source>
@@ -1938,8 +2082,12 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Result notes</translation>
     </message>
     <message>
-      <source>刷怪球壳覆盖为几何模型；真实生成验证与农场评分规划中</source>
-      <translation>Spawn shell coverage is a geometric model; real generation verification and farm scoring are planned</translation>
+      <source>刷怪球壳覆盖为几何模型；旧组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模；真实生成验证与农场评分规划中</source>
+      <translation>Spawn shell model; old groups D≥6 96-block limit modelled, 1.20–1.20.41 subset not modelled; real generation verification &amp; farm scoring planned</translation>
+    </message>
+    <message>
+      <source>第三方精确档（LowYSwampHut 2.0.3）结果；仍非官方游戏内实测，真实生成验证与农场评分规划中</source>
+      <translation>Third-party exact tier (LowYSwampHut 2.0.3) results; not official in-game measurements; real generation verification &amp; farm scoring planned</translation>
     </message>
     <message>
       <source>估算 Y 为近似值；真实生成验证与农场评分规划中</source>
@@ -1948,6 +2096,10 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>几何模型</source>
       <translation>Geometric model</translation>
+    </message>
+    <message>
+      <source>精确模式</source>
+      <translation>Exact mode</translation>
     </message>
     <message>
       <source>估算模式</source>
@@ -1974,8 +2126,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Preview</translation>
     </message>
     <message>
-      <source>WitchFinder v0.3 支持 Java 多版本低 Y 筛选、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
-      <translation>WitchFinder v0.3 supports Java multi-version low-Y filtering, Bedrock spawn shell coverage, adjustable center / radius, and a real biome-colored map. Here is the current availability of each module:</translation>
+      <source>WitchFinder v0.3.1 支持 Java 多版本低 Y 筛选（部分版本提供第三方精确档）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
+      <translation>WitchFinder v0.3.1 supports Java multi-version low-Y filtering (third-party exact tier for some versions), Bedrock spawn shell coverage, adjustable center / radius, and a real biome-colored map. Here is the current availability of each module:</translation>
     </message>
     <message>
       <source>单种子搜索 · 可用</source>
@@ -1984,6 +2136,10 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>多版本与范围 · 可用</source>
       <translation>Multi-version &amp; range · Available</translation>
+    </message>
+    <message>
+      <source>Java 精确档（部分版本） · 可用</source>
+      <translation>Java exact tier (some versions) · Available</translation>
     </message>
     <message>
       <source>群系上色地图 · 可用</source>
@@ -2006,8 +2162,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>GPU / OpenCL · Evaluating</translation>
     </message>
     <message>
-      <source>Java 的估算 Y 由 cubiomes 等效地形噪声按 footprint 平均地表高度计算；Bedrock 的覆盖按刷怪球壳几何模型估算。两者都并非官方精确结果，仅供筛选参考。</source>
-      <translation>Java's estimated Y is calculated from cubiomes-equivalent terrain noise as the average surface height over the footprint; Bedrock coverage is estimated with the spawn shell geometric model. Neither is an official exact result; both are for screening reference only.</translation>
+      <source>Java 近似档（26.4、1.21.4、1.21–1.21.3）的估算 Y 由 cubiomes 等效地形噪声按 footprint 平均地表高度计算；26.3、26.2、1.21.6–26.1.2、1.21.5 的精确档使用第三方 LowYSwampHut 2.0.3（含含水层、雕刻层与真实群系门；26.3 沿用上游 26.2–26.3 参数树，属近似）。Bedrock 的覆盖按刷怪球壳几何模型估算；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都并非官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>Java approx tier (26.4, 1.21.4, 1.21–1.21.3) estimates Y as the average surface height over the footprint from cubiomes-equivalent terrain noise; the exact tier for 26.3, 26.2, 1.21.6–26.1.2, and 1.21.5 uses third-party LowYSwampHut 2.0.3 (with aquifers, carvers, and the true biome gate; 26.3 reuses the upstream 26.2–26.3 parameter tree and is approximate). Bedrock coverage uses the spawn shell geometric model; the 96-block limit at D≥6 is modelled for 1.16–1.17.41/1.18/1.19 groups, while the 1.20–1.20.41 subset is not modelled. None of the three is an official in-game measurement; all are for screening reference only.</translation>
     </message>
     <message>
       <source>当前搜索设置</source>
@@ -2050,16 +2206,24 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Fixed</translation>
     </message>
     <message>
-      <source>刷怪球壳几何模型；不模拟真实刷怪、不估算 Y</source>
-      <translation>Spawn shell geometric model; does not simulate actual spawning or estimate Y</translation>
+      <source>刷怪球壳几何模型；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模；1.20–1.20.41 子集未建模；不估算 Y</source>
+      <translation>Spawn shell geometric model; 1.16–1.17.41/1.18/1.19 groups D≥6 96-block limit modelled; 1.20–1.20.41 subset not modelled; no Y estimate</translation>
     </message>
     <message>
-      <source>地形估算；不含雕刻、含水层与真实生成</source>
-      <translation>Terrain estimate; excludes carvers, aquifers, and real generation</translation>
+      <source>LowYSwampHut 2.0.3 精确档：26.3/26.2/1.21.6–26.1.2/1.21.5；26.4/1.21.4/1.21–1.21.3 近似</source>
+      <translation>LowYSwampHut 2.0.3 exact tier: 26.3/26.2/1.21.6–26.1.2/1.21.5; 26.4/1.21.4/1.21–1.21.3 approx</translation>
+    </message>
+    <message>
+      <source>cubiomes 地形近似；当前版本暂无第三方精确引擎（支持 26.3/26.2/1.21.6–26.1.2/1.21.5）</source>
+      <translation>cubiomes terrain approx; no third-party exact engine for this version (supports 26.3/26.2/1.21.6–26.1.2/1.21.5)</translation>
     </message>
     <message>
       <source>只输出覆盖数量最多的一个 AFK 中心方案</source>
       <translation>Only outputs the single AFK center plan covering the most huts</translation>
+    </message>
+    <message>
+      <source>返回全部精确 Y ≤ −40 的候选</source>
+      <translation>Returns all candidates with exact Y ≤ −40</translation>
     </message>
     <message>
       <source>返回全部估算 Y ≤ −40 的候选</source>
@@ -2206,6 +2370,14 @@ Type help to see commands; ↑↓ history, Tab completion.
 </translation>
     </message>
     <message>
+      <source>精确档：第三方 LowYSwampHut 2.0.3（精确 footprint 高度 + 含水层 + 雕刻层 + 真实群系门；26.3 沿用上游 26.2–26.3 参数树，属近似）</source>
+      <translation>Exact tier: third-party LowYSwampHut 2.0.3 (exact footprint height + aquifer + carver + true biome gate; 26.3 reuses the upstream 26.2–26.3 parameter tree and is approximate)</translation>
+    </message>
+    <message>
+      <source>当前版本 %1 暂无第三方精确引擎，仍用近似估算；精确档支持 26.3、26.2、1.21.6–26.1.2、1.21.5。</source>
+      <translation>Current version %1 has no third-party exact engine, so it still uses the approx. estimate; the exact tier supports 26.3, 26.2, 1.21.6–26.1.2, and 1.21.5.</translation>
+    </message>
+    <message>
       <source>搜索范围参数无效</source>
       <translation>Invalid search range parameters</translation>
     </message>
@@ -2234,6 +2406,10 @@ Type help to see commands; ↑↓ history, Tab completion.
       <translation> · approximate before 1.16.100</translation>
     </message>
     <message>
+      <source> · chunk 中心(+7) 距玩家 ≤96 格限制已建模</source>
+      <translation> · chunk NW-centre (+7) within ≤96 blocks of the player (modelled)</translation>
+    </message>
+    <message>
       <source> · 1.20.50 前 D≥6 的 96 格限制未建模</source>
       <translation> · pre-1.20.50 D≥6 96-block limit not modeled</translation>
     </message>
@@ -2248,6 +2424,10 @@ Type help to see commands; ↑↓ history, Tab completion.
     <message>
       <source>注意：0.14–0.16 为早期版本组，群系与生成按 1.0 上游近似。</source>
       <translation>Note: 0.14–0.16 is an early version group; biomes and generation use the 1.0 upstream approximation.</translation>
+    </message>
+    <message>
+      <source>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 精确档 LowYSwampHut · 精确 Y ≤ %6</source>
+      <translation>Start search: seed %1 · Minecraft Java %2 · Normal world · center (%3, %4) · radius %5 blocks · exact tier LowYSwampHut · exact Y ≤ %6</translation>
     </message>
     <message>
       <source>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 估算 Y ≤ %6</source>

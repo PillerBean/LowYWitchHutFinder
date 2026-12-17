@@ -23,6 +23,7 @@
 #include <thread>
 
 #include "core/search/bedrock_mechanics.h"
+#include "core/search/lowyswamphut_engine.h"
 #include "core/worldgen/biome_map.h"
 #include "core/worldgen/version_registry.h"
 #include "ui/i18n.h"
@@ -30,6 +31,19 @@
 
 namespace witchfinder {
 namespace {
+
+// Pre-1.20.50 Bedrock 96-block horizontal spawn limit (MCPE-102197) applies
+// to these whole version groups (1.16-1.17.41, 1.18, 1.19). The mixed
+// 1.20-1.21.44 group stays on the modern model (1.20.50+); see
+// bedrockSpawnHint() and docs/research.
+bool isPre12050Group(const VersionInfo* info) {
+    return info != nullptr && info->bedrockIndex >= 7 && info->bedrockIndex <= 9;
+}
+
+BedrockSpawnModel resolveBedrockSpawnModel(const VersionInfo* info, int simDistance) {
+    return bedrockSpawnModel(info ? info->legacySpawn : false, simDistance,
+                             isPre12050Group(info));
+}
 
 QString systemLocaleCode() {
     const QString name = QLocale::system().name();
@@ -140,7 +154,7 @@ QmlBridge::QmlBridge(QObject* parent) : QObject(parent) {
     {
         const VersionInfo* vi = findVersion(versionId_);
         const bool legacy = vi && vi->legacySpawn;
-        coverage_ = defaultCoverageMap(bedrockSpawnModel(legacy, bedrockSimDistance_),
+        coverage_ = defaultCoverageMap(resolveBedrockSpawnModel(vi, bedrockSimDistance_),
                                        versionLabel());
     }
 
@@ -274,6 +288,8 @@ QVariantList QmlBridge::versionOptions() const {
         m.insert(QStringLiteral("label"), QString::fromUtf8(v->label));
         m.insert(QStringLiteral("approximate"), v->approximate);
         m.insert(QStringLiteral("legacySpawn"), v->legacySpawn);
+        m.insert(QStringLiteral("exact"),
+                 platform_ == 0 && lowyExactSupported(v->id));
         out.append(m);
     }
     return out;
@@ -282,6 +298,19 @@ QVariantList QmlBridge::versionOptions() const {
 QString QmlBridge::versionLabel() const {
     const VersionInfo* info = findVersion(versionId_);
     return info ? QString::fromUtf8(info->label) : QStringLiteral("?");
+}
+
+bool QmlBridge::javaExact() const {
+    return platform_ == 0 && lowyExactSupported(versionId_);
+}
+
+QString QmlBridge::javaPrecisionHint() const {
+    if (platform_ != 0) return QString();
+    if (lowyExactSupported(versionId_)) {
+        return I18n::t("精确档：第三方 LowYSwampHut 2.0.3（精确 footprint 高度 + 含水层 + 雕刻层 + 真实群系门；26.3 沿用上游 26.2–26.3 参数树，属近似）");
+    }
+    return I18n::t("当前版本 %1 暂无第三方精确引擎，仍用近似估算；精确档支持 26.3、26.2、1.21.6–26.1.2、1.21.5。")
+        .arg(versionLabel());
 }
 
 int QmlBridge::threshold() const {
@@ -490,7 +519,7 @@ QString QmlBridge::bedrockSpawnHint() const {
     const VersionInfo* info = findVersion(versionId_);
     const bool legacy = info ? info->legacySpawn : false;
     if (platform_ != 1) return QString();
-    const BedrockSpawnModel m = bedrockSpawnModel(legacy, bedrockSimDistance_);
+    const BedrockSpawnModel m = resolveBedrockSpawnModel(info, bedrockSimDistance_);
     const int idx = info ? info->bedrockIndex : -1;
     if (legacy) {
         return I18n::t("旧版近似：24–54 格球壳（忽略模拟距离；历史半径证据有限）");
@@ -506,7 +535,10 @@ QString QmlBridge::bedrockSpawnHint() const {
     if (idx == 7) {
         hint += I18n::t(" · 1.16.100 前为近似");
     }
-    if (idx >= 7 && idx <= 10) {
+    if (idx >= 7 && idx <= 9 && m.simDistance >= 6) {
+        hint += I18n::t(" · chunk 中心(+7) 距玩家 ≤96 格限制已建模");
+    }
+    if (idx == 10 && m.simDistance >= 6) {
         hint += I18n::t(" · 1.20.50 前 D≥6 的 96 格限制未建模");
     }
     return hint;
@@ -588,7 +620,7 @@ void QmlBridge::resetSession() {
     lastCoveragePhase_ = false;
     lastSearchedSeed_.clear();
     const VersionInfo* vi = findVersion(versionId_);
-    const BedrockSpawnModel model = bedrockSpawnModel(vi ? vi->legacySpawn : false, bedrockSimDistance_);
+    const BedrockSpawnModel model = resolveBedrockSpawnModel(vi, bedrockSimDistance_);
     coverage_ = defaultCoverageMap(model, versionLabel());
     emit hitsChanged();
     emit coverageChanged();
@@ -643,8 +675,7 @@ void QmlBridge::start() {
     const VersionInfo* info = findVersion(config.versionId);
     const bool bedrock = config.platform == Platform::Bedrock;
     if (bedrock) {
-        const BedrockSpawnModel model = bedrockSpawnModel(info ? info->legacySpawn : false,
-                                                           config.bedrockSimDistance);
+        const BedrockSpawnModel model = resolveBedrockSpawnModel(info, config.bedrockSimDistance);
         appendProgressLog(
             I18n::t("开始搜索：种子 %1 · Minecraft Bedrock %2 · 中心 (%3, %4) · 半径 %5 格 · 球壳 %6–%7 格 · 模拟距离 %8")
                 .arg(QString::number(static_cast<long long>(config.seed)))
@@ -659,14 +690,25 @@ void QmlBridge::start() {
             appendProgressLog(I18n::t("注意：0.14–0.16 为早期版本组，群系与生成按 1.0 上游近似。"));
         }
     } else {
-        appendProgressLog(
-            I18n::t("开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 估算 Y ≤ %6")
-                .arg(QString::number(static_cast<long long>(config.seed)))
-                .arg(versionLabel())
-                .arg(formatCount(config.centerX))
-                .arg(formatCount(config.centerZ))
-                .arg(formatCount(config.radius))
-                .arg(config.lowYThreshold));
+        if (lowyExactSupported(config.versionId)) {
+            appendProgressLog(
+                I18n::t("开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 精确档 LowYSwampHut · 精确 Y ≤ %6")
+                    .arg(QString::number(static_cast<long long>(config.seed)))
+                    .arg(versionLabel())
+                    .arg(formatCount(config.centerX))
+                    .arg(formatCount(config.centerZ))
+                    .arg(formatCount(config.radius))
+                    .arg(config.lowYThreshold));
+        } else {
+            appendProgressLog(
+                I18n::t("开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 估算 Y ≤ %6")
+                    .arg(QString::number(static_cast<long long>(config.seed)))
+                    .arg(versionLabel())
+                    .arg(formatCount(config.centerX))
+                    .arg(formatCount(config.centerZ))
+                    .arg(formatCount(config.radius))
+                    .arg(config.lowYThreshold));
+        }
     }
 
     if (!job_.start(config)) {
@@ -696,8 +738,7 @@ void QmlBridge::cancel() {
 
 QVariantMap QmlBridge::coverageToVariant(const BedrockCoverage& c) const {
     const VersionInfo* info = findVersion(versionId_);
-    const BedrockSpawnModel model = bedrockSpawnModel(info ? info->legacySpawn : false,
-                                                       bedrockSimDistance_);
+    const BedrockSpawnModel model = resolveBedrockSpawnModel(info, bedrockSimDistance_);
     QVariantMap m = defaultCoverageMap(model, versionLabel(), c.totalHuts);
     if (c.valid || c.totalHuts > 0) {
         m.insert(QStringLiteral("valid"), c.valid && c.count > 0);
@@ -862,8 +903,8 @@ void QmlBridge::pollJob() {
     }
 
     if (bedrock) coverage_ = newCoverage;
-    else coverage_ = defaultCoverageMap(
-        bedrockSpawnModel(info ? info->legacySpawn : false, bedrockSimDistance_), versionLabel());
+    else coverage_ = defaultCoverageMap(resolveBedrockSpawnModel(info, bedrockSimDistance_),
+                                        versionLabel());
 
     emit hitsChanged();
     emit coverageChanged();

@@ -35,6 +35,8 @@ class QmlBridge : public QObject {
     Q_PROPERTY(QVariantList versionOptions READ versionOptions NOTIFY versionChanged)
     Q_PROPERTY(QString versionLabel READ versionLabel NOTIFY versionChanged)
     Q_PROPERTY(QString version READ versionLabel NOTIFY versionChanged)  // v0.2 alias; prefer versionLabel
+    Q_PROPERTY(bool javaExact READ javaExact NOTIFY versionChanged)
+    Q_PROPERTY(QString javaPrecisionHint READ javaPrecisionHint NOTIFY rangeChanged)
     Q_PROPERTY(int mode READ mode WRITE setMode NOTIFY modeChanged)  // 0 low-Y/coverage, 1 farm planning preview (Java)
     Q_PROPERTY(int threshold READ threshold CONSTANT)
     Q_PROPERTY(QString centerX READ centerX WRITE setCenterX NOTIFY rangeChanged)
@@ -122,6 +124,8 @@ public:
     void setVersionId(int value);
     QVariantList versionOptions() const;
     QString versionLabel() const;
+    bool javaExact() const;
+    QString javaPrecisionHint() const;
     int mode() const { return mode_; }
     void setMode(int value);
     int threshold() const;

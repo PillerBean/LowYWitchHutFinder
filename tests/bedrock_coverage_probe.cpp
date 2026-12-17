@@ -5,12 +5,17 @@
 // or through the project CMake target `witchfinder_coverage_probe`.
 //
 // Sections:
-//   1. directed contract cases (zero/single/boundary/corner/taxicab/...)
+//   0. bedrockSpawnModel resolution (D=4/5/6/8/12, legacy, clamp, pre12050 flag)
+//   1. directed contract cases (zero/single/boundary/corner/taxicab/...
+//      plus MCPE-102197 pre-1.20.50 96-block horizontal limit: +7 vs +8,
+//      endpoint 96 vs 97, D=4/5/legacy/modern unaffected)
 //   2. exhaustive brute-force comparison on random small squares (default + heuristic-only)
 //   3. exhaustive brute-force comparison on random medium squares (default + heuristic-only)
+//   3b/3d. heuristic-only vs exact default on dense/wide clusters (modern + pre12050)
 //   4. determinism / input-order independence / large covered-set
 //   5. cancellation behaviour
-//   6. synthetic timings (1k/10k/100k huts, sparse + dense, R=44/54/128)
+//   5b. pre-1.20.50 96 cap monotonicity A/B (pre count <= same model without cap)
+//   6. synthetic timings (1k/10k/100k huts, sparse + dense, R=44/54/128 + pre12050)
 //
 // Exit code 0 iff every PASS criterion holds. Heuristic-only optimality gaps
 // are reported (informational) because the default solver's exact-scan
@@ -93,6 +98,19 @@ bool refCovered(const BedrockSpawnModel& m, int cx, int cz, const BedrockHut& h)
     const std::int64_t inner = static_cast<std::int64_t>(m.innerRadius) * m.innerRadius;
     const std::int64_t outer = static_cast<std::int64_t>(m.outerRadius) * m.outerRadius;
     if (d2 < inner || d2 > outer) return false;
+    if (m.pre12050HorizontalLimit) {
+        // MCPE-102197: hut chunk NW-centre block (chunk*16+7, chunk*16+7)
+        // must be within Euclidean 96 blocks of the center (inclusive).
+        const std::int64_t ccx = refFloorDiv16(h.x) * 16 + 7;
+        const std::int64_t ccz = refFloorDiv16(h.z) * 16 + 7;
+        const std::int64_t hdx = ccx - cx;
+        const std::int64_t hdz = ccz - cz;
+        if (hdx * hdx + hdz * hdz >
+            static_cast<std::int64_t>(kPre12050HorizontalRadius) *
+                kPre12050HorizontalRadius) {
+            return false;
+        }
+    }
     if (m.chunkTaxicabLimit > 0) {
         const std::int64_t man = std::llabs(refFloorDiv16(h.x) - refFloorDiv16(cx)) +
                                  std::llabs(refFloorDiv16(h.z) - refFloorDiv16(cz));
@@ -280,6 +298,19 @@ BedrockSpawnModel randomModel(Rng& rng) {
     return m;
 }
 
+// Pre-1.20.50 old-version model (1.16.100.57-1.20.41) with the MCPE-102197
+// 96-block horizontal limit: modern 24..128 + taxicab D-1 shell plus the
+// horizontal cap. Choose D in 6..12 (D=5 does not have the 96 limit).
+BedrockSpawnModel oldModel(int simDistance) {
+    BedrockSpawnModel m = makeModel(128, simDistance - 1, false, simDistance);
+    m.pre12050HorizontalLimit = true;
+    return m;
+}
+
+BedrockSpawnModel randomOldModel(Rng& rng) {
+    return oldModel(rng.range(6, 12));
+}
+
 std::vector<BedrockHut> makeRandomHuts(Rng& rng, const BlockBounds& b, int targetN) {
     std::vector<BedrockHut> out;
     std::set<std::pair<int, int>> seen;
@@ -306,7 +337,8 @@ struct RandomCase {
     BedrockSpawnModel model;
 };
 
-RandomCase makeRandomCase(Rng& rng, int sideMin, int sideMax, int nMin, int nMax) {
+RandomCase makeRandomCase(Rng& rng, int sideMin, int sideMax, int nMin, int nMax,
+                          bool pre12050Models = false) {
     RandomCase c;
     const int w = rng.range(sideMin, sideMax);
     const int hgt = rng.range(sideMin, sideMax);
@@ -317,8 +349,77 @@ RandomCase makeRandomCase(Rng& rng, int sideMin, int sideMax, int nMin, int nMax
     c.bounds.minZ = z0;
     c.bounds.maxZ = z0 + hgt - 1;
     c.huts = makeRandomHuts(rng, c.bounds, rng.range(nMin, nMax));
-    c.model = randomModel(rng);
+    c.model = pre12050Models ? randomOldModel(rng) : randomModel(rng);
     return c;
+}
+
+// ---------------------------------------------------------------------------
+// Spawn-model resolution (bedrockSpawnModel) incl. MCPE-102197 flag plumbing
+// ---------------------------------------------------------------------------
+
+void runMechanicsModelTests() {
+    std::printf("\n== 0. Bedrock spawn-model resolution (bedrockSpawnModel) ==\n");
+    auto expect = [](const std::string& name, const BedrockSpawnModel& m, int outer,
+                     int limit, bool legacy, int sim, bool pre) {
+        const bool ok = m.innerRadius == 24 && m.outerRadius == outer &&
+                        m.chunkTaxicabLimit == limit && m.legacySpawn == legacy &&
+                        m.simDistance == sim && m.pre12050HorizontalLimit == pre &&
+                        m.usesChunkTaxicab() == (limit > 0) &&
+                        m.usesPre12050HorizontalLimit() == pre &&
+                        m.modernSimDistance() == !legacy;
+        check(ok, name,
+              ok ? "" : ("got outer=" + std::to_string(m.outerRadius) + " limit=" +
+                         std::to_string(m.chunkTaxicabLimit) + " legacy=" +
+                         std::to_string(static_cast<int>(m.legacySpawn)) + " sim=" +
+                         std::to_string(m.simDistance) + " pre12050=" +
+                         std::to_string(static_cast<int>(m.pre12050HorizontalLimit))));
+    };
+    expect("D=4 no flag -> 44, L0, no 96 cap", bedrockSpawnModel(false, 4, false), 44, 0, false, 4, false);
+    expect("D=4 with old-group flag -> still 44, no 96 cap", bedrockSpawnModel(false, 4, true), 44, 0, false, 4, false);
+    expect("D=5 with old-group flag -> 128, L4, no 96 cap (D>=6 only)", bedrockSpawnModel(false, 5, true), 128, 4, false, 5, false);
+    expect("D=5 without flag -> 128, L4, no 96 cap", bedrockSpawnModel(false, 5, false), 128, 4, false, 5, false);
+    expect("D=6 with old-group flag -> 128, L5, 96 cap on", bedrockSpawnModel(false, 6, true), 128, 5, false, 6, true);
+    expect("D=8 with old-group flag -> 128, L7, 96 cap on", bedrockSpawnModel(false, 8, true), 128, 7, false, 8, true);
+    expect("D=12 with old-group flag -> 128, L11, 96 cap on", bedrockSpawnModel(false, 12, true), 128, 11, false, 12, true);
+    expect("D=8 modern group (no flag) -> 128, L7, no 96 cap", bedrockSpawnModel(false, 8, false), 128, 7, false, 8, false);
+    expect("D=8 two-argument legacy call stays compatible (no 96 cap)", bedrockSpawnModel(false, 8), 128, 7, false, 8, false);
+    expect("legacy 1.14-style with old-group flag -> 54, L0, no 96 cap", bedrockSpawnModel(true, 8, true), 54, 0, true, 8, false);
+    expect("legacy D=4 with old-group flag -> 54, L0, no 96 cap", bedrockSpawnModel(true, 4, true), 54, 0, true, 4, false);
+    expect("D=3 clamps to 4; flag ignored -> 44, no 96 cap", bedrockSpawnModel(false, 3, true), 44, 0, false, 4, false);
+    expect("D=20 clamps to 12; flag applies -> 128, L11, 96 cap on", bedrockSpawnModel(false, 20, true), 128, 11, false, 12, true);
+    expect("legacy D=20 clamps to 12; flag ignored -> 54, no 96 cap", bedrockSpawnModel(true, 20, true), 54, 0, true, 12, false);
+    {
+        const BedrockSpawnModel defaults;
+        const bool ok = defaults.innerRadius == 24 && defaults.outerRadius == 128 &&
+                        defaults.chunkTaxicabLimit == 0 && !defaults.legacySpawn &&
+                        defaults.simDistance == kDefaultBedrockSimDistance &&
+                        !defaults.pre12050HorizontalLimit;
+        check(ok, "default-constructed BedrockSpawnModel unchanged (pre12050=false)");
+    }
+    {
+        // The old-version model used by the 96-cap tests below.
+        const BedrockSpawnModel old8 = oldModel(8);
+        check(old8.outerRadius == 128 && old8.chunkTaxicabLimit == 7 &&
+                  old8.pre12050HorizontalLimit && old8.simDistance == 8,
+              "oldModel(8) helper: 24..128 + taxicab L7 + 96 horizontal cap");
+    }
+    {
+        bool mappingOk = true;
+        for (int index = 0; index <= 16; ++index) {
+            const bool expected = index >= 7 && index <= 9;
+            if (bedrockGroupUsesPre12050HorizontalLimit(index) != expected) mappingOk = false;
+        }
+        check(mappingOk,
+              "bedrockGroupUsesPre12050HorizontalLimit: true only for bedrockIndex 7/8/9",
+              "7=1.16-1.17.41, 8=1.18, 9=1.19; 10 (mixed 1.20-1.21.44) stays modern");
+        check(bedrockSpawnModel(false, 8,
+                                bedrockGroupUsesPre12050HorizontalLimit(7))
+                      .pre12050HorizontalLimit &&
+                  !bedrockSpawnModel(false, 8,
+                                     bedrockGroupUsesPre12050HorizontalLimit(10))
+                       .pre12050HorizontalLimit,
+              "wiring expression: index 7 -> cap on, index 10 -> cap off");
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -352,6 +453,13 @@ void runDirectedCases() {
     const BedrockSpawnModel r128d8 = makeModel(128, 7, false, 8);
     const BedrockSpawnModel r54 = makeModel(54, 0, true, 8);
     const BedrockSpawnModel r44 = makeModel(44, 0, false, 4);
+    // Pre-1.20.50 old-version models: modern shell + taxicab + MCPE-102197
+    // 96-block horizontal limit (hut chunk NW-centre block at chunk*16+7).
+    const BedrockSpawnModel oldD8 = oldModel(8);  // 24..128, taxicab L=7, 96 cap
+    const BedrockSpawnModel oldD6 = oldModel(6);  // 24..128, taxicab L=5, 96 cap
+    const BedrockSpawnModel d5WithFlag = bedrockSpawnModel(false, 5, true);  // flag ignored
+    const BedrockSpawnModel d4WithFlag = bedrockSpawnModel(false, 4, true);  // flag ignored
+    const BedrockSpawnModel legacyWithFlag = bedrockSpawnModel(true, 8, true);  // ignored
     BedrockSpawnModel zeroShellImage;  // inner == outer == 0: only the hut origin itself
     zeroShellImage.innerRadius = 0;
     zeroShellImage.outerRadius = 0;
@@ -401,6 +509,39 @@ void runDirectedCases() {
     cases.push_back({"world border positive: pair near +29,999,984", H({{29999800, 29999800}, {29999760, 29999800}}), B(29999000, 29999984, 29999000, 29999984), r128, 2, false});
     cases.push_back({"inner radius 0: center on hut origin covers it", H({{5, 5}}), B(0, 10, 0, 10), zeroInner, 1, true});
 
+    // ---- MCPE-102197 pre-1.20.50 96-block horizontal limit ----------------
+    // Hut (8,8): floorDiv16 -> chunk (0,0); NW-centre block = (7,7).
+    // (103,7):  distance to chunk centre = 96 (inclusive)  -> covered.
+    // (104,7):  distance to chunk centre = 97               -> not covered.
+    // (104,8):  distance to chunk centre = sqrt(97^2+1^2)   -> not covered,
+    //           while the wrong +8 centre (8,8) would be exactly 96.
+    // (-89,7):  distance to chunk centre = 96               -> covered,
+    //           while the wrong +8 centre (8,8) would be sqrt(97^2+1^2).
+    cases.push_back({"pre12050: horizontal distance 96 endpoint is covered", H({{8, 8}}), B(103, 103, 7, 7), oldD8, 1, true});
+    cases.push_back({"pre12050: horizontal distance 96 in z direction", H({{8, 8}}), B(7, 7, 103, 103), oldD8, 1, true});
+    cases.push_back({"pre12050: horizontal distance 97 is not covered (taxicab ok)", H({{8, 8}}), B(104, 104, 7, 7), oldD8, 0, true});
+    cases.push_back({"pre12050: horizontal distance 97 in z is not covered", H({{8, 8}}), B(7, 7, 104, 104), oldD8, 0, true});
+    cases.push_back({"pre12050: +8 chunk centre would cover but +7 excludes", H({{8, 8}}), B(104, 104, 8, 8), oldD8, 0, true});
+    cases.push_back({"same centre with modern model (+7 limit off) -> covered", H({{8, 8}}), B(104, 104, 8, 8), r128d8, 1, true});
+    cases.push_back({"pre12050: +7 centre covers where +8 would exclude", H({{8, 8}}), B(-89, -89, 7, 7), oldD8, 1, true});
+    // Chunk centre is floorDiv16(h)*16+7, not h-1: hut (0,0) has chunk centre
+    // (7,7) (origin is at the chunk's SW corner, not chunk*16+8).
+    cases.push_back({"pre12050: chunk centre from floorDiv16 (hut (0,0) -> (7,7)), 96 endpoint", H({{0, 0}}), B(103, 103, 7, 7), oldD8, 1, true});
+    cases.push_back({"pre12050: uses chunk centre not origin-1 (hut (0,0), centre (-90,-1))", H({{0, 0}}), B(-90, -90, -1, -1), oldD8, 0, true});
+    cases.push_back({"pre12050: taxicab L=7 allows centre but 96 cap excludes", H({{8, 8}}), B(120, 120, 7, 7), oldD8, 0, true});
+    cases.push_back({"same taxicab-allowed centre with modern model -> covered", H({{8, 8}}), B(120, 120, 7, 7), r128d8, 1, true});
+    cases.push_back({"pre12050: far pair (chunk centres 208 apart) can no longer share a centre", H({{8, 8}, {216, 8}}), B(-200, 300, -50, 100), oldD8, 1, true});
+    cases.push_back({"same far pair without 96 cap (modern) -> both covered (2)", H({{8, 8}, {216, 8}}), B(-200, 300, -50, 100), r128d8, 2, true});
+    // Arbitrary origins inside a chunk: origins can differ by up to
+    // 2*96 + 15 = 207 blocks while the chunk NW-centres are still 192 apart,
+    // so a common 96-centre can exist. Cluster link span must allow 207.
+    cases.push_back({"pre12050: arbitrary origins 207 apart can share a 96-centre", H({{0, 0}, {207, 0}}), B(103, 103, 7, 7), oldD8, 2, true});
+    cases.push_back({"pre12050: origins 208 apart (NW-centres 208) cannot share", H({{0, 0}, {208, 0}}), B(-200, 300, -50, 100), oldD8, 1, true});
+    cases.push_back({"pre12050 D=6 model: flag on; taxicab L=5 centre (95,7) covered (96 cap redundant)", H({{8, 8}}), B(95, 95, 7, 7), oldD6, 1, true});
+    cases.push_back({"D=5 with old-group flag: 96 cap ignored -> taxicab L=4 case still 2", H({{0, 0}, {128, 0}}), B(-200, 200, -200, 200), d5WithFlag, 2, true});
+    cases.push_back({"D=4 with old-group flag: 96 cap ignored -> shell 44 case still 2", H({{0, 0}, {88, 0}}), B(-100, 100, -100, 100), d4WithFlag, 2, true});
+    cases.push_back({"legacy with old-group flag: 96 cap ignored -> shell 54 case still 2", H({{0, 0}, {108, 0}}), B(-100, 100, -100, 100), legacyWithFlag, 2, true});
+
     int failed = 0;
     for (const Case& c : cases) {
         const BedrockCoverage p = findBestBedrockCoverage(c.huts, c.bounds, c.model);
@@ -448,7 +589,8 @@ struct RandomStats {
 };
 
 RandomStats runRandomComparison(const std::string& label, Rng& rng, int cases, int sideMin,
-                                int sideMax, int nMin, int nMax) {
+                                int sideMax, int nMin, int nMax,
+                                bool pre12050Models = false, int fixedOldD = 0) {
     RandomStats stats;
     for (int ci = 0; ci < cases; ++ci) {
         int w = rng.range(sideMin, sideMax);
@@ -465,7 +607,9 @@ RandomStats runRandomComparison(const std::string& label, Rng& rng, int cases, i
         c.bounds.minZ = z0;
         c.bounds.maxZ = z0 + hgt - 1;
         c.huts = makeRandomHuts(rng, c.bounds, rng.range(nMin, nMax));
-        c.model = randomModel(rng);
+        c.model = pre12050Models
+                      ? (fixedOldD > 0 ? oldModel(fixedOldD) : randomOldModel(rng))
+                      : randomModel(rng);
         ++stats.cases;
 
         const BruteResult br = bruteForce(c.huts, c.bounds, c.model);
@@ -529,10 +673,11 @@ struct HeurCompareStats {
 // for dense clusters and for wide/sparse clusters that are too big for
 // exhaustive brute force but small enough for the exact column sweep.
 HeurCompareStats runHeuristicVsExact(const std::string& label, Rng& rng, int cases,
-                                     int sideMin, int sideMax, int nMin, int nMax) {
+                                     int sideMin, int sideMax, int nMin, int nMax,
+                                     bool pre12050Models = false) {
     HeurCompareStats stats;
     for (int ci = 0; ci < cases; ++ci) {
-        RandomCase c = makeRandomCase(rng, sideMin, sideMax, nMin, nMax);
+        RandomCase c = makeRandomCase(rng, sideMin, sideMax, nMin, nMax, pre12050Models);
         ++stats.cases;
         BedrockCoverageOptions exactOpt;
         exactOpt.exactScanWorkBudget = 2000000000ULL;
@@ -698,6 +843,26 @@ void runDeterminismAndLargeCovered() {
           "all 20000 annulus huts covered (heuristic path, upper-bound target stop)",
           "count=" + std::to_string(bigP.count) + " center=(" + std::to_string(bigP.centerX) +
               "," + std::to_string(bigP.centerZ) + ")");
+
+    // Pre-1.20.50 horizontal-cap model: determinism / input-order independence.
+    {
+        Rng oldRng(0x0DDBAA55ULL);
+        BlockBounds oldB;
+        oldB.minX = -600;
+        oldB.maxX = 600;
+        oldB.minZ = -600;
+        oldB.maxZ = 600;
+        const std::vector<BedrockHut> oldHuts = makeRandomHuts(oldRng, oldB, 1500);
+        const BedrockSpawnModel old = oldModel(8);
+        const BedrockCoverage p1 = findBestBedrockCoverage(oldHuts, oldB, old);
+        const BedrockCoverage p2 = findBestBedrockCoverage(oldHuts, oldB, old);
+        std::vector<BedrockHut> oldRev = oldHuts;
+        std::reverse(oldRev.begin(), oldRev.end());
+        const BedrockCoverage p3 = findBestBedrockCoverage(oldRev, oldB, old);
+        check(validatePlan(oldHuts, oldB, old, p1, why), "pre12050 random plan valid", why);
+        check(samePlan(p1, p2) && samePlan(p1, p3),
+              "pre12050 deterministic across repeat and reversed input");
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -764,6 +929,122 @@ void runCancellationTests() {
 }
 
 // ---------------------------------------------------------------------------
+// Pre-1.20.50 96-block cap: monotonicity A/B check
+// ---------------------------------------------------------------------------
+
+// Chunk-edge / arbitrary-origin stress: origins are placed at chunk offsets
+// 0,1,7,8,14,15 (not only chunk*16+8). Two covered huts can then have origins
+// up to 207 blocks apart while their chunk NW-centres are still 192 apart, so
+// this exercises the cluster-link span and the chunk-centre formula.
+void runPre12050EdgeOriginComparison() {
+    std::printf("\n== 3e. Pre-1.20.50 chunk-edge origins vs exhaustive brute force ==\n");
+    Rng rng(0xCCADB00DULL);
+    const int cases = 120;
+    int defaultMismatch = 0;
+    int heurMismatch = 0;
+    int invalid = 0;
+    int maxGap = 0;
+    int pairs207 = 0;
+    for (int ci = 0; ci < cases; ++ci) {
+        BlockBounds b;
+        const int w = rng.range(20, 72);
+        const int hgt = rng.range(20, 72);
+        b.minX = rng.range(-200, 200 - w);
+        b.maxX = b.minX + w - 1;
+        b.minZ = rng.range(-200, 200 - hgt);
+        b.maxZ = b.minZ + hgt - 1;
+        const int n = rng.range(1, 8);
+        static const int offsets[6] = {0, 1, 7, 8, 14, 15};
+        std::vector<BedrockHut> huts;
+        std::set<std::pair<int, int>> seen;
+        const int cx0 = static_cast<int>(refFloorDiv16(b.minX));
+        const int cx1 = static_cast<int>(refFloorDiv16(b.maxX));
+        const int cz0 = static_cast<int>(refFloorDiv16(b.minZ));
+        const int cz1 = static_cast<int>(refFloorDiv16(b.maxZ));
+        int attempts = 0;
+        while (static_cast<int>(huts.size()) < n && attempts < n * 60 + 100) {
+            ++attempts;
+            const int x = rng.range(cx0, cx1) * 16 + offsets[rng.range(0, 5)];
+            const int z = rng.range(cz0, cz1) * 16 + offsets[rng.range(0, 5)];
+            if (x < b.minX || x > b.maxX || z < b.minZ || z > b.maxZ) continue;
+            if (!seen.insert({x, z}).second) continue;
+            huts.push_back(BedrockHut{x, z});
+        }
+        const BedrockSpawnModel m = oldModel(rng.range(6, 12));
+        for (std::size_t i = 0; i < huts.size(); ++i) {
+            for (std::size_t j = i + 1; j < huts.size(); ++j) {
+                if (std::abs(huts[i].x - huts[j].x) == 207 ||
+                    std::abs(huts[i].z - huts[j].z) == 207) {
+                    ++pairs207;
+                }
+            }
+        }
+        const BruteResult br = bruteForce(huts, b, m);
+        const BedrockCoverage def = findBestBedrockCoverage(huts, b, m);
+        std::string why;
+        if (!validatePlan(huts, b, m, def, why) || def.count != br.count) ++defaultMismatch;
+        BedrockCoverageOptions hopt;
+        hopt.allowExactScan = false;
+        const BedrockCoverage heur = findBestBedrockCoverage(huts, b, m, nullptr, hopt);
+        if (!validatePlan(huts, b, m, heur, why)) {
+            ++invalid;
+        } else if (heur.count != br.count) {
+            ++heurMismatch;
+            maxGap = std::max(maxGap, br.count - heur.count);
+        }
+    }
+    std::printf(
+        "  chunk-edge origins: %d cases (%d origin pairs 207 apart); default mismatches %d; "
+        "heuristic-only mismatches %d (max gap %d); invalid %d\n",
+        cases, pairs207, defaultMismatch, heurMismatch, maxGap, invalid);
+    check(defaultMismatch == 0,
+          "default solver matches brute force on pre12050 chunk-edge origin cases",
+          std::to_string(cases) + " cases");
+    check(invalid == 0, "pre12050 chunk-edge heuristic plans valid");
+    check(heurMismatch == 0,
+          "pre12050 chunk-edge heuristic-only matches brute force",
+          std::to_string(heurMismatch) + "/" + std::to_string(cases) + " mismatches");
+}
+
+// Random A/B check: enabling the 96-block horizontal cap can only remove
+// covered centers (never add), and must actually reduce the optimum on some
+// old-version cases. Also re-checks the default solver against brute force.
+void runPre12050Monotonicity() {
+    std::printf("\n== 5b. Pre-1.20.50 96 cap monotonicity (pre count <= modern count) ==\n");
+    Rng rng(0xBADF00D5ULL);
+    const int cases = 120;
+    int violations = 0;
+    int strictlyLower = 0;
+    int invalid = 0;
+    for (int ci = 0; ci < cases; ++ci) {
+        RandomCase c = makeRandomCase(rng, 80, 200, 5, 18, true);
+        BedrockSpawnModel modern = c.model;
+        modern.pre12050HorizontalLimit = false;
+        const BruteResult bp = bruteForce(c.huts, c.bounds, c.model);
+        const BruteResult bm = bruteForce(c.huts, c.bounds, modern);
+        if (bp.count > bm.count) ++violations;
+        if (bp.count < bm.count) ++strictlyLower;
+        const BedrockCoverage p = findBestBedrockCoverage(c.huts, c.bounds, c.model);
+        std::string why;
+        if (!validatePlan(c.huts, c.bounds, c.model, p, why) || p.count != bp.count) {
+            ++invalid;
+        }
+        // The same hut origins without the cap must not cover fewer.
+        const BedrockCoverage pm = findBestBedrockCoverage(c.huts, c.bounds, modern);
+        if (pm.count != bm.count) ++invalid;
+    }
+    std::printf(
+        "  monotonicity: %d cases, %d violations (pre > modern), %d strictly reduced, "
+        "%d solver/brute disagreements\n",
+        cases, violations, strictlyLower, invalid);
+    check(violations == 0, "pre-1.20.50 count never exceeds same model without the 96 cap",
+          std::to_string(violations) + " violations");
+    check(strictlyLower > 0, "some random old-version cases have a strictly lower count",
+          std::to_string(strictlyLower) + "/" + std::to_string(cases) + " cases");
+    check(invalid == 0, "pre-1.20.50 solver matches brute force in monotonicity set");
+}
+
+// ---------------------------------------------------------------------------
 // Synthetic timings
 // ---------------------------------------------------------------------------
 
@@ -816,6 +1097,11 @@ void runTimingCases() {
     tcs.push_back({"dense half=16384 n=100000 R128 L7", 16384, 100000, modern, false});
     tcs.push_back({"dense half=2048 n=10000 R128 L7", 2048, 10000, modern, false});
     tcs.push_back({"dense half=16384 n=100000 R128 L7 (shuffled)", 16384, 100000, modern, true});
+    // Pre-1.20.50 old-version model: same R128 shell + taxicab plus the
+    // MCPE-102197 96-block horizontal limit.
+    const BedrockSpawnModel old8 = oldModel(8);
+    tcs.push_back({"pre12050 sparse half=262144 n=100000 R128 L7", 262144, 100000, old8, false});
+    tcs.push_back({"pre12050 dense half=4096 n=10000 R128 L7", 4096, 10000, old8, false});
 
     Rng rng(0x71A1B2C3D4ULL);
     bool allValid = true;
@@ -859,6 +1145,7 @@ int main() {
     std::printf("WitchFinder Bedrock coverage probe (v0.3 solver)\n");
     std::printf("Solver: src/core/search/bedrock_coverage.cpp\n");
 
+    runMechanicsModelTests();
     runDirectedCases();
 
     std::printf("\n== 2. Random small squares vs exhaustive brute force ==\n");
@@ -915,8 +1202,101 @@ int main() {
           std::to_string(wide.mismatches) + "/" + std::to_string(wide.cases) +
               " mismatches, max gap " + std::to_string(wide.maxGap));
 
+    // ---- Pre-1.20.50 models: + MCPE-102197 96-block horizontal limit ------
+    std::printf("\n== 3c. Pre-1.20.50 96-block horizontal limit: brute-force comparisons ==\n");
+    Rng rngOldSmall(0x6BADB007ULL);
+    const RandomStats oldSmall =
+        runRandomComparison("pre12050 small random", rngOldSmall, 300, 8, 64, 0, 12, true);
+    check(oldSmall.defaultMismatches == 0,
+          "default solver matches brute force on all pre12050 small random cases",
+          std::to_string(oldSmall.cases) + " cases");
+    check(oldSmall.heuristicInvalid == 0,
+          "pre12050 heuristic-only small plans are internally valid");
+
+    Rng rngOldMedium(0x7BADB008ULL);
+    const RandomStats oldMedium =
+        runRandomComparison("pre12050 medium random", rngOldMedium, 60, 80, 160, 4, 28, true);
+    check(oldMedium.defaultMismatches == 0,
+          "default solver matches brute force on all pre12050 medium random cases",
+          std::to_string(oldMedium.cases) + " cases");
+
+    Rng rngOldLarger(0x8BADB009ULL);
+    const RandomStats oldLarger =
+        runRandomComparison("pre12050 larger random", rngOldLarger, 15, 190, 260, 8, 22, true);
+    check(oldLarger.defaultMismatches == 0,
+          "default solver matches brute force on all pre12050 larger random cases",
+          std::to_string(oldLarger.cases) + " cases");
+
+    // D=8 is the sweet spot where the 96 cap binds strongly (L=7 taxicab).
+    Rng rngOldD8Small(0xDDADB00EULL);
+    const RandomStats oldD8Small = runRandomComparison(
+        "pre12050 D=8 fixed small random", rngOldD8Small, 200, 8, 64, 0, 12, true, 8);
+    check(oldD8Small.defaultMismatches == 0,
+          "default solver matches brute force on pre12050 D=8 small cases",
+          std::to_string(oldD8Small.cases) + " cases");
+    check(oldD8Small.heuristicInvalid == 0,
+          "pre12050 D=8 small heuristic-only plans are internally valid");
+    Rng rngOldD8Medium(0xEEADB00FULL);
+    const RandomStats oldD8Medium = runRandomComparison(
+        "pre12050 D=8 fixed medium random", rngOldD8Medium, 40, 80, 160, 4, 28, true, 8);
+    check(oldD8Medium.defaultMismatches == 0,
+          "default solver matches brute force on pre12050 D=8 medium cases",
+          std::to_string(oldD8Medium.cases) + " cases");
+    check(oldD8Medium.heuristicInvalid == 0,
+          "pre12050 D=8 medium heuristic-only plans are internally valid");
+
+    const int oldHeurMismatch = oldSmall.heuristicMismatches + oldMedium.heuristicMismatches +
+                                oldLarger.heuristicMismatches +
+                                oldD8Small.heuristicMismatches +
+                                oldD8Medium.heuristicMismatches;
+    const int oldHeurTotal = oldSmall.cases + oldMedium.cases + oldLarger.cases +
+                             oldD8Small.cases + oldD8Medium.cases;
+    const double oldHeurRate =
+        100.0 * static_cast<double>(oldHeurMismatch) / std::max(1, oldHeurTotal);
+    std::printf("\n  pre12050 heuristic-only optimality: %d/%d mismatches (%.2f%%), max gap %d\n",
+                oldHeurMismatch, oldHeurTotal, oldHeurRate,
+                std::max({oldSmall.maxGap, oldMedium.maxGap, oldLarger.maxGap,
+                          oldD8Small.maxGap, oldD8Medium.maxGap}));
+    check(oldHeurRate <= 5.0,
+          "pre12050 heuristic-only mismatch rate stays <= 5% (informational quality gate)",
+          std::to_string(oldHeurMismatch) + "/" + std::to_string(oldHeurTotal) +
+              " mismatches");
+
+    std::printf("\n== 3d. Pre-1.20.50 heuristic-only vs exact default on dense/wide clusters ==\n");
+    Rng rngOldDense(0x9BADB00AULL);
+    const HeurCompareStats oldDense = runHeuristicVsExact(
+        "pre12050 dense clusters (side 300-420, n 300-900)", rngOldDense, 10, 300, 420, 300,
+        900, true);
+    check(oldDense.exactInvalid == 0 && oldDense.heuristicInvalid == 0,
+          "pre12050 dense heuristic-vs-exact plans are internally valid");
+    check(oldDense.mismatches == 0, "pre12050 heuristic-only matches exact on dense clusters",
+          std::to_string(oldDense.mismatches) + "/" + std::to_string(oldDense.cases) +
+              " mismatches, max gap " + std::to_string(oldDense.maxGap));
+
+    Rng rngOldWide(0xABADB00BULL);
+    const HeurCompareStats oldWide = runHeuristicVsExact(
+        "pre12050 wide sparse clusters (side 800-1200, n 30-120)", rngOldWide, 8, 800, 1200,
+        30, 120, true);
+    check(oldWide.exactInvalid == 0 && oldWide.heuristicInvalid == 0,
+          "pre12050 wide heuristic-vs-exact plans are internally valid");
+    check(oldWide.mismatches == 0, "pre12050 heuristic-only matches exact on wide sparse clusters",
+          std::to_string(oldWide.mismatches) + "/" + std::to_string(oldWide.cases) +
+              " mismatches, max gap " + std::to_string(oldWide.maxGap));
+
+    Rng rngOldMid(0xBBADB00CULL);
+    const HeurCompareStats oldMid = runHeuristicVsExact(
+        "pre12050 mid clusters (side 260-500, n 20-100)", rngOldMid, 12, 260, 500, 20, 100,
+        true);
+    check(oldMid.exactInvalid == 0 && oldMid.heuristicInvalid == 0,
+          "pre12050 mid heuristic-vs-exact plans are internally valid");
+    check(oldMid.mismatches == 0, "pre12050 heuristic-only matches exact on mid clusters",
+          std::to_string(oldMid.mismatches) + "/" + std::to_string(oldMid.cases) +
+              " mismatches, max gap " + std::to_string(oldMid.maxGap));
+
     runDeterminismAndLargeCovered();
     runCancellationTests();
+    runPre12050EdgeOriginComparison();
+    runPre12050Monotonicity();
     runTimingCases();
 
     std::printf("\n== Summary ==\n");

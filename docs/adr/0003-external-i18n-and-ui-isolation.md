@@ -59,3 +59,10 @@ v0.1 以 Qt Widgets 最小界面 + 外部 `.ts`/`.qm` 落地。v0.2 将界面改
   `QQmlEngine::retranslate()` 机制不变。2026-12-17 最终 597 条与翻译 / QA 结果见 `docs/qa-report.md` §31。
 - **QML 中文源 key 继续编入 exe**（预期）；Bedrock 上游 C 追加 `linguist-vendored`（ADR 0007），不改变翻译策略；
   `biome_palette.cpp` 的群系英文名（canonical）与颜色不是用户 UI 文案，不走翻译。
+
+## v0.3.1 复核（2026-12-17 晚）
+
+- 源文案 597 → **642 条**（三语各 642；净 +45：精确档 / 96 提示 / D 行 / 地图修复 / MapPanel `精确 Y` 等）；`zh_CN` == 源，`en` / `zh_TW` 非空无 unfinished。
+  `scripts/i18n_extract.py` + `translations.json` → `.ts` → `lrelease` → 外部 `.qm` 机制不变；exe 仍不内嵌 `.qm`；`.qm` 20:55:25。
+- 隔离边界不变：`javaExact` / `javaPrecisionHint` / `versionOptions[].exact` 仍由 `QmlBridge` 把 core 状态转成 QML；QML 不调用 LowYSwampHut / 覆盖求解。
+  新增 `LowYSwampHut` 上游 C 不动翻译；最终 i18n **25/25**（重打包后；QA §39–§53；v0.3.0 基线 597 条 / 25 checks）。v0.3.0 的 597 条描述为历史。

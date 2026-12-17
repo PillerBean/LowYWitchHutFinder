@@ -32,10 +32,13 @@ Item {
         const _l = backend.locale
         const opts = backend.versionOptions || []
         for (let i = 0; i < opts.length; ++i) if (opts[i].id === backend.versionId) return opts[i]
-        return ({ approximate: false, legacySpawn: false, label: backend.versionLabel })
+        return ({ approximate: false, legacySpawn: false, exact: false, label: backend.versionLabel })
     }
     readonly property bool versionApproximate: page.currentVersionOption.approximate === true
     readonly property bool versionLegacySpawn: page.currentVersionOption.legacySpawn === true
+    // Java third-party exact tier (LowYSwampHutFinderBase 2.0.3) for supported
+    // version groups; 26.4 / 1.21.4 / 1.21–1.21.3 stay on the cubiomes estimate.
+    readonly property bool javaExact: !page.isBedrock && page.currentVersionOption.exact === true
 
     // ---------------------------------------------------------------- rows (Java hits / Bedrock covered huts)
     readonly property var activeHits: {
@@ -337,7 +340,11 @@ Item {
             if (ph === "failed") return qsTranslate("WitchFinder", "搜索失败")
             return qsTranslate("WitchFinder", "开始搜索后，覆盖方案会显示在这里")
         }
-        if (ph === "completed") return qsTranslate("WitchFinder", "没有找到估算 Y ≤ %1 的候选").arg(backend.threshold)
+        if (ph === "completed") {
+            return (page.javaExact
+                    ? qsTranslate("WitchFinder", "没有找到精确 Y ≤ %1 的候选")
+                    : qsTranslate("WitchFinder", "没有找到估算 Y ≤ %1 的候选")).arg(backend.threshold)
+        }
         if (ph === "cancelled") return qsTranslate("WitchFinder", "已停止 · 尚无命中")
         if (ph === "failed") return qsTranslate("WitchFinder", "搜索失败")
         return qsTranslate("WitchFinder", "开始搜索后，命中点会显示在这里")
@@ -376,7 +383,9 @@ Item {
                 if (page.totalHuts <= 0) return qsTranslate("WitchFinder", "范围内没有找到沼泽小屋。")
                 return qsTranslate("WitchFinder", "没有找到可覆盖的沼泽小屋。")
             }
-            return qsTranslate("WitchFinder", "没有找到估算 Y ≤ %1 的候选。").arg(backend.threshold)
+            return (page.javaExact
+                    ? qsTranslate("WitchFinder", "没有找到精确 Y ≤ %1 的候选。")
+                    : qsTranslate("WitchFinder", "没有找到估算 Y ≤ %1 的候选。")).arg(backend.threshold)
         }
         return qsTranslate("WitchFinder", "填写种子并开始搜索后，结果会显示在这里。")
     }
@@ -413,7 +422,9 @@ Item {
             return qsTranslate("WitchFinder", "填写世界种子后，点击左侧「开始搜索」；也可以先用示例种子 -143551518615525778 体验。")
         }
         if (page.isBedrock) return qsTranslate("WitchFinder", "设置种子与搜索范围后点击左侧「开始搜索」，Bedrock 结果会给出覆盖最多小屋的 AFK 中心。")
-        return qsTranslate("WitchFinder", "点击左侧「开始搜索」，结果会按估算 Y 升序显示。")
+        return page.javaExact
+               ? qsTranslate("WitchFinder", "点击左侧「开始搜索」，结果会按精确 Y 升序显示。")
+               : qsTranslate("WitchFinder", "点击左侧「开始搜索」，结果会按估算 Y 升序显示。")
     }
 
     function noticeText() {
@@ -447,6 +458,10 @@ Item {
         }
         const hit = page.selectedRow()
         if (!hit) return qsTranslate("WitchFinder", "选择一行以查看候选详情与验证入口")
+        if (page.javaExact) {
+            return qsTranslate("WitchFinder", "已选 #%1 · 精确 Y %2 · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中） · 农场评分：未接入")
+                    .arg(hit.rank).arg(hit.approxY)
+        }
         return qsTranslate("WitchFinder", "已选 #%1 · 估算 Y %2 · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中） · 农场评分：未接入")
                 .arg(hit.rank).arg(hit.approxY)
     }
@@ -475,6 +490,26 @@ Item {
         const _v = backend.versionId
         const _d = backend.bedrockSimDistance
         return backend.bedrockSpawnHint
+    }
+
+    function precisionHintText() {
+        // javaPrecisionHint notifies via rangeChanged; reading locale/versionId
+        // here also makes the binding follow translation and version switches.
+        const _l = backend.locale
+        const _v = backend.versionId
+        const _e = page.javaExact
+        return backend.javaPrecisionHint
+    }
+
+    // Tick label centre for simulation distance v: aligned with the handle
+    // centre for that value (the 16px handle travels inside the track's
+    // leftPadding/availableWidth), so 4/12 sit at the handle ends and 8 is
+    // centred exactly under the thumb at the default position.
+    function simTickX(v) {
+        const handleW = 16
+        const usable = Math.max(0, simSlider.availableWidth - handleW)
+        const frac = (v - simSlider.from) / Math.max(1, simSlider.to - simSlider.from)
+        return simSlider.leftPadding + handleW / 2 + frac * usable
     }
 
     // -------------------------------------------------------------- lifecycle
@@ -538,15 +573,20 @@ Item {
                     elide: Text.ElideRight
                     text: page.isBedrock
                           ? qsTranslate("WitchFinder", "设置版本、种子与搜索范围；求解刷怪球壳内覆盖最多小屋的 AFK 中心。")
-                          : qsTranslate("WitchFinder", "设置版本、种子与搜索范围；找出估算高度较低的沼泽女巫小屋候选。")
+                          : (page.javaExact
+                             ? qsTranslate("WitchFinder", "设置版本、种子与搜索范围；找出精确高度较低的沼泽女巫小屋候选。")
+                             : qsTranslate("WitchFinder", "设置版本、种子与搜索范围；找出估算高度较低的沼泽女巫小屋候选。"))
                     color: Theme.muted
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
                 }
             }
             StatusPill {
-                text: page.isBedrock ? qsTranslate("WitchFinder", "覆盖模型") : qsTranslate("WitchFinder", "近似估算")
-                tone: "amber"
+                text: page.isBedrock
+                      ? qsTranslate("WitchFinder", "覆盖模型")
+                      : (page.javaExact ? qsTranslate("WitchFinder", "第三方精确档")
+                                        : qsTranslate("WitchFinder", "近似估算"))
+                tone: page.javaExact ? "brand" : "amber"
                 dot: true
             }
             Text {
@@ -641,6 +681,46 @@ Item {
                                     }
                                     ToolTip.visible: hovered
                                     ToolTip.text: qsTranslate("WitchFinder", "按群系算法变化分组的正式版本；切换平台后列表与默认值会自动切换")
+                                }
+                            }
+
+                            // Java accuracy tier: show the backend's full hint
+                            // (exact tier details, or "this version has no
+                            // third-party exact engine" + supported list).
+                            Rectangle {
+                                Layout.fillWidth: true
+                                visible: !page.isBedrock
+                                Layout.preferredHeight: precisionHintRow.implicitHeight + 16
+                                radius: 8
+                                color: page.javaExact ? Theme.brand50 : Theme.amberSoft
+                                border.width: 1
+                                border.color: page.javaExact ? Theme.alpha(Theme.brand500, 0.34)
+                                                             : Theme.alpha(Theme.amber, 0.32)
+
+                                RowLayout {
+                                    id: precisionHintRow
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 9
+                                    anchors.rightMargin: 9
+                                    anchors.topMargin: 8
+                                    anchors.bottomMargin: 8
+                                    spacing: 7
+                                    AppIcon {
+                                        name: page.javaExact ? "target" : "info"
+                                        iconSize: 13
+                                        tone: "auto"
+                                        Layout.alignment: Qt.AlignTop
+                                        Layout.topMargin: 1
+                                    }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: page.precisionHintText()
+                                        color: page.javaExact ? Theme.brandText : Theme.amber
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 9
+                                        wrapMode: Text.Wrap
+                                        lineHeight: 1.4
+                                    }
                                 }
                             }
 
@@ -816,24 +896,20 @@ Item {
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 11
                                     }
-                                    Text {
-                                        text: "D = " + backend.bedrockSimDistance
-                                        color: Theme.brandText
-                                        font.family: Theme.monoFamily
-                                        font.pixelSize: 12
-                                        font.weight: Font.DemiBold
-                                    }
                                     Item { Layout.fillWidth: true }
-                                    Text {
-                                        text: qsTranslate("WitchFinder", "范围 4–12")
-                                        color: Theme.faint
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 9
-                                    }
                                     StatusPill {
                                         visible: page.versionLegacySpawn
                                         text: qsTranslate("WitchFinder", "旧版忽略 D")
                                         tone: "amber"
+                                    }
+                                    // Single row reads "模拟距离 D = 8" (the label
+                                    // already contains "D"); avoids the old "D  D = 8".
+                                    Text {
+                                        text: "= " + backend.bedrockSimDistance
+                                        color: Theme.brandText
+                                        font.family: Theme.monoFamily
+                                        font.pixelSize: 12
+                                        font.weight: Font.DemiBold
                                     }
                                 }
 
@@ -882,19 +958,23 @@ Item {
                                     }
                                 }
 
-                                RowLayout {
+                                // 4..12 labels sit at explicit x positions aligned
+                                // with the Slider handle centres (see simTickX), not
+                                // in equal-width cells (which misaligned 4/12/8).
+                                Item {
                                     Layout.fillWidth: true
-                                    spacing: 2
+                                    Layout.preferredHeight: 14
 
                                     Repeater {
                                         model: [4, 5, 6, 7, 8, 9, 10, 11, 12]
                                         delegate: Text {
-                                            Layout.fillWidth: true
+                                            x: page.simTickX(modelData) - implicitWidth / 2
+                                            y: 0
                                             text: String(modelData)
                                             color: modelData === backend.bedrockSimDistance ? Theme.brandText : Theme.faint
                                             font.family: Theme.monoFamily
-                                            font.pixelSize: 8
-                                            horizontalAlignment: Text.AlignHCenter
+                                            font.pixelSize: 9
+                                            font.weight: modelData === backend.bedrockSimDistance ? Font.DemiBold : Font.Normal
                                         }
                                     }
                                 }
@@ -1157,7 +1237,8 @@ Item {
                             visible: !page.isBedrock && backend.mode === 0
                             title: qsTranslate("WitchFinder", "低 Y 筛选")
                             tag: qsTranslate("WitchFinder", "Java")
-                            hint: qsTranslate("WitchFinder", "近似估算")
+                            hint: page.javaExact ? qsTranslate("WitchFinder", "第三方精确档")
+                                                 : qsTranslate("WitchFinder", "近似估算")
 
                             Rectangle {
                                 Layout.fillWidth: true
@@ -1176,7 +1257,8 @@ Item {
                                     ColumnLayout {
                                         spacing: 0
                                         Text {
-                                            text: qsTranslate("WitchFinder", "估算 Y 门槛")
+                                            text: page.javaExact ? qsTranslate("WitchFinder", "精确 Y 门槛")
+                                                                 : qsTranslate("WitchFinder", "估算 Y 门槛")
                                             color: Theme.muted
                                             font.family: Theme.fontFamily
                                             font.pixelSize: 9
@@ -1199,14 +1281,18 @@ Item {
 
                             GridLayout {
                                 Layout.fillWidth: true
-                                columns: page.leftWidth < 330 ? 1 : 2
+                                // The exact-tier label is long ("精确 footprint 高度 + 含水层/雕刻"),
+                                // so use one column for it (and on narrow sidebars) to avoid elision.
+                                columns: (page.javaExact || page.leftWidth < 330) ? 1 : 2
                                 columnSpacing: 7
                                 rowSpacing: 4
 
                                 Repeater {
                                     model: [
                                         { label: qsTranslate("WitchFinder", "沼泽群系门"), on: true },
-                                        { label: qsTranslate("WitchFinder", "footprint 地形估算"), on: true },
+                                        { label: page.javaExact
+                                                 ? qsTranslate("WitchFinder", "精确 footprint 高度 + 含水层/雕刻")
+                                                 : qsTranslate("WitchFinder", "footprint 地形估算"), on: true },
                                         { label: qsTranslate("WitchFinder", "真实生成验证"), on: false },
                                         { label: qsTranslate("WitchFinder", "可建农场评分"), on: false }
                                     ]
@@ -1698,6 +1784,7 @@ Item {
                             hits: page.activeHits
                             coverage: page.coverage
                             isBedrock: page.isBedrock
+                            javaExact: page.javaExact
                             selectedIndex: page.selectedIndex
                             seed: backend.seed.trim()
                             platform: backend.platform
@@ -1967,7 +2054,9 @@ Item {
                             }
                             Text {
                                 Layout.fillWidth: true
-                                text: qsTranslate("WitchFinder", "小屋估算坐标 (X / 估算 Y / Z)")
+                                text: page.javaExact
+                                      ? qsTranslate("WitchFinder", "小屋精确坐标 (X / 精确 Y / Z)")
+                                      : qsTranslate("WitchFinder", "小屋估算坐标 (X / 估算 Y / Z)")
                                 color: Theme.muted
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 9
@@ -2149,13 +2238,14 @@ Item {
                                             width: 48
                                             height: 22
                                             radius: 6
-                                            color: Theme.amberSoft
+                                            color: page.javaExact ? Theme.brand50 : Theme.amberSoft
                                             border.width: 1
-                                            border.color: Theme.alpha(Theme.amber, 0.36)
+                                            border.color: page.javaExact ? Theme.alpha(Theme.brand500, 0.36)
+                                                                         : Theme.alpha(Theme.amber, 0.36)
                                             Text {
                                                 anchors.centerIn: parent
                                                 text: "Y " + modelData.approxY
-                                                color: Theme.amber
+                                                color: page.javaExact ? Theme.brandText : Theme.amber
                                                 font.family: Theme.monoFamily
                                                 font.pixelSize: 10
                                                 font.weight: Font.DemiBold
@@ -2193,8 +2283,9 @@ Item {
                                         Layout.preferredHeight: 22
                                         StatusPill {
                                             anchors.centerIn: parent
-                                            text: qsTranslate("WitchFinder", "估算")
-                                            tone: "amber"
+                                            text: page.javaExact ? qsTranslate("WitchFinder", "精确")
+                                                                 : qsTranslate("WitchFinder", "估算")
+                                            tone: page.javaExact ? "brand" : "amber"
                                         }
                                     }
                                     Text {
@@ -2504,7 +2595,9 @@ Item {
                                         anchors.centerIn: parent
                                         text: page.isBedrock
                                               ? qsTranslate("WitchFinder", "球壳覆盖 · 最多覆盖优先")
-                                              : qsTranslate("WitchFinder", "估算 Y ≤ %1").arg(backend.threshold)
+                                              : (page.javaExact
+                                                 ? qsTranslate("WitchFinder", "精确 Y ≤ %1").arg(backend.threshold)
+                                                 : qsTranslate("WitchFinder", "估算 Y ≤ %1").arg(backend.threshold))
                                         color: Theme.muted
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 9

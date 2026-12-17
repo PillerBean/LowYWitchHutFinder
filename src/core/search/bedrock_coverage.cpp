@@ -111,6 +111,12 @@ struct ModelData {
     std::int64_t inner2 = 0;
     std::int64_t outer2 = 0;
     bool taxicab = false;
+    // Pre-1.20.50 horizontal limit (MCPE-102197): chunk NW-centre block
+    // (chunkX*16+7, chunkZ*16+7) must be within horizontalRadius blocks of
+    // the AFK center, Euclidean, boundary inclusive.
+    bool horizontal = false;
+    int horizontalRadius = 0;
+    std::int64_t horizontal2 = 0;
 };
 
 ModelData makeModelData(const BedrockSpawnModel& m) {
@@ -121,6 +127,12 @@ ModelData makeModelData(const BedrockSpawnModel& m) {
     d.inner2 = static_cast<std::int64_t>(d.inner) * d.inner;
     d.outer2 = static_cast<std::int64_t>(d.outer) * d.outer;
     d.taxicab = d.limit > 0;
+    d.horizontal = m.pre12050HorizontalLimit;
+    if (d.horizontal) {
+        d.horizontalRadius = kPre12050HorizontalRadius;
+        d.horizontal2 =
+            static_cast<std::int64_t>(d.horizontalRadius) * d.horizontalRadius;
+    }
     return d;
 }
 
@@ -129,10 +141,14 @@ struct LocalHut {
     std::int32_t z = 0;
     std::int32_t chunkX = 0;
     std::int32_t chunkZ = 0;
+    std::int32_t chunkCenterX = 0;  // chunkX*16+7 (NW-centre block)
+    std::int32_t chunkCenterZ = 0;  // chunkZ*16+7
 };
 
 inline LocalHut makeLocalHut(const BedrockHut& h) {
-    return LocalHut{h.x, h.z, floorDiv16(h.x), floorDiv16(h.z)};
+    const std::int32_t cx = floorDiv16(h.x);
+    const std::int32_t cz = floorDiv16(h.z);
+    return LocalHut{h.x, h.z, cx, cz, cx * 16 + 7, cz * 16 + 7};
 }
 
 inline bool coversHut(const LocalHut& h, std::int32_t cx, std::int32_t cz,
@@ -142,6 +158,11 @@ inline bool coversHut(const LocalHut& h, std::int32_t cx, std::int32_t cz,
     const std::int64_t dz = static_cast<std::int64_t>(cz) - h.z;
     const std::int64_t d2 = dx * dx + dz * dz;
     if (d2 < md.inner2 || d2 > md.outer2) return false;
+    if (md.horizontal) {
+        const std::int64_t hdx = static_cast<std::int64_t>(cx) - h.chunkCenterX;
+        const std::int64_t hdz = static_cast<std::int64_t>(cz) - h.chunkCenterZ;
+        if (hdx * hdx + hdz * hdz > md.horizontal2) return false;
+    }
     if (md.taxicab) {
         const int man = absInt(h.chunkX - centerChunkX) + absInt(h.chunkZ - centerChunkZ);
         if (man > md.limit) return false;
@@ -403,6 +424,17 @@ ExactResult runExactSweep(const std::vector<LocalHut>& lh, const ModelData& md,
                 hi = std::min(hi, (static_cast<std::int64_t>(h.chunkZ) + rem) * 16 + 15);
                 if (lo > hi) continue;
             }
+            if (md.horizontal) {
+                // MCPE-102197: the hut chunk's NW-centre block must be within
+                // horizontalRadius (96) blocks of the center. For this x
+                // column that is a contiguous z interval.
+                const std::int64_t cdx = static_cast<std::int64_t>(x) - h.chunkCenterX;
+                if (cdx * cdx > md.horizontal2) continue;
+                const std::int64_t cdzHi = floorSqrt64(md.horizontal2 - cdx * cdx);
+                lo = std::max(lo, static_cast<std::int64_t>(h.chunkCenterZ) - cdzHi);
+                hi = std::min(hi, static_cast<std::int64_t>(h.chunkCenterZ) + cdzHi);
+                if (lo > hi) continue;
+            }
             if (zLo == 0) {
                 // Inner hole does not cut this column: one contiguous band
                 // [hz - zHi, hz + zHi] (zLo == 0 means |dz| may be zero).
@@ -455,6 +487,7 @@ ExactResult runExactSweep(const std::vector<LocalHut>& lh, const ModelData& md,
 bool findFirstFeasibleCenterForSingleHut(const BedrockHut& h, const ModelData& md,
                                          const BlockBounds& bounds,
                                          std::int32_t& outX, std::int32_t& outZ) {
+    const LocalHut lhut = makeLocalHut(h);
     const std::int32_t hx = h.x;
     const std::int32_t hz = h.z;
     const std::int32_t hutChunkX = floorDiv16(hx);
@@ -466,6 +499,13 @@ bool findFirstFeasibleCenterForSingleHut(const BedrockHut& h, const ModelData& m
             xLo, (static_cast<std::int64_t>(hutChunkX) - md.limit) * 16);
         xHi = std::min<std::int64_t>(
             xHi, (static_cast<std::int64_t>(hutChunkX) + md.limit) * 16 + 15);
+    }
+    if (md.horizontal) {
+        xLo = std::max<std::int64_t>(
+            xLo, static_cast<std::int64_t>(lhut.chunkCenterX) - md.horizontalRadius);
+        xHi = std::min<std::int64_t>(
+            xHi, static_cast<std::int64_t>(lhut.chunkCenterX) + md.horizontalRadius);
+        if (xLo > xHi) return false;
     }
     for (std::int64_t x = xLo; x <= xHi; ++x) {
         const std::int64_t dx = x - hx;
@@ -484,6 +524,14 @@ bool findFirstFeasibleCenterForSingleHut(const BedrockHut& h, const ModelData& m
             if (rem < 0) continue;
             lo = std::max(lo, (static_cast<std::int64_t>(hutChunkZ) - rem) * 16);
             hi = std::min(hi, (static_cast<std::int64_t>(hutChunkZ) + rem) * 16 + 15);
+            if (lo > hi) continue;
+        }
+        if (md.horizontal) {
+            const std::int64_t cdx = x - lhut.chunkCenterX;
+            if (cdx * cdx > md.horizontal2) continue;
+            const std::int64_t cdzHi = floorSqrt64(md.horizontal2 - cdx * cdx);
+            lo = std::max(lo, static_cast<std::int64_t>(lhut.chunkCenterZ) - cdzHi);
+            hi = std::min(hi, static_cast<std::int64_t>(lhut.chunkCenterZ) + cdzHi);
             if (lo > hi) continue;
         }
         if (zLo == 0) {
@@ -673,11 +721,16 @@ void buildClusters(const std::vector<BedrockHut>& hs, std::int64_t cellSize,
 }
 
 // Valid upper bound on any center's coverage inside the cluster: every center
-// covers only huts inside a 2x2 block of cells of size 2*outerRadius.
-int clusterUpperBound(const std::vector<LocalHut>& lh, int outerRadius) {
+// covers only huts inside a 2x2 block of cells of size `cellSize`. Callers
+// pass the same cell size used for clustering: 2*outerRadius normally, or
+// min(2*outerRadius, 208) with the pre-1.20.50 96-block horizontal limit
+// (two covered huts have chunk NW-centres at most 192 blocks apart per axis;
+// for arbitrary origins inside a chunk the origin slack adds up to 15 blocks,
+// so the safe covered-pair span is 207 -> cell 208; tighter than 2*128=256).
+int clusterUpperBound(const std::vector<LocalHut>& lh, std::int64_t cellSize) {
     const std::size_t n = lh.size();
-    if (n <= 1 || outerRadius <= 0) return static_cast<int>(n);
-    const std::int64_t cs = 2LL * outerRadius;
+    if (n <= 1 || cellSize <= 0) return static_cast<int>(n);
+    const std::int64_t cs = cellSize;
     std::vector<std::uint64_t> keys;
     keys.reserve(n);
     for (const LocalHut& h : lh) {
@@ -896,6 +949,31 @@ HeuristicOutcome solveClusterHeuristically(const std::vector<LocalHut>& lh,
         return false;
     };
 
+    // Circles bounding one hut's feasible center region: the spawn-annulus
+    // boundaries around the hut origin (24 / outer), plus - when the
+    // pre-1.20.50 horizontal limit is active - the 96-block circle around
+    // the hut's chunk NW-centre block. At most 3 circles per hut.
+    struct GeomCircle {
+        double x;
+        double z;
+        double r;
+    };
+    auto makeCircles = [&md](const LocalHut& h, GeomCircle* out) -> int {
+        int count = 0;
+        out[count++] = {static_cast<double>(h.x), static_cast<double>(h.z),
+                        static_cast<double>(md.inner)};
+        if (md.outer != md.inner) {
+            out[count++] = {static_cast<double>(h.x), static_cast<double>(h.z),
+                            static_cast<double>(md.outer)};
+        }
+        if (md.horizontal) {
+            out[count++] = {static_cast<double>(h.chunkCenterX),
+                            static_cast<double>(h.chunkCenterZ),
+                            static_cast<double>(md.horizontalRadius)};
+        }
+        return count;
+    };
+
     // ---- Phase A: square / cluster base candidates ------------------------
     {
         const std::int64_t sx0 = bounds.minX, sx1 = bounds.maxX;
@@ -961,6 +1039,17 @@ HeuristicOutcome solveClusterHeuristically(const std::vector<LocalHut>& lh,
                                 h.z + r * sinv[static_cast<std::size_t>(k)], 0);
                 }
             }
+            if (md.horizontal) {
+                // MCPE-102197 disk boundary: circle of radius 96 around the
+                // hut chunk's NW-centre block.
+                for (int k = 0; k < ringAngles; ++k) {
+                    pushRounded(static_cast<double>(h.chunkCenterX) +
+                                    md.horizontalRadius * cosv[static_cast<std::size_t>(k)],
+                                static_cast<double>(h.chunkCenterZ) +
+                                    md.horizontalRadius * sinv[static_cast<std::size_t>(k)],
+                                0);
+                }
+            }
             for (const Target& t : targets) {
                 const double vx = t.x - h.x;
                 const double vz = t.z - h.z;
@@ -975,45 +1064,58 @@ HeuristicOutcome solveClusterHeuristically(const std::vector<LocalHut>& lh,
             }
         }
 
-        // Circle / square-edge intersections for anchors whose annulus is
-        // clipped by the search square.
+        // Circle / square-edge intersections for anchors whose annulus or
+        // 96-block horizontal circle is clipped by the search square.
         std::vector<int> edgeCandidates;
         for (int ai : anchors) {
             const LocalHut& h = lh[static_cast<std::size_t>(ai)];
-            if (static_cast<std::int64_t>(h.x) - md.outer <= bounds.minX ||
-                static_cast<std::int64_t>(h.x) + md.outer >= bounds.maxX ||
-                static_cast<std::int64_t>(h.z) - md.outer <= bounds.minZ ||
-                static_cast<std::int64_t>(h.z) + md.outer >= bounds.maxZ) {
+            bool clipped = static_cast<std::int64_t>(h.x) - md.outer <= bounds.minX ||
+                           static_cast<std::int64_t>(h.x) + md.outer >= bounds.maxX ||
+                           static_cast<std::int64_t>(h.z) - md.outer <= bounds.minZ ||
+                           static_cast<std::int64_t>(h.z) + md.outer >= bounds.maxZ;
+            if (md.horizontal) {
+                clipped = clipped ||
+                          static_cast<std::int64_t>(h.chunkCenterX) - md.horizontalRadius <=
+                              bounds.minX ||
+                          static_cast<std::int64_t>(h.chunkCenterX) + md.horizontalRadius >=
+                              bounds.maxX ||
+                          static_cast<std::int64_t>(h.chunkCenterZ) - md.horizontalRadius <=
+                              bounds.minZ ||
+                          static_cast<std::int64_t>(h.chunkCenterZ) + md.horizontalRadius >=
+                              bounds.maxZ;
+            }
+            if (clipped) {
                 edgeCandidates.push_back(ai);
             }
         }
         if (edgeCandidates.size() > 256) {
             edgeCandidates = sampleEvenly(edgeCandidates, 256);
         }
-        double edgeRadii[2] = {static_cast<double>(md.inner),
-                               static_cast<double>(md.outer)};
-        const int edgeRadiusCount = (md.inner == md.outer) ? 1 : 2;
         for (int ai : edgeCandidates) {
             const LocalHut& h = lh[static_cast<std::size_t>(ai)];
-            for (int ri = 0; ri < edgeRadiusCount; ++ri) {
-                const double r = edgeRadii[ri];
+            GeomCircle circles[3];
+            const int circleCount = makeCircles(h, circles);
+            for (int ri = 0; ri < circleCount; ++ri) {
+                const double ccx = circles[ri].x;
+                const double ccz = circles[ri].z;
+                const double r = circles[ri].r;
                 const double r2 = r * r;
                 for (int side = 0; side < 2; ++side) {
                     const double ex = static_cast<double>(side == 0 ? bounds.minX : bounds.maxX);
-                    const double dx = ex - h.x;
+                    const double dx = ex - ccx;
                     const double rem = r2 - dx * dx;
                     if (rem >= 0) {
                         const double dz = std::sqrt(rem);
-                        pushRounded(ex, h.z + dz, 1);
-                        if (dz > 1e-7) pushRounded(ex, h.z - dz, 1);
+                        pushRounded(ex, ccz + dz, 1);
+                        if (dz > 1e-7) pushRounded(ex, ccz - dz, 1);
                     }
                     const double ez = static_cast<double>(side == 0 ? bounds.minZ : bounds.maxZ);
-                    const double dzz = ez - h.z;
+                    const double dzz = ez - ccz;
                     const double remZ = r2 - dzz * dzz;
                     if (remZ >= 0) {
                         const double dxx = std::sqrt(remZ);
-                        pushRounded(h.x + dxx, ez, 1);
-                        if (dxx > 1e-7) pushRounded(h.x - dxx, ez, 1);
+                        pushRounded(ccx + dxx, ez, 1);
+                        if (dxx > 1e-7) pushRounded(ccx - dxx, ez, 1);
                     }
                 }
             }
@@ -1023,7 +1125,15 @@ HeuristicOutcome solveClusterHeuristically(const std::vector<LocalHut>& lh,
 
     // ---- Phase C: pair circle intersections / midpoints -------------------
     {
-        const std::int64_t span = 2LL * md.outer;
+        // Two huts can share a center only if their origins are within
+        // 2*outerRadius and (with the horizontal limit) their chunk NW-centres
+        // are within 2*horizontalRadius = 192 per axis. Origins can sit
+        // anywhere in their chunk (NW-centre -7 .. +8), so the origin-pair
+        // span can reach 2*96 + 15 = 207; use 208 as a safe bound.
+        const std::int64_t span =
+            md.horizontal ? std::min<std::int64_t>(2LL * md.outer,
+                                                   2LL * md.horizontalRadius + 16)
+                          : 2LL * md.outer;
         const int knn = n <= 64 ? 32 : (n <= 512 ? 24 : 12);
         std::vector<std::uint64_t> pairKeys;
         pairKeys.reserve(anchors.size() * 16);
@@ -1083,17 +1193,17 @@ HeuristicOutcome solveClusterHeuristically(const std::vector<LocalHut>& lh,
 
         const bool fullOffsets = pairKeys.size() <= 1200;
         const int off = fullOffsets ? 2 : 1;
-        const double radii[2] = {static_cast<double>(md.inner), static_cast<double>(md.outer)};
         auto addRounded = [&pushRounded, off](double x, double z) {
             pushRounded(x, z, off);
         };
-        auto addCirclePair = [&addRounded](const LocalHut& a, const LocalHut& b, double r1,
-                                           double r2) {
-            const double dx = static_cast<double>(b.x) - a.x;
-            const double dz = static_cast<double>(b.z) - a.z;
+        auto addCirclePair = [&addRounded](const GeomCircle& a, const GeomCircle& b) {
+            const double dx = b.x - a.x;
+            const double dz = b.z - a.z;
             const double d2 = dx * dx + dz * dz;
             const double d = std::sqrt(d2);
             if (d < 1e-9) return;
+            const double r1 = a.r;
+            const double r2 = b.r;
             if (d > r1 + r2 + 1e-7 || d < std::fabs(r1 - r2) - 1e-7) return;
             const double aa = (r1 * r1 - r2 * r2 + d2) / (2.0 * d);
             double h2 = r1 * r1 - aa * aa;
@@ -1115,15 +1225,14 @@ HeuristicOutcome solveClusterHeuristically(const std::vector<LocalHut>& lh,
             const std::uint32_t b = static_cast<std::uint32_t>(pk);
             const LocalHut& ha = lh[a];
             const LocalHut& hb = lh[b];
-            const int comboCount = (md.inner == md.outer) ? 1 : 4;
-            for (int ci = 0; ci < comboCount; ++ci) {
-                int ia = 0, ib = 0;
-                if (comboCount == 4) {
-                    static const int combos[4][2] = {{0, 0}, {0, 1}, {1, 0}, {1, 1}};
-                    ia = combos[ci][0];
-                    ib = combos[ci][1];
+            GeomCircle ca[3];
+            GeomCircle cb[3];
+            const int na = makeCircles(ha, ca);
+            const int nb = makeCircles(hb, cb);
+            for (int ia = 0; ia < na; ++ia) {
+                for (int ib = 0; ib < nb; ++ib) {
+                    addCirclePair(ca[ia], cb[ib]);
                 }
-                addCirclePair(ha, hb, radii[ia], radii[ib]);
             }
             const std::int64_t mx = floorDiv64(static_cast<std::int64_t>(ha.x) + hb.x, 2);
             const std::int64_t mz = floorDiv64(static_cast<std::int64_t>(ha.z) + hb.z, 2);
@@ -1173,14 +1282,17 @@ HeuristicOutcome solveClusterHeuristically(const std::vector<LocalHut>& lh,
                 anchors.size() > 1024 ? sampleEvenly(anchors, 1024) : anchors;
             for (int ai : snapAnchors) {
                 const LocalHut& h = lh[static_cast<std::size_t>(ai)];
+                GeomCircle circles[3];
+                const int circleCount = makeCircles(h, circles);
                 for (int k = 0; k < Ktax; ++k) {
-                    for (int ri = 0; ri < 2; ++ri) {
-                        if (ri == 1 && md.outer == md.inner) break;
-                        const double r = ri == 0 ? md.inner : md.outer;
+                    for (int ri = 0; ri < circleCount; ++ri) {
+                        const double ccx = circles[ri].x;
+                        const double ccz = circles[ri].z;
+                        const double r = circles[ri].r;
                         std::int64_t px = static_cast<std::int64_t>(
-                            std::llround(h.x + r * taxCos[static_cast<std::size_t>(k)]));
+                            std::llround(ccx + r * taxCos[static_cast<std::size_t>(k)]));
                         std::int64_t pz = static_cast<std::int64_t>(
-                            std::llround(h.z + r * taxSin[static_cast<std::size_t>(k)]));
+                            std::llround(ccz + r * taxSin[static_cast<std::size_t>(k)]));
                         px = std::max<std::int64_t>(bounds.minX, std::min<std::int64_t>(bounds.maxX, px));
                         pz = std::max<std::int64_t>(bounds.minZ, std::min<std::int64_t>(bounds.maxZ, pz));
                         const std::int32_t pcx = floorDiv16(static_cast<std::int32_t>(px));
@@ -1383,45 +1495,52 @@ HeuristicOutcome solveClusterHeuristically(const std::vector<LocalHut>& lh,
         const int focusAngles = 12;
         for (int idx : sample) {
             const LocalHut& h = lh[static_cast<std::size_t>(idx)];
+            GeomCircle circles[3];
+            const int circleCount = makeCircles(h, circles);
             for (int k = 0; k < focusAngles; ++k) {
                 const double a = 2.0 * kPi * k / focusAngles;
                 const double ca = std::cos(a);
                 const double sa = std::sin(a);
-                for (int ri = 0; ri < 2; ++ri) {
-                    if (ri == 1 && md.outer == md.inner) break;
-                    const double r = ri == 0 ? md.inner : md.outer;
-                    pushFocus(static_cast<std::int64_t>(std::llround(h.x + r * ca)),
-                              static_cast<std::int64_t>(std::llround(h.z + r * sa)));
+                for (int ri = 0; ri < circleCount; ++ri) {
+                    pushFocus(static_cast<std::int64_t>(
+                                  std::llround(circles[ri].x + circles[ri].r * ca)),
+                              static_cast<std::int64_t>(
+                                  std::llround(circles[ri].z + circles[ri].r * sa)));
                 }
             }
         }
-        // Pair intersections among the sampled covered huts.
+        // Pair intersections among the sampled covered huts (annulus circles
+        // and, when enabled, the 96-block horizontal circles).
         for (std::size_t i = 0; i < sample.size(); ++i) {
             const LocalHut& ha = lh[static_cast<std::size_t>(sample[i])];
+            GeomCircle ca[3];
+            const int na = makeCircles(ha, ca);
             for (std::size_t j = i + 1; j < sample.size(); ++j) {
                 const LocalHut& hb = lh[static_cast<std::size_t>(sample[j])];
-                const std::int64_t dx = static_cast<std::int64_t>(hb.x) - ha.x;
-                const std::int64_t dz = static_cast<std::int64_t>(hb.z) - ha.z;
-                if (abs64(dx) > 2LL * md.outer || abs64(dz) > 2LL * md.outer) continue;
-                const double d2 = static_cast<double>(dx) * dx + static_cast<double>(dz) * dz;
-                const double d = std::sqrt(d2);
-                if (d < 1e-9) continue;
-                for (int ra = 0; ra < 2; ++ra) {
-                    if (ra == 1 && md.outer == md.inner) break;
-                    for (int rb = 0; rb < 2; ++rb) {
-                        if (rb == 1 && md.outer == md.inner) break;
-                        const double r1 = ra == 0 ? md.inner : md.outer;
-                        const double r2 = rb == 0 ? md.inner : md.outer;
+                const std::int64_t dxo = static_cast<std::int64_t>(hb.x) - ha.x;
+                const std::int64_t dzo = static_cast<std::int64_t>(hb.z) - ha.z;
+                if (abs64(dxo) > 2LL * md.outer || abs64(dzo) > 2LL * md.outer) continue;
+                GeomCircle cb[3];
+                const int nb = makeCircles(hb, cb);
+                for (int ia = 0; ia < na; ++ia) {
+                    for (int ib = 0; ib < nb; ++ib) {
+                        const double dx = cb[ib].x - ca[ia].x;
+                        const double dz = cb[ib].z - ca[ia].z;
+                        const double d2 = dx * dx + dz * dz;
+                        const double d = std::sqrt(d2);
+                        if (d < 1e-9) continue;
+                        const double r1 = ca[ia].r;
+                        const double r2 = cb[ib].r;
                         if (d > r1 + r2 + 1e-7 || d < std::fabs(r1 - r2) - 1e-7) continue;
                         const double aa = (r1 * r1 - r2 * r2 + d2) / (2.0 * d);
                         double h2 = r1 * r1 - aa * aa;
                         if (h2 < -1e-6) continue;
                         if (h2 < 0.0) h2 = 0.0;
                         const double hh = std::sqrt(h2);
-                        const double ux = static_cast<double>(dx) / d;
-                        const double uz = static_cast<double>(dz) / d;
-                        const double bx = ha.x + aa * ux;
-                        const double bz = ha.z + aa * uz;
+                        const double ux = dx / d;
+                        const double uz = dz / d;
+                        const double bx = ca[ia].x + aa * ux;
+                        const double bz = ca[ia].z + aa * uz;
                         for (int s = 0; s < 2; ++s) {
                             if (s == 1 && hh <= 1e-7) continue;
                             const double sgn = s == 0 ? 1.0 : -1.0;
@@ -1540,6 +1659,21 @@ BedrockCoverage findBestBedrockCoverage(const std::vector<BedrockHut>& huts,
             const std::int64_t ddx = h.x - nx;
             const std::int64_t ddz = h.z - nz;
             if (ddx * ddx + ddz * ddz > md.outer2) continue;
+            if (md.horizontal) {
+                // The 96-block horizontal disk around the hut chunk's
+                // NW-centre must also intersect the square.
+                const std::int64_t ccx =
+                    static_cast<std::int64_t>(floorDiv16(h.x)) * 16 + 7;
+                const std::int64_t ccz =
+                    static_cast<std::int64_t>(floorDiv16(h.z)) * 16 + 7;
+                const std::int64_t hnx = std::max<std::int64_t>(
+                    bounds.minX, std::min<std::int64_t>(bounds.maxX, ccx));
+                const std::int64_t hnz = std::max<std::int64_t>(
+                    bounds.minZ, std::min<std::int64_t>(bounds.maxZ, ccz));
+                const std::int64_t hdx = ccx - hnx;
+                const std::int64_t hdz = ccz - hnz;
+                if (hdx * hdx + hdz * hdz > md.horizontal2) continue;
+            }
             std::int64_t far2 = 0;
             {
                 const std::int64_t dx0 = static_cast<std::int64_t>(h.x) - bounds.minX;
@@ -1572,9 +1706,21 @@ BedrockCoverage findBestBedrockCoverage(const std::vector<BedrockHut>& huts,
     }
 
     // ---- Cluster -----------------------------------------------------------
+    // Covered huts differ by at most 2*outerRadius per axis; with the
+    // pre-1.20.50 96-block horizontal limit their chunk NW-centres are within
+    // 192 blocks per axis, and arbitrary origins inside a chunk add up to 15
+    // blocks of slack, so the safe covered-pair span is 2*96 + 15 = 207
+    // (use 208), tighter than 2*128=256. The cluster link cell and the
+    // upper-bound block cell both use this span, so every center's covered
+    // huts stay inside one 2x2 block and all pairs that can share a center
+    // are linked.
+    const std::int64_t clusterCell =
+        md.horizontal ? std::min<std::int64_t>(2LL * md.outer,
+                                               2LL * md.horizontalRadius + 16)
+                      : 2LL * md.outer;
     std::vector<ClusterInfo> clusters;
     std::vector<std::uint32_t> clusterHutIdx;
-    buildClusters(hs, 2LL * md.outer, clusters, clusterHutIdx);
+    buildClusters(hs, clusterCell, clusters, clusterHutIdx);
 
     std::uint64_t exactBudget = options.allowExactScan ? options.exactScanWorkBudget : 0;
     constexpr std::uint64_t kExactPerClusterCap = 4000000ULL;
@@ -1609,6 +1755,10 @@ BedrockCoverage findBestBedrockCoverage(const std::vector<BedrockHut>& huts,
         lh.reserve(size);
         std::int32_t minX = hs[idxs[0]].x, maxX = hs[idxs[0]].x;
         std::int32_t minZ = hs[idxs[0]].z, maxZ = hs[idxs[0]].z;
+        std::int64_t reachMinX = std::numeric_limits<std::int64_t>::max();
+        std::int64_t reachMaxX = std::numeric_limits<std::int64_t>::min();
+        std::int64_t reachMinZ = std::numeric_limits<std::int64_t>::max();
+        std::int64_t reachMaxZ = std::numeric_limits<std::int64_t>::min();
         for (std::uint32_t k = 0; k < size; ++k) {
             const BedrockHut& h = hs[idxs[k]];
             lh.push_back(makeLocalHut(h));
@@ -1616,24 +1766,39 @@ BedrockCoverage findBestBedrockCoverage(const std::vector<BedrockHut>& huts,
             maxX = std::max(maxX, h.x);
             minZ = std::min(minZ, h.z);
             maxZ = std::max(maxZ, h.z);
+            const LocalHut& local = lh.back();
+            std::int64_t rx0 = static_cast<std::int64_t>(h.x) - md.outer;
+            std::int64_t rx1 = static_cast<std::int64_t>(h.x) + md.outer;
+            std::int64_t rz0 = static_cast<std::int64_t>(h.z) - md.outer;
+            std::int64_t rz1 = static_cast<std::int64_t>(h.z) + md.outer;
+            if (md.horizontal) {
+                rx0 = std::min(rx0, static_cast<std::int64_t>(local.chunkCenterX) -
+                                       md.horizontalRadius);
+                rx1 = std::max(rx1, static_cast<std::int64_t>(local.chunkCenterX) +
+                                       md.horizontalRadius);
+                rz0 = std::min(rz0, static_cast<std::int64_t>(local.chunkCenterZ) -
+                                       md.horizontalRadius);
+                rz1 = std::max(rz1, static_cast<std::int64_t>(local.chunkCenterZ) +
+                                       md.horizontalRadius);
+            }
+            reachMinX = std::min(reachMinX, rx0);
+            reachMaxX = std::max(reachMaxX, rx1);
+            reachMinZ = std::min(reachMinZ, rz0);
+            reachMaxZ = std::max(reachMaxZ, rz1);
         }
 
         int clusterMax = static_cast<int>(size);
         if (bestCount > 0) {
-            const int bound = clusterUpperBound(lh, md.outer);
+            const int bound = clusterUpperBound(lh, clusterCell);
             if (bound <= bestCount) continue;
             clusterMax = std::min(clusterMax, bound);
         }
 
         // Exact column sweep when the domain is small enough and budget allows.
-        const std::int64_t x0 = std::max<std::int64_t>(
-            bounds.minX, static_cast<std::int64_t>(minX) - md.outer);
-        const std::int64_t x1 = std::min<std::int64_t>(
-            bounds.maxX, static_cast<std::int64_t>(maxX) + md.outer);
-        const std::int64_t z0 = std::max<std::int64_t>(
-            bounds.minZ, static_cast<std::int64_t>(minZ) - md.outer);
-        const std::int64_t z1 = std::min<std::int64_t>(
-            bounds.maxZ, static_cast<std::int64_t>(maxZ) + md.outer);
+        const std::int64_t x0 = std::max<std::int64_t>(bounds.minX, reachMinX);
+        const std::int64_t x1 = std::min<std::int64_t>(bounds.maxX, reachMaxX);
+        const std::int64_t z0 = std::max<std::int64_t>(bounds.minZ, reachMinZ);
+        const std::int64_t z1 = std::min<std::int64_t>(bounds.maxZ, reachMaxZ);
         if (x0 > x1 || z0 > z1) continue;
         const std::uint64_t wX = static_cast<std::uint64_t>(x1 - x0 + 1);
         const std::uint64_t wZ = static_cast<std::uint64_t>(z1 - z0 + 1);

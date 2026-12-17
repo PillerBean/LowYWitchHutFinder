@@ -1,7 +1,7 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-    Env-driven smoke matrix for the WitchFinder v0.3 QML UI (no CUA required).
+    Env-driven smoke matrix for the WitchFinder v0.3.1 QML UI (no CUA required).
 
 .DESCRIPTION
     Launches a COPY of the GUI runtime (default build-qa\app-snapshot, or any directory
@@ -26,7 +26,10 @@
     minimum size, runtime locale switches, Bedrock coverage results (D=8:
     r=30000 -> 99 huts; default r=262144 -> 8110 huts / coverage 2),
     Bedrock 1.16 / 1.14 version hints, Java 26.3 / 1.21.5 version groups,
-    custom centre/radius single-region search, and an over-limit radius error.
+    custom centre/radius single-region search, and an over-limit radius error;
+    v0.3.1 adds Java exact tier (26.2 / 1.21.5 exact Y -54), fallback 1.21.4
+    (approx -55), Bedrock 1.18/1.19 D=8 96-block limit, 1.18 D=5 control,
+    mixed 1.20 group (hint says 96 not modeled), and a max-range map shot.
 
     Every scenario sets WITCHFINDER_RESET_SETTINGS=1 (factory defaults first) so
     older/dirty QSettings keys cannot leak between scenarios. The whole
@@ -172,7 +175,25 @@ $scenarios = @(
     # Over-limit input: Java radius 30,000,001 must be rejected in the UI.
     @{ Name = "smoke-41-invalid-radius"; Delay = 1800; Env = @{ WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "30000001" } },
     # Bedrock dark coverage result (D=8 small square).
-    @{ Name = "smoke-42-dark-bedrock-done"; Delay = 8000; Timeout = 40000; Slow = $true; Env = @{ WITCHFINDER_DARK = "1"; WITCHFINDER_PLATFORM = "1"; WITCHFINDER_SIM_DISTANCE = "8"; WITCHFINDER_SEED = "12345"; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_AUTOSTART = "1" } }
+    @{ Name = "smoke-42-dark-bedrock-done"; Delay = 8000; Timeout = 40000; Slow = $true; Env = @{ WITCHFINDER_DARK = "1"; WITCHFINDER_PLATFORM = "1"; WITCHFINDER_SIM_DISTANCE = "8"; WITCHFINDER_SEED = "12345"; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_AUTOSTART = "1" } },
+    # ---- v0.3.1 feature scenarios -----------------------------------------
+    # Java third-party exact tier (LowYSwampHut 2.0.3): 26.2/1.21.5 exact Y -54.
+    @{ Name = "smoke-43-java-exact-262-done"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_VERSION = "26.2"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1" } },
+    @{ Name = "smoke-44-java-exact-1215-done"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_VERSION = "1.21.5"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1" } },
+    # Fallback group 1.21.4 (id 4): still cubiomes approx -> Y -55 / approximate badge.
+    @{ Name = "smoke-45-java-1214-approx-done"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_VERSION = "1.21.4"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1" } },
+    # Bedrock pre-1.20.50 96 limit: 1.18 D=8 (149 huts, AFK -17129,12087), 1.19 D=8
+    # (99 huts, AFK -4633,-29849), 1.18 D=5 control (-4848,-29888; 96 not applied),
+    # mixed 1.20-1.21.44 D=8 (modern, AFK -4896,-29888; hint says not modeled).
+    @{ Name = "smoke-46-bedrock-118-d8-96"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_PLATFORM = "1"; WITCHFINDER_VERSION = "1.18"; WITCHFINDER_SIM_DISTANCE = "8"; WITCHFINDER_SEED = "12345"; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_AUTOSTART = "1" } },
+    @{ Name = "smoke-47-bedrock-119-d8-96"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_PLATFORM = "1"; WITCHFINDER_VERSION = "1.19"; WITCHFINDER_SIM_DISTANCE = "8"; WITCHFINDER_SEED = "12345"; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_AUTOSTART = "1" } },
+    @{ Name = "smoke-48-bedrock-118-d5"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_PLATFORM = "1"; WITCHFINDER_VERSION = "1.18"; WITCHFINDER_SIM_DISTANCE = "5"; WITCHFINDER_SEED = "12345"; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_AUTOSTART = "1" } },
+    @{ Name = "smoke-49-bedrock-120-mixed-d8"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_PLATFORM = "1"; WITCHFINDER_VERSION = "1.20"; WITCHFINDER_SIM_DISTANCE = "8"; WITCHFINDER_SEED = "12345"; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_AUTOSTART = "1" } },
+    # Wide max range (Java 30,000,000 cap): rectangular map fills the card; fit view.
+    @{ Name = "smoke-50-java-max-range-idle"; Delay = 1800; Env = @{ WITCHFINDER_RADIUS = "30000000" } },
+    # English v0.3.1 copy: exact-tier badge/hint and long Bedrock 96 hint wrapping.
+    @{ Name = "smoke-51-java-exact-en-done"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_LOCALE = "en"; WITCHFINDER_VERSION = "26.2"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1" } },
+    @{ Name = "smoke-52-bedrock-118-d8-en"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_LOCALE = "en"; WITCHFINDER_PLATFORM = "1"; WITCHFINDER_VERSION = "1.18"; WITCHFINDER_SIM_DISTANCE = "8"; WITCHFINDER_SEED = "12345"; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_AUTOSTART = "1" } }
 )
 foreach ($s in $scenarios) {
     if (-not $s.ContainsKey("Env")) { $s["Env"] = @{} }
@@ -202,7 +223,7 @@ function Get-PngInfo {
 }
 
 # ---- preconditions ----------------------------------------------------------
-Write-Host "== WitchFinder v0.3 env-driven UI smoke =="
+Write-Host "== WitchFinder v0.3.1 env-driven UI smoke =="
 Write-Host "[INFO] app=$exe"
 Write-Host "[INFO] out=$OutDir; scenarios=$($selected.Count); skipSlow=$SkipSlow"
 Check (Test-Path -LiteralPath (Join-Path $AppDir "WitchFinder\qmldir")) "runtime has WitchFinder/qmldir next to exe"

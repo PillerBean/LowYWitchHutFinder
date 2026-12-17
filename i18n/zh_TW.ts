@@ -128,8 +128,8 @@
       <translation>低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选估算 Y 较低的女巫小屋候选；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.3 为预览版：估算 Y 与覆盖模型都是近似值，不是官方精确结果。</source>
-      <translation>專為 Minecraft Java 版與基岩版打造的離線桌面工具：Java 支援多個版本群組並篩選估算 Y 較低的女巫小屋候選；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。當前 v0.3 為預覽版：估算 Y 與覆蓋模型都是近似值，不是官方精確結果。</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5 提供第三方精确档，26.4、1.21.4、1.21–1.21.3 为 cubiomes 近似档）；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.3.1 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本群組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5 提供第三方精確檔，26.4、1.21.4、1.21–1.21.3 為 cubiomes 近似檔）；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.3.1 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。</translation>
     </message>
     <message>
       <source>版本</source>
@@ -148,16 +148,16 @@
       <translation>演算法參考</translation>
     </message>
     <message>
-      <source>cubiomes 与 cubiomes-bedrock（MIT，独立移植；不包含 Mojang 代码）</source>
-      <translation>cubiomes 與 cubiomes-bedrock（MIT，獨立移植；不包含 Mojang 程式碼）</translation>
+      <source>cubiomes 与 cubiomes-bedrock（MIT，独立移植；不包含 Mojang 代码）；LowYSwampHutFinderBase 2.0.3（MIT，第三方精确档）</source>
+      <translation>cubiomes 與 cubiomes-bedrock（MIT，獨立移植；不包含 Mojang 程式碼）；LowYSwampHutFinderBase 2.0.3（MIT，第三方精確檔）</translation>
     </message>
     <message>
       <source>版本与地图</source>
       <translation>版本與地圖</translation>
     </message>
     <message>
-      <source>Java / Bedrock 多版本组；群系地图按 y=63 真实群系采样（0.14–0.16 为近似）</source>
-      <translation>Java / Bedrock 多版本群組；群系地圖按 y=63 真實群系取樣（0.14–0.16 為近似）</translation>
+      <source>Java / Bedrock 多版本组（Java 部分版本提供第三方精确档，其余为近似档）；群系地图按 y=63 真实群系采样（0.14–0.16 为近似）</source>
+      <translation>Java / Bedrock 多版本群組（Java 部分版本提供第三方精確檔，其餘為近似檔）；群系地圖按 y=63 真實群系取樣（0.14–0.16 為近似）</translation>
     </message>
     <message>
       <source>界面来源</source>
@@ -172,8 +172,8 @@
       <translation>專案儲存庫</translation>
     </message>
     <message>
-      <source>致谢：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；SlimeFinder 界面与图标（同一作者）。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。</source>
-      <translation>致謝：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；SlimeFinder 介面與圖示（同一作者）。本工具與 Mojang / Microsoft 無關；Minecraft 是 Mojang Studios 的商標。檢查更新僅存取 GitHub Releases，其餘功能離線執行。</translation>
+      <source>致谢：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；LowYSwampHutFinderBase 2.0.3（MIT，第三方精确档）；SlimeFinder 界面与图标（同一作者）。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。</source>
+      <translation>致謝：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；LowYSwampHutFinderBase 2.0.3（MIT，第三方精確檔）；SlimeFinder 介面與圖示（同一作者）。本工具與 Mojang / Microsoft 無關；Minecraft 是 Mojang Studios 的商標。檢查更新僅存取 GitHub Releases，其餘功能離線執行。</translation>
     </message>
     <message>
       <source>进度</source>
@@ -384,24 +384,24 @@
       <translation>② 填寫世界種子（例如 -143551518615525778），在「搜尋範圍」設定中心 X / Z 與半徑 R；超出世界邊界 ±29,999,984 的部分會自動裁切。</translation>
     </message>
     <message>
-      <source>③ 点击「开始搜索」：Java 按估算 Y 筛选低 Y 候选；Bedrock 在「Bedrock 覆盖搜索」中设置模拟距离，求解覆盖最多小屋的 AFK 中心。</source>
-      <translation>③ 點選「開始搜尋」：Java 按估算 Y 篩選低 Y 候選；Bedrock 在「Bedrock 覆蓋搜尋」中設定模擬距離，求解覆蓋最多小屋的 AFK 中心。</translation>
+      <source>③ 点击「开始搜索」：Java 按 Y 门槛筛选低 Y 候选（精确档 / 近似档见下方「Java 精度档」）；Bedrock 在「Bedrock 覆盖搜索」中设置模拟距离，求解覆盖最多小屋的 AFK 中心。</source>
+      <translation>③ 點選「開始搜尋」：Java 按 Y 門檻篩選低 Y 候選（精確檔 / 近似檔見下方「Java 精度檔」）；Bedrock 在「Bedrock 覆蓋搜尋」中設定模擬距離，求解覆蓋最多小屋的 AFK 中心。</translation>
     </message>
     <message>
       <source>④ 结果中点击任意一行可复制 /tp（Bedrock 的 Y 使用 ~）；选中行后地图会高亮命中 / 覆盖小屋，也可用「验证候选」查看验证入口（规划中）。</source>
       <translation>④ 結果中點選任意一行可複製 /tp（Bedrock 的 Y 使用 ~）；選取行後地圖會高亮命中 / 覆蓋小屋，也可用「驗證候選」查看驗證入口（規劃中）。</translation>
     </message>
     <message>
-      <source>当前版本（v0.3）提供什么</source>
-      <translation>當前版本（v0.3）提供什麼</translation>
+      <source>当前版本（v0.3.1）提供什么</source>
+      <translation>當前版本（v0.3.1）提供什麼</translation>
     </message>
     <message>
-      <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组）；仅保留估算 Y ≤ −40 的候选，按「估算 Y 升序 → X 升序 → Z 升序」排列。</source>
-      <translation>Java：按群系演算法變化分組的多個正式版本（完整清單與當前選擇見「搜尋設定」下拉選單，新→舊，預設取最新群組）；僅保留估算 Y ≤ −40 的候選，按「估算 Y 升序 → X 升序 → Z 升序」排列。</translation>
+      <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；26.3、26.2、1.21.6–26.1.2、1.21.5 使用第三方精确档，26.4、1.21.4、1.21–1.21.3 使用 cubiomes 近似档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</source>
+      <translation>Java：按群系演算法變化分組的多個正式版本（完整清單與當前選擇見「搜尋設定」下拉選單，新→舊，預設取最新群組 26.4）；26.3、26.2、1.21.6–26.1.2、1.21.5 使用第三方精確檔，26.4、1.21.4、1.21–1.21.3 使用 cubiomes 近似檔。僅保留 Y ≤ −40 的候選，按「Y 升序 → X 升序 → Z 升序」排列。</translation>
     </message>
     <message>
-      <source>Bedrock：按群系算法变化分组的多个正式版本（完整列表与当前选择见下拉；0.14–0.16 会标注「近似」）；按 24 格内径的刷怪球壳与模拟距离 D（4–12，默认取游戏默认值 4，可在「Bedrock 覆盖搜索」调整）求解覆盖数量最多的单方案。</source>
-      <translation>Bedrock：按群系演算法變化分組的多個正式版本（完整清單與當前選擇見下拉選單；0.14–0.16 會標示「近似」）；按 24 格內徑的刷怪球殼與模擬距離 D（4–12，預設取遊戲預設值 4，可在「Bedrock 覆蓋搜尋」調整）求解覆蓋數量最多的單方案。</translation>
+      <source>Bedrock：按群系算法变化分组的多个正式版本（完整列表与当前选择见下拉；0.14–0.16 会标注「近似」）；按 24 格内径的刷怪球壳与模拟距离 D（4–12，默认取游戏默认值 4，可在「Bedrock 覆盖搜索」调整）求解覆盖数量最多的单方案。1.16–1.17.41 / 1.18 / 1.19 组在 D≥6 时已建模 96 格水平限制。</source>
+      <translation>Bedrock：按群系演算法變化分組的多個正式版本（完整清單與當前選擇見下拉選單；0.14–0.16 會標示「近似」）；按 24 格內徑的刷怪球殼與模擬距離 D（4–12，預設取遊戲預設值 4，可在「Bedrock 覆蓋搜尋」調整）求解覆蓋數量最多的單方案。1.16–1.17.41 / 1.18 / 1.19 群組在 D≥6 時已建模 96 格水平限制。</translation>
     </message>
     <message>
       <source>搜索范围：中心 X / Z 可调，半径为正方形半边长；Java 上限 30,000,000 格，Bedrock 上限 2,097,152 格，并按世界边界裁剪。有效范围、区域数与区域边界会实时显示。</source>
@@ -416,20 +416,40 @@
       <translation>種子清單（批次篩選）、農場規劃、真實生成驗證、OpenCL 加速與範圍預設檔位目前仍是預覽 / 規劃中，不會產生結果。</translation>
     </message>
     <message>
+      <source>Java 精度档（v0.3.1）</source>
+      <translation>Java 精度檔（v0.3.1）</translation>
+    </message>
+    <message>
+      <source>精确档：第三方 LowYSwampHutFinderBase 2.0.3（MIT）。按实际朝向的 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，并使用真实沼泽群系门；11 个参考点 11/11 完全一致。</source>
+      <translation>精確檔：第三方 LowYSwampHutFinderBase 2.0.3（MIT）。按實際朝向的 footprint 計算精確地表高度（含含水層與雕刻層）並取平均，並使用真實沼澤群系門；11 個參考點 11/11 完全一致。</translation>
+    </message>
+    <message>
+      <source>支持 26.3、26.2、1.21.6–26.1.2、1.21.5；其中 26.3 沿用上游 26.2–26.3 参数树（属近似，精度提示会注明）。26.4、1.21.4、1.21–1.21.3 仍使用 cubiomes 近似档。</source>
+      <translation>支援 26.3、26.2、1.21.6–26.1.2、1.21.5；其中 26.3 沿用上游 26.2–26.3 參數樹（屬近似，精度提示會註明）。26.4、1.21.4、1.21–1.21.3 仍使用 cubiomes 近似檔。</translation>
+    </message>
+    <message>
+      <source>默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，26.3 精确档为 Y −54、耗时约 0.12 s（≈12.6× 近似档）；默认 26.4 仍是近似档，Y −55。</source>
+      <translation>預設範圍（種子 -143551518615525778、中心 0,0、半徑 262,144）下，26.3 精確檔為 Y −54、耗時約 0.12 s（≈12.6× 近似檔）；預設 26.4 仍是近似檔，Y −55。</translation>
+    </message>
+    <message>
+      <source>精确档由第三方离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。</source>
+      <translation>精確檔由第三方離線計算，不是官方遊戲內實測或真實結構生成；仍建議進遊戲確認。</translation>
+    </message>
+    <message>
       <source>结果可信度</source>
       <translation>結果可信度</translation>
     </message>
     <message>
-      <source>Java 估算 Y：按实际朝向的 7×9 或 9×7 footprint，在所选版本的 cubiomes 等效地形噪声下取地表高度并平均（整数截断）。它不是游戏内精确高度，也不含雕刻层、含水层与真实结构生成。误差参考（26.4 · 11 个参考点，26.3 旧参考一致）：8 个完全一致、10 个误差 ≤1 格、11 个误差 ≤10 格，最大偏差 −9 格；其他版本组的实际精度请以游戏内验证为准。</source>
-      <translation>Java 估算 Y：按實際朝向的 7×9 或 9×7 footprint，在所選版本的 cubiomes 等效地形雜訊下取地表高度並平均（整數截斷）。它不是遊戲內精確高度，也不含雕刻層、含水層與真實結構生成。誤差參考（26.4 · 11 個參考點，26.3 舊參考一致）：8 個完全一致、10 個誤差 ≤1 格、11 個誤差 ≤10 格，最大偏差 −9 格；其他版本群組的實際精度請以遊戲內驗證為準。</translation>
+      <source>Java 近似档（26.4、1.21.4、1.21–1.21.3）：按实际朝向的 7×9 或 9×7 footprint，在所选版本的 cubiomes 等效地形噪声下取地表高度并平均（整数截断），不含雕刻层、含水层与真实结构生成。误差参考（近似档 26.4 · 11 个参考点）：8/11 完全一致、10/11 误差 ≤1 格、11/11 误差 ≤10 格，最大偏差 −9 格。</source>
+      <translation>Java 近似檔（26.4、1.21.4、1.21–1.21.3）：按實際朝向的 7×9 或 9×7 footprint，在所選版本的 cubiomes 等效地形雜訊下取地表高度並平均（整數截斷），不含雕刻層、含水層與真實結構生成。誤差參考（近似檔 26.4 · 11 個參考點）：8/11 完全一致、10/11 誤差 ≤1 格、11/11 誤差 ≤10 格，最大偏差 −9 格。</translation>
     </message>
     <message>
-      <source>Bedrock 覆盖：按水平欧氏距离的球壳几何模型估算（内半径 24 格）。现代模型（1.16–1.17.41 起，1.16 早期为近似）：D = 4 时 24–44 格、D &gt; 4 时 24–128 格并附加区块 taxicab ≤ D−1；旧版模型（0.14–1.14 组）：约 24–54 格并忽略模拟距离。不模拟真实刷怪，也未建模 1.20.50 之前的 96 格边界行为，不估算 Y。</source>
-      <translation>Bedrock 覆蓋：按水平歐氏距離的球殼幾何模型估算（內半徑 24 格）。現代模型（1.16–1.17.41 起，1.16 早期為近似）：D = 4 時 24–44 格、D &gt; 4 時 24–128 格並附加區塊 taxicab ≤ D−1；舊版模型（0.14–1.14 群組）：約 24–54 格並忽略模擬距離。不模擬真實刷怪，也未建模 1.20.50 之前的 96 格邊界行為，不估算 Y。</translation>
+      <source>Bedrock 覆盖：按水平欧氏距离的球壳几何模型估算（内半径 24 格）。现代模型（1.16–1.17.41 起，1.16 早期为近似）：D = 4 时 24–44 格、D &gt; 4 时 24–128 格并附加区块 taxicab ≤ D−1；旧版模型（0.14–1.14 组）：约 24–54 格并忽略模拟距离。1.16–1.17.41 / 1.18 / 1.19 组在 D≥6 时已建模 1.20.50 前的 96 格水平限制（小屋所在区块 NW 中心 chunk×16+7 距 AFK 欧氏 ≤96 格，含端点），D=4/5 不受影响；1.20–1.21.44 混合组保持现代模型，其中 1.20–1.20.41 子集仍未建模。不模拟真实刷怪，不估算 Y。</source>
+      <translation>Bedrock 覆蓋：按水平歐氏距離的球殼幾何模型估算（內半徑 24 格）。現代模型（1.16–1.17.41 起，1.16 早期為近似）：D = 4 時 24–44 格、D &gt; 4 時 24–128 格並附加區塊 taxicab ≤ D−1；舊版模型（0.14–1.14 群組）：約 24–54 格並忽略模擬距離。1.16–1.17.41 / 1.18 / 1.19 群組在 D≥6 時已建模 1.20.50 前的 96 格水平限制（小屋所在區塊的 NW 中心（區塊×16+7）距 AFK 的歐氏距離 ≤96 格，含端點），D=4/5 不受影響；1.20–1.21.44 混合群組保持現代模型，其中 1.20–1.20.41 子集仍未建模。不模擬真實刷怪，不估算 Y。</translation>
     </message>
     <message>
-      <source>0.14–0.16 版本组的群系上色与生成按上游 1.0 近似；Bedrock 的覆盖结果与 Java 的估算 Y 都只是筛选依据，建议进游戏验证。</source>
-      <translation>0.14–0.16 版本群組的群系上色與生成按上游 1.0 近似；Bedrock 的覆蓋結果與 Java 的估算 Y 都只是篩選依據，建議進遊戲驗證。</translation>
+      <source>0.14–0.16 版本组的群系上色与生成按上游 1.0 近似；Bedrock 的覆盖结果、Java 的精确档与近似档都只是筛选依据，建议进游戏验证。</source>
+      <translation>0.14–0.16 版本群組的群系上色與生成按上游 1.0 近似；Bedrock 的覆蓋結果、Java 的精確檔與近似檔都只是篩選依據，建議進遊戲驗證。</translation>
     </message>
     <message>
       <source>离线与隐私</source>
@@ -456,12 +476,20 @@
       <translation>刷怪球殼覆蓋模型、模擬距離與版本差異</translation>
     </message>
     <message>
+      <source>Java 低 Y 筛选条件与「精确 Y」的含义（第三方精确档）</source>
+      <translation>Java 低 Y 篩選條件與「精確 Y」的含義（第三方精確檔）</translation>
+    </message>
+    <message>
       <source>Java 低 Y 筛选条件与「估算 Y」的含义</source>
       <translation>Java 低 Y 篩選條件與「估算 Y」的含義</translation>
     </message>
     <message>
       <source>覆盖结果基于几何模型，请进游戏验证</source>
       <translation>覆蓋結果基於幾何模型，請進遊戲驗證</translation>
+    </message>
+    <message>
+      <source>精确档由第三方离线计算，仍请进游戏确认</source>
+      <translation>精確檔由第三方離線計算，仍請進遊戲確認</translation>
     </message>
     <message>
       <source>估算结果仅供筛选参考，请进游戏确认</source>
@@ -476,8 +504,20 @@
       <translation>當前門檻</translation>
     </message>
     <message>
+      <source>精确 Y ≤ </source>
+      <translation>精確 Y ≤ </translation>
+    </message>
+    <message>
       <source>估算 Y ≤ </source>
       <translation>估算 Y ≤ </translation>
+    </message>
+    <message>
+      <source>第三方精确档</source>
+      <translation>第三方精確檔</translation>
+    </message>
+    <message>
+      <source>近似估算</source>
+      <translation>近似估算</translation>
     </message>
     <message>
       <source>当前有效范围：</source>
@@ -488,8 +528,60 @@
       <translation>（單位：格；超出世界邊界 ±29,999,984 的部分會裁切）</translation>
     </message>
     <message>
+      <source>当前公式（精确档）</source>
+      <translation>當前公式（精確檔）</translation>
+    </message>
+    <message>
+      <source>按实际朝向取 footprint：南 / 北 → 7×9，东 / 西 → 9×7（X×Z，共 63 列）。</source>
+      <translation>按實際朝向取 footprint：南 / 北 → 7×9，東 / 西 → 9×7（X×Z，共 63 欄）。</translation>
+    </message>
+    <message>
+      <source>对 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，得到「精确 Y」；再通过真实沼泽群系门，只保留精确 Y ≤ −40 的候选。</source>
+      <translation>對 footprint 計算精確地表高度（含含水層與雕刻層）並取平均，得到「精確 Y」；再通過真實沼澤群系門，僅保留精確 Y ≤ −40 的候選。</translation>
+    </message>
+    <message>
+      <source>结果按精确 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。</source>
+      <translation>結果按精確 Y 升序、再按 X 與 Z 升序輸出；「距中心」為小屋到搜尋中心 (中心X, 中心Z) 的水平距離。</translation>
+    </message>
+    <message>
+      <source>不包含什么 / 规划中（精确档）</source>
+      <translation>不包含什麼 / 規劃中（精確檔）</translation>
+    </message>
+    <message>
+      <source>精确档不是官方游戏内实测，也不运行真实结构 piece 生成、碰撞、玩家站立脚底 Y 或真实刷怪；不保证候选在游戏内一定生成，也不保证找到所有可能的小屋。请把它当作候选筛选工具，并进游戏确认。</source>
+      <translation>精確檔不是官方遊戲內實測，也不執行真實結構 piece 生成、碰撞、玩家站立腳底 Y 或真實刷怪；不保證候選在遊戲內一定生成，也不保證找到所有可能的小屋。請把它當作候選篩選工具，並進遊戲確認。</translation>
+    </message>
+    <message>
+      <source>真实生成验证（官方 oracle）仍规划中；结果表中的「验证」列在精确档显示「精确」（第三方精确档），不代表已进游戏验证。</source>
+      <translation>真實生成驗證（官方 oracle）仍規劃中；結果表中的「驗證」欄在精確檔顯示「精確」（第三方精確檔），不代表已進遊戲驗證。</translation>
+    </message>
+    <message>
+      <source>可建农场评分、覆盖率与 AFK 挂机点：规划中，结果表中的「农场」列目前显示为「—」。</source>
+      <translation>可建農場評分、覆蓋率與 AFK 掛機點：規劃中，結果表中的「農場」欄目前顯示為「—」。</translation>
+    </message>
+    <message>
+      <source>精度参考（精确档 · 11 个参考点）</source>
+      <translation>精度參考（精確檔 · 11 個參考點）</translation>
+    </message>
+    <message>
+      <source>精确档 11 个参考点 11/11 完全一致；旧 11 点误差（8/11 完全一致、10/11 ≤1 格、11/11 ≤10 格，最大偏差 −9 格）是近似档（26.4）的结果。</source>
+      <translation>精確檔 11 個參考點 11/11 完全一致；舊 11 點誤差（8/11 完全一致、10/11 ≤1 格、11/11 ≤10 格，最大偏差 −9 格）是近似檔（26.4）的結果。</translation>
+    </message>
+    <message>
+      <source>默认范围下种子 -143551518615525778 的 (15008, -2784)：26.3 精确档 Y −54；26.4 近似档估算 Y −55（公开参考约 −54）。</source>
+      <translation>預設範圍下種子 -143551518615525778 的 (15008, -2784)：26.3 精確檔 Y −54；26.4 近似檔估算 Y −55（公開參考約 −54）。</translation>
+    </message>
+    <message>
+      <source>参考点分布在全图；默认中心 (0, 0)、半径 262,144 格只覆盖其中的第 2 点。26.3 沿用上游 26.2–26.3 参数树（属近似），其他版本组的实际表现请以游戏内验证为准。</source>
+      <translation>參考點分布於整張地圖；預設中心 (0, 0)、半徑 262,144 格僅覆蓋其中的第 2 點。26.3 沿用上游 26.2–26.3 參數樹（屬近似），其他版本群組的實際表現請以遊戲內驗證為準。</translation>
+    </message>
+    <message>
       <source>当前公式（近似）</source>
       <translation>當前公式（近似）</translation>
+    </message>
+    <message>
+      <source>仅适用于近似档：26.4、1.21.4、1.21–1.21.3 等暂无第三方精确引擎的版本；精确档（26.3、26.2、1.21.6–26.1.2、1.21.5）使用 LowYSwampHut 2.0.3 公式。</source>
+      <translation>僅適用於近似檔：26.4、1.21.4、1.21–1.21.3 等暫無第三方精確引擎的版本；精確檔（26.3、26.2、1.21.6–26.1.2、1.21.5）使用 LowYSwampHut 2.0.3 公式。</translation>
     </message>
     <message>
       <source>先用所选版本的 cubiomes 等效算法求每个区域的女巫小屋候选原点，并检查群系是否为沼泽（群系门）。不同版本组对应各自的群系 / 群系算法。</source>
@@ -508,8 +600,8 @@
       <translation>僅保留估算 Y ≤ −40 的候選，並按估算 Y 升序、再按 X 與 Z 升序輸出；「距中心」為小屋到搜尋中心 (中心X, 中心Z) 的水平距離。</translation>
     </message>
     <message>
-      <source>不包含什么</source>
-      <translation>不包含什麼</translation>
+      <source>不包含什么（近似档）</source>
+      <translation>不包含什麼（近似檔）</translation>
     </message>
     <message>
       <source>不含雕刻层（carver）、含水层（aquifer）、真实结构 piece 生成与碰撞；因此它不是官方精确结构高度，也不是玩家站立脚底 Y。</source>
@@ -520,20 +612,20 @@
       <translation>不保證候選在遊戲中一定生成，也不保證找到所有可能的小屋。請把它當作候選篩選工具，並進遊戲確認。</translation>
     </message>
     <message>
-      <source>误差参考（26.4 · 11 个参考点）</source>
-      <translation>誤差參考（26.4 · 11 個參考點）</translation>
+      <source>误差参考（近似档 26.4 · 11 个参考点）</source>
+      <translation>誤差參考（近似檔 26.4 · 11 個參考點）</translation>
     </message>
     <message>
-      <source>26.4 复测：8/11 完全一致 · 10/11 误差 ≤1 格 · 11/11 误差 ≤10 格；平均绝对偏差 1.0 格，最大偏差为第 11 点的 −9 格（与 26.3 旧参考结果一致）。</source>
-      <translation>26.4 複測：8/11 完全一致 · 10/11 誤差 ≤1 格 · 11/11 誤差 ≤10 格；平均絕對偏差 1.0 格，最大偏差為第 11 點的 −9 格（與 26.3 舊參考結果一致）。</translation>
+      <source>近似档 26.4 复测：8/11 完全一致 · 10/11 误差 ≤1 格 · 11/11 误差 ≤10 格；平均绝对偏差 1.0 格，最大偏差为第 11 点的 −9 格（与 26.3 旧参考结果一致）。以上均为近似档结果。</source>
+      <translation>近似檔 26.4 複測：8/11 完全一致 · 10/11 誤差 ≤1 格 · 11/11 誤差 ≤10 格；平均絕對偏差 1.0 格，最大偏差為第 11 點的 −9 格（與 26.3 舊參考結果一致）。以上均為近似檔結果。</translation>
     </message>
     <message>
-      <source>已知种子 -143551518615525778 的 (15008, -2784)：估算 Y −55，公开参考约 −54（偏差 −1）。</source>
-      <translation>已知種子 -143551518615525778 的 (15008, -2784)：估算 Y −55，公開參考約 −54（偏差 −1）。</translation>
+      <source>已知种子 -143551518615525778 的 (15008, -2784)：近似档估算 Y −55，公开参考约 −54（偏差 −1）；26.3 精确档为 Y −54。</source>
+      <translation>已知種子 -143551518615525778 的 (15008, -2784)：近似檔估算 Y −55，公開參考約 −54（偏差 −1）；26.3 精確檔為 Y −54。</translation>
     </message>
     <message>
-      <source>参考点分布在全图；搜索范围已可调，默认中心 (0, 0)、半径 262,144 格，只覆盖其中的第 2 点。其他版本组沿用同一套 footprint 估算方法，精度可能不同，请进游戏确认。</source>
-      <translation>參考點分布於整張地圖；搜尋範圍已可調，預設中心 (0, 0)、半徑 262,144 格，僅覆蓋其中的第 2 點。其他版本群組沿用同一套 footprint 估算方法，精度可能不同，請進遊戲確認。</translation>
+      <source>参考点分布在全图；搜索范围已可调，默认中心 (0, 0)、半径 262,144 格，只覆盖其中的第 2 点。其他近似档版本组沿用同一套 footprint 估算方法，精度可能不同，请进游戏确认。</source>
+      <translation>參考點分布於整張地圖；搜尋範圍已可調，預設中心 (0, 0)、半徑 262,144 格，僅覆蓋其中的第 2 點。其他近似檔版本群組沿用同一套 footprint 估算方法，精度可能不同，請進遊戲確認。</translation>
     </message>
     <message>
       <source>规划中（当前不参与筛选）</source>
@@ -542,10 +634,6 @@
     <message>
       <source>真实生成验证（官方 oracle）：规划中，结果表中的「验证」目前只标记为「估算」。</source>
       <translation>真實生成驗證（官方 oracle）：規劃中，結果表中的「驗證」目前僅標示為「估算」。</translation>
-    </message>
-    <message>
-      <source>可建农场评分、覆盖率与 AFK 挂机点：规划中，结果表中的「农场」列目前显示为「—」。</source>
-      <translation>可建農場評分、覆蓋率與 AFK 掛機點：規劃中，結果表中的「農場」欄目前顯示為「—」。</translation>
     </message>
     <message>
       <source>覆盖模型（几何近似）</source>
@@ -560,12 +648,16 @@
       <translation>現代模型（1.16–1.17.41 起，1.16 早期按近似處理）：模擬距離 D = 4 時外半徑為 44 格、無額外區塊限制；D &gt; 4 時外半徑為 128 格，並要求玩家與小屋所在區塊的 taxicab 距離 ≤ D−1。</translation>
     </message>
     <message>
+      <source>1.16–1.17.41 / 1.18 / 1.19 组在 D≥6 时另有 96 格水平限制：小屋所在区块 NW 中心（chunk×16+7）距 AFK 的欧氏距离须 ≤96 格（含端点）；D=4/5 不受影响。</source>
+      <translation>1.16–1.17.41 / 1.18 / 1.19 群組在 D≥6 時另有 96 格水平限制：小屋所在區塊的 NW 中心（區塊×16+7）距 AFK 的歐氏距離須 ≤96 格（含端點）；D=4/5 不受影響。</translation>
+    </message>
+    <message>
       <source>旧版模型（0.14–1.14 等早期版本组）：球壳约 24–54 格、忽略模拟距离；1.16–1.17.41 组起已随模拟距离变化（1.16.100 起），1.16 早期为近似。</source>
       <translation>舊版模型（0.14–1.14 等早期版本群組）：球殼約 24–54 格、忽略模擬距離；1.16–1.17.41 群組起已隨模擬距離變化（1.16.100 起），1.16 早期為近似。</translation>
     </message>
     <message>
-      <source>结果给出覆盖数、建议 AFK 中心、覆盖小屋列表（按距离升序）、扫到的沼泽小屋总数与球壳参数；不估算 Y，/tp 命令的 Y 使用 ~ 以保持当前高度。</source>
-      <translation>結果給出覆蓋數、建議 AFK 中心、覆蓋小屋清單（按距離升序）、掃到的沼澤小屋總數與球殼參數；不估算 Y，/tp 命令的 Y 使用 ~ 以保持當前高度。</translation>
+      <source>结果给出覆盖数、建议 AFK 中心、覆盖小屋列表（按小屋坐标 (x,z) 升序，界面显示距 AFK）、扫到的沼泽小屋总数与球壳参数；不估算 Y，/tp 命令的 Y 使用 ~ 以保持当前高度。</source>
+      <translation>結果給出覆蓋數、建議 AFK 中心、覆蓋小屋清單（按小屋座標 (x,z) 升序，介面顯示距 AFK）、掃到的沼澤小屋總數與球殼參數；不估算 Y，/tp 命令的 Y 使用 ~ 以保持目前高度。</translation>
     </message>
     <message>
       <source>版本与近似</source>
@@ -580,12 +672,16 @@
       <translation>0.14–0.16 版本群組的群系上色與生成按上游 1.0 近似（介面會標示「近似」）；舊版球殼（0.14–1.14 等早期群組）僅以 24–54 格近似，忽略模擬距離。</translation>
     </message>
     <message>
+      <source>1.20–1.21.44 混合组保持现代模型（1.20.50+ 行为）；其中 1.20–1.20.41 子集的 1.20.50 前 96 格限制仍未建模。</source>
+      <translation>1.20–1.21.44 混合群組保持現代模型（1.20.50+ 行為）；其中 1.20–1.20.41 子集的 1.20.50 前 96 格限制仍未建模。</translation>
+    </message>
+    <message>
       <source>不包含什么 / 规划中</source>
       <translation>不包含什麼 / 規劃中</translation>
     </message>
     <message>
-      <source>不模拟真实刷怪、生物上限、洞穴层、基岩层或玩家可达性，也未建模 1.20.50 之前的 96 格边界行为与结构碰撞；不是官方精确结果。</source>
-      <translation>不模擬真實刷怪、生物上限、洞穴層、基岩層或玩家可達性，也未建模 1.20.50 之前的 96 格邊界行為與結構碰撞；不是官方精確結果。</translation>
+      <source>不模拟真实刷怪、生物上限、洞穴层、基岩层或玩家可达性，也不含结构碰撞；1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格水平限制已建模，但 1.20–1.21.44 混合组中的 1.20–1.20.41 子集仍未建模；不是官方精确结果。</source>
+      <translation>不模擬真實刷怪、生物上限、洞穴層、基岩層或玩家可達性，也不含結構碰撞；1.16–1.17.41 / 1.18 / 1.19 群組 D≥6 的 96 格水平限制已建模，但 1.20–1.21.44 混合群組中的 1.20–1.20.41 子集仍未建模；不是官方精確結果。</translation>
     </message>
     <message>
       <source>真实生成验证、可建农场评分与覆盖率（含平台 / 挂机安全点）仍为规划中；覆盖方案仅用于筛选 AFK 中心候选，建议进游戏验证。</source>
@@ -618,6 +714,10 @@
     <message>
       <source>区域</source>
       <translation>區域</translation>
+    </message>
+    <message>
+      <source>精确 Y</source>
+      <translation>精確 Y</translation>
     </message>
     <message>
       <source>估算 Y</source>
@@ -654,6 +754,14 @@
     <message>
       <source>放大</source>
       <translation>放大</translation>
+    </message>
+    <message>
+      <source>重置缩放，显示完整有效搜索范围</source>
+      <translation>重設縮放，顯示完整有效搜尋範圍</translation>
+    </message>
+    <message>
+      <source>适配</source>
+      <translation>適配</translation>
     </message>
     <message>
       <source>缩小</source>
@@ -700,8 +808,8 @@
       <translation>基岩版</translation>
     </message>
     <message>
-      <source>Java 低 Y 估算与 Bedrock 球壳覆盖均可搜索</source>
-      <translation>Java 低 Y 估算與 Bedrock 球殼覆蓋均可搜尋</translation>
+      <source>Java 低 Y 筛选（精确档 / 近似档）与 Bedrock 球壳覆盖均可搜索</source>
+      <translation>Java 低 Y 篩選（精確檔 / 近似檔）與 Bedrock 球殼覆蓋均可搜尋</translation>
     </message>
     <message>
       <source>搜索范围</source>
@@ -744,16 +852,24 @@
       <translation>球殼覆蓋模型</translation>
     </message>
     <message>
-      <source>地形估算</source>
-      <translation>地形估算</translation>
+      <source>旧组 D≥6 的 96 格限制已建模；1.20–1.20.41 子集未建模；真实生成验证规划中</source>
+      <translation>舊群組 D≥6 的 96 格限制已建模；1.20–1.20.41 子集未建模；真實生成驗證規劃中</translation>
     </message>
     <message>
-      <source>真实生成验证规划中；当前结果均为估算 / 几何近似</source>
-      <translation>真實生成驗證規劃中；當前結果均為估算 / 幾何近似</translation>
+      <source>LowYSwampHut 2.0.3；支持 26.3/26.2/1.21.6–26.1.2/1.21.5；26.4/1.21.4/1.21–1.21.3 近似</source>
+      <translation>LowYSwampHut 2.0.3；支援 26.3/26.2/1.21.6–26.1.2/1.21.5；26.4/1.21.4/1.21–1.21.3 近似</translation>
+    </message>
+    <message>
+      <source>当前版本暂无第三方精确引擎（支持 26.3/26.2/1.21.6–26.1.2/1.21.5）；真实生成验证规划中</source>
+      <translation>當前版本暫無第三方精確引擎（支援 26.3/26.2/1.21.6–26.1.2/1.21.5）；真實生成驗證規劃中</translation>
     </message>
     <message>
       <source>模型</source>
       <translation>模型</translation>
+    </message>
+    <message>
+      <source>精确档</source>
+      <translation>精確檔</translation>
     </message>
     <message>
       <source>估算</source>
@@ -904,10 +1020,6 @@
       <translation>已選候選 #</translation>
     </message>
     <message>
-      <source> · 估算 Y </source>
-      <translation> · 估算 Y </translation>
-    </message>
-    <message>
       <source>（来自结果列表，尚未真实验证）</source>
       <translation>（來自結果列表，尚未真實驗證）</translation>
     </message>
@@ -932,8 +1044,12 @@
       <translation>驗證尚未接入（規劃中）</translation>
     </message>
     <message>
-      <source>v0.3 的 Java 结果仍只提供估算 Y 与群系门 / 地形估算；官方生成 oracle 的真实生成验证尚未接入（Bedrock 的覆盖结果同样是几何模型，不估算 Y）。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。</source>
-      <translation>v0.3 的 Java 結果仍僅提供估算 Y 與群系門 / 地形估算；官方生成 oracle 的真實生成驗證尚未接入（Bedrock 的覆蓋結果同樣是幾何模型，不估算 Y）。當前表單僅作介面預覽，「開始驗證」不會執行計算，也不會修改結果。</translation>
+      <source>精确档使用第三方 LowYSwampHutFinderBase 2.0.3（含含水层与雕刻层、真实沼泽群系门），但它不是官方游戏内实测或真实结构生成；官方生成 oracle 的真实生成验证尚未接入。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。</source>
+      <translation>精確檔使用第三方 LowYSwampHutFinderBase 2.0.3（含含水層與雕刻層、真實沼澤群系門），但它不是官方遊戲內實測或真實結構生成；官方生成 oracle 的真實生成驗證尚未接入。目前表單僅作介面預覽，「開始驗證」不會執行計算，也不會修改結果。</translation>
+    </message>
+    <message>
+      <source>近似档的 Java 结果只提供估算 Y 与群系门 / 地形估算；官方生成 oracle 的真实生成验证尚未接入。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。</source>
+      <translation>近似檔的 Java 結果只提供估算 Y 與群系門 / 地形估算；官方生成 oracle 的真實生成驗證尚未接入。目前表單僅作介面預覽，「開始驗證」不會執行計算，也不會修改結果。</translation>
     </message>
     <message>
       <source>接入后将检查</source>
@@ -942,6 +1058,10 @@
     <message>
       <source>候选原点是否属于该区域、群系门是否通过、雕刻与含水层后的真实 footprint 高度，以及结构 piece 是否能实际生成。</source>
       <translation>候選原點是否屬於該區域、群系門是否通過、雕刻與含水層後的真實 footprint 高度，以及結構 piece 是否能實際生成。</translation>
+    </message>
+    <message>
+      <source>验证会按当前所选版本组进行；验证结果将与本页的精确 Y 并列展示；在此之前，结果表中的「验证」列显示「精确」（第三方精确档），不代表已进游戏验证。</source>
+      <translation>驗證會按目前所選版本群組進行；驗證結果將與本頁的精確 Y 並列顯示；在此之前，結果表中的「驗證」欄顯示「精確」（第三方精確檔），不代表已進遊戲驗證。</translation>
     </message>
     <message>
       <source>验证会按当前所选版本组进行；验证结果将与本页的估算 Y 并列展示；在此之前，结果表中的「验证」列仅表示「估算」。</source>
@@ -1168,6 +1288,10 @@
       <translation>開始搜尋後，覆蓋方案會顯示在這裡</translation>
     </message>
     <message>
+      <source>没有找到精确 Y ≤ %1 的候选</source>
+      <translation>沒有找到精確 Y ≤ %1 的候選</translation>
+    </message>
+    <message>
       <source>没有找到估算 Y ≤ %1 的候选</source>
       <translation>沒有找到估算 Y ≤ %1 的候選</translation>
     </message>
@@ -1198,6 +1322,10 @@
     <message>
       <source>没有找到可覆盖的沼泽小屋。</source>
       <translation>沒有找到可覆蓋的沼澤小屋。</translation>
+    </message>
+    <message>
+      <source>没有找到精确 Y ≤ %1 的候选。</source>
+      <translation>沒有找到精確 Y ≤ %1 的候選。</translation>
     </message>
     <message>
       <source>没有找到估算 Y ≤ %1 的候选。</source>
@@ -1268,6 +1396,10 @@
       <translation>設定種子與搜尋範圍後點選左側「開始搜尋」，Bedrock 結果會給出覆蓋最多小屋的 AFK 中心。</translation>
     </message>
     <message>
+      <source>点击左侧「开始搜索」，结果会按精确 Y 升序显示。</source>
+      <translation>點選左側「開始搜尋」，結果會按精確 Y 升序顯示。</translation>
+    </message>
+    <message>
       <source>点击左侧「开始搜索」，结果会按估算 Y 升序显示。</source>
       <translation>點選左側「開始搜尋」，結果會按估算 Y 升序顯示。</translation>
     </message>
@@ -1286,6 +1418,10 @@
     <message>
       <source>选择一行以查看候选详情与验证入口</source>
       <translation>選擇一行以查看候選詳情與驗證入口</translation>
+    </message>
+    <message>
+      <source>已选 #%1 · 精确 Y %2 · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中） · 农场评分：未接入</source>
+      <translation>已選 #%1 · 精確 Y %2 · 群系：沼澤（群系門通過） · 真實生成：未驗證（規劃中） · 農場評分：未接入</translation>
     </message>
     <message>
       <source>已选 #%1 · 估算 Y %2 · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中） · 农场评分：未接入</source>
@@ -1312,16 +1448,16 @@
       <translation>設定版本、種子與搜尋範圍；求解刷怪球殼內覆蓋最多小屋的 AFK 中心。</translation>
     </message>
     <message>
+      <source>设置版本、种子与搜索范围；找出精确高度较低的沼泽女巫小屋候选。</source>
+      <translation>設定版本、種子與搜尋範圍；找出精確高度較低的沼澤女巫小屋候選。</translation>
+    </message>
+    <message>
       <source>设置版本、种子与搜索范围；找出估算高度较低的沼泽女巫小屋候选。</source>
       <translation>設定版本、種子與搜尋範圍；找出估算高度較低的沼澤女巫小屋候選。</translation>
     </message>
     <message>
       <source>覆盖模型</source>
       <translation>覆蓋模型</translation>
-    </message>
-    <message>
-      <source>近似估算</source>
-      <translation>近似估算</translation>
     </message>
     <message>
       <source>建议进游戏验证</source>
@@ -1378,10 +1514,6 @@
     <message>
       <source>模拟距离 D</source>
       <translation>模擬距離</translation>
-    </message>
-    <message>
-      <source>范围 4–12</source>
-      <translation>範圍 4–12</translation>
     </message>
     <message>
       <source>旧版忽略 D</source>
@@ -1456,6 +1588,10 @@
       <translation>Java</translation>
     </message>
     <message>
+      <source>精确 Y 门槛</source>
+      <translation>精確 Y 門檻</translation>
+    </message>
+    <message>
       <source>估算 Y 门槛</source>
       <translation>估算 Y 門檻</translation>
     </message>
@@ -1466,6 +1602,10 @@
     <message>
       <source>沼泽群系门</source>
       <translation>沼澤群系門</translation>
+    </message>
+    <message>
+      <source>精确 footprint 高度 + 含水层/雕刻</source>
+      <translation>精確 footprint 高度 + 含水層/雕刻</translation>
     </message>
     <message>
       <source>footprint 地形估算</source>
@@ -1588,14 +1728,6 @@
       <translation>覆蓋球殼</translation>
     </message>
     <message>
-      <source>适配</source>
-      <translation>適配</translation>
-    </message>
-    <message>
-      <source>重置缩放，显示完整有效搜索范围</source>
-      <translation>重設縮放，顯示完整有效搜尋範圍</translation>
-    </message>
-    <message>
       <source>结果</source>
       <translation>結果</translation>
     </message>
@@ -1624,6 +1756,10 @@
       <translation>排名</translation>
     </message>
     <message>
+      <source>小屋精确坐标 (X / 精确 Y / Z)</source>
+      <translation>小屋精確座標 (X / 精確 Y / Z)</translation>
+    </message>
+    <message>
       <source>小屋估算坐标 (X / 估算 Y / Z)</source>
       <translation>小屋估算座標 (X / 估算 Y / Z)</translation>
     </message>
@@ -1644,6 +1780,10 @@
       <translation>覆蓋小屋座標 (X / Z)</translation>
     </message>
     <message>
+      <source>精确</source>
+      <translation>精確</translation>
+    </message>
+    <message>
       <source>复制</source>
       <translation>複製</translation>
     </message>
@@ -1654,6 +1794,10 @@
     <message>
       <source>球壳覆盖 · 最多覆盖优先</source>
       <translation>球殼覆蓋 · 最多覆蓋優先</translation>
+    </message>
+    <message>
+      <source>精确 Y ≤ %1</source>
+      <translation>精確 Y ≤ %1</translation>
     </message>
     <message>
       <source>估算 Y ≤ %1</source>
@@ -1798,16 +1942,16 @@
       <translation>Y 門檻</translation>
     </message>
     <message>
-      <source>估算 Y ≤ −40</source>
-      <translation>估算 Y ≤ −40</translation>
+      <source>Y ≤ −40</source>
+      <translation>Y ≤ −40</translation>
     </message>
     <message>
-      <source>估算 Y 升序</source>
-      <translation>估算 Y 升序</translation>
+      <source>Y 升序</source>
+      <translation>Y 升序</translation>
     </message>
     <message>
-      <source>批量筛选将复用与单种子搜索相同的平台 / 版本 / 范围与估算或覆盖规则；每个种子独立输出。</source>
-      <translation>批次篩選將沿用與單種子搜尋相同的平臺 / 版本 / 範圍與估算或覆蓋規則；每個種子獨立輸出。</translation>
+      <source>批量筛选将复用与单种子搜索相同的平台 / 版本 / 范围与精度档或覆盖规则；每个种子独立输出。</source>
+      <translation>批次篩選將沿用與單種子搜尋相同的平臺 / 版本 / 範圍與精度檔或覆蓋規則；每個種子獨立輸出。</translation>
     </message>
     <message>
       <source>开始筛选</source>
@@ -1842,8 +1986,8 @@
       <translation>命中</translation>
     </message>
     <message>
-      <source>最低估算 Y</source>
-      <translation>最低估算 Y</translation>
+      <source>最低 Y</source>
+      <translation>最低 Y</translation>
     </message>
     <message>
       <source>批量筛选尚未接入</source>
@@ -1938,8 +2082,12 @@
       <translation>結果說明</translation>
     </message>
     <message>
-      <source>刷怪球壳覆盖为几何模型；真实生成验证与农场评分规划中</source>
-      <translation>刷怪球殼覆蓋為幾何模型；真實生成驗證與農場評分規劃中</translation>
+      <source>刷怪球壳覆盖为几何模型；旧组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模；真实生成验证与农场评分规划中</source>
+      <translation>刷怪球殼覆蓋為幾何模型；舊群組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模；真實生成驗證與農場評分規劃中</translation>
+    </message>
+    <message>
+      <source>第三方精确档（LowYSwampHut 2.0.3）结果；仍非官方游戏内实测，真实生成验证与农场评分规划中</source>
+      <translation>第三方精確檔（LowYSwampHut 2.0.3）結果；仍非官方遊戲內實測，真實生成驗證與農場評分規劃中</translation>
     </message>
     <message>
       <source>估算 Y 为近似值；真实生成验证与农场评分规划中</source>
@@ -1948,6 +2096,10 @@
     <message>
       <source>几何模型</source>
       <translation>幾何模型</translation>
+    </message>
+    <message>
+      <source>精确模式</source>
+      <translation>精確模式</translation>
     </message>
     <message>
       <source>估算模式</source>
@@ -1974,8 +2126,8 @@
       <translation>預覽版</translation>
     </message>
     <message>
-      <source>WitchFinder v0.3 支持 Java 多版本低 Y 筛选、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
-      <translation>WitchFinder v0.3 支援 Java 多版本低 Y 篩選、Bedrock 刷怪球殼覆蓋、可調中心 / 半徑與真實群系上色地圖。以下是當前各模組的開放狀態：</translation>
+      <source>WitchFinder v0.3.1 支持 Java 多版本低 Y 筛选（部分版本提供第三方精确档）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
+      <translation>WitchFinder v0.3.1 支援 Java 多版本低 Y 篩選（部分版本提供第三方精確檔）、Bedrock 刷怪球殼覆蓋、可調中心 / 半徑與真實群系上色地圖。以下是當前各模組的開放狀態：</translation>
     </message>
     <message>
       <source>单种子搜索 · 可用</source>
@@ -1984,6 +2136,10 @@
     <message>
       <source>多版本与范围 · 可用</source>
       <translation>多版本與範圍 · 可用</translation>
+    </message>
+    <message>
+      <source>Java 精确档（部分版本） · 可用</source>
+      <translation>Java 精確檔（部分版本） · 可用</translation>
     </message>
     <message>
       <source>群系上色地图 · 可用</source>
@@ -2006,8 +2162,8 @@
       <translation>GPU / OpenCL · 評估中</translation>
     </message>
     <message>
-      <source>Java 的估算 Y 由 cubiomes 等效地形噪声按 footprint 平均地表高度计算；Bedrock 的覆盖按刷怪球壳几何模型估算。两者都并非官方精确结果，仅供筛选参考。</source>
-      <translation>Java 的估算 Y 由 cubiomes 等效地形雜訊按 footprint 平均地表高度計算；Bedrock 的覆蓋按刷怪球殼幾何模型估算。兩者都並非官方精確結果，僅供篩選參考。</translation>
+      <source>Java 近似档（26.4、1.21.4、1.21–1.21.3）的估算 Y 由 cubiomes 等效地形噪声按 footprint 平均地表高度计算；26.3、26.2、1.21.6–26.1.2、1.21.5 的精确档使用第三方 LowYSwampHut 2.0.3（含含水层、雕刻层与真实群系门；26.3 沿用上游 26.2–26.3 参数树，属近似）。Bedrock 的覆盖按刷怪球壳几何模型估算；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都并非官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>Java 近似檔（26.4、1.21.4、1.21–1.21.3）的估算 Y 由 cubiomes 等效地形雜訊按 footprint 平均地表高度計算；26.3、26.2、1.21.6–26.1.2、1.21.5 的精確檔使用第三方 LowYSwampHut 2.0.3（含含水層、雕刻層與真實群系門；26.3 沿用上游 26.2–26.3 參數樹，屬近似）。Bedrock 的覆蓋按刷怪球殼幾何模型估算；1.16–1.17.41/1.18/1.19 群組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都並非官方遊戲內實測結果，僅供篩選參考。</translation>
     </message>
     <message>
       <source>当前搜索设置</source>
@@ -2050,16 +2206,24 @@
       <translation>固定</translation>
     </message>
     <message>
-      <source>刷怪球壳几何模型；不模拟真实刷怪、不估算 Y</source>
-      <translation>刷怪球殼幾何模型；不模擬真實刷怪、不估算 Y</translation>
+      <source>刷怪球壳几何模型；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模；1.20–1.20.41 子集未建模；不估算 Y</source>
+      <translation>刷怪球殼幾何模型；1.16–1.17.41/1.18/1.19 群組 D≥6 的 96 格限制已建模；1.20–1.20.41 子集未建模；不估算 Y</translation>
     </message>
     <message>
-      <source>地形估算；不含雕刻、含水层与真实生成</source>
-      <translation>地形估算；不含雕刻、含水層與真實生成</translation>
+      <source>LowYSwampHut 2.0.3 精确档：26.3/26.2/1.21.6–26.1.2/1.21.5；26.4/1.21.4/1.21–1.21.3 近似</source>
+      <translation>LowYSwampHut 2.0.3 精確檔：26.3/26.2/1.21.6–26.1.2/1.21.5；26.4/1.21.4/1.21–1.21.3 近似</translation>
+    </message>
+    <message>
+      <source>cubiomes 地形近似；当前版本暂无第三方精确引擎（支持 26.3/26.2/1.21.6–26.1.2/1.21.5）</source>
+      <translation>cubiomes 地形近似；當前版本暫無第三方精確引擎（支援 26.3/26.2/1.21.6–26.1.2/1.21.5）</translation>
     </message>
     <message>
       <source>只输出覆盖数量最多的一个 AFK 中心方案</source>
       <translation>僅輸出覆蓋數量最多的一個 AFK 中心方案</translation>
+    </message>
+    <message>
+      <source>返回全部精确 Y ≤ −40 的候选</source>
+      <translation>返回全部精確 Y ≤ −40 的候選</translation>
     </message>
     <message>
       <source>返回全部估算 Y ≤ −40 的候选</source>
@@ -2206,6 +2370,14 @@
 </translation>
     </message>
     <message>
+      <source>精确档：第三方 LowYSwampHut 2.0.3（精确 footprint 高度 + 含水层 + 雕刻层 + 真实群系门；26.3 沿用上游 26.2–26.3 参数树，属近似）</source>
+      <translation>精確檔：第三方 LowYSwampHut 2.0.3（精確 footprint 高度 + 含水層 + 雕刻層 + 真實群系門；26.3 沿用上游 26.2–26.3 參數樹，屬近似）</translation>
+    </message>
+    <message>
+      <source>当前版本 %1 暂无第三方精确引擎，仍用近似估算；精确档支持 26.3、26.2、1.21.6–26.1.2、1.21.5。</source>
+      <translation>當前版本 %1 暫無第三方精確引擎，仍用近似估算；精確檔支援 26.3、26.2、1.21.6–26.1.2、1.21.5。</translation>
+    </message>
+    <message>
       <source>搜索范围参数无效</source>
       <translation>搜尋範圍參數無效</translation>
     </message>
@@ -2234,6 +2406,10 @@
       <translation> · 1.16.100 前為近似</translation>
     </message>
     <message>
+      <source> · chunk 中心(+7) 距玩家 ≤96 格限制已建模</source>
+      <translation> · 區塊中心(+7) 距玩家 ≤96 格限制已建模</translation>
+    </message>
+    <message>
       <source> · 1.20.50 前 D≥6 的 96 格限制未建模</source>
       <translation> · 1.20.50 前 D≥6 的 96 格限制未建模</translation>
     </message>
@@ -2248,6 +2424,10 @@
     <message>
       <source>注意：0.14–0.16 为早期版本组，群系与生成按 1.0 上游近似。</source>
       <translation>注意：0.14–0.16 為早期版本群組，群系與生成按 1.0 上游近似。</translation>
+    </message>
+    <message>
+      <source>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 精确档 LowYSwampHut · 精确 Y ≤ %6</source>
+      <translation>開始搜尋：種子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半徑 %5 格 · 精確檔 LowYSwampHut · 精確 Y ≤ %6</translation>
     </message>
     <message>
       <source>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 估算 Y ≤ %6</source>

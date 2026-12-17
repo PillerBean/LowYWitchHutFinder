@@ -220,9 +220,16 @@ Item {
                         SettingsRow {
                             title: qsTranslate("WitchFinder", "结果说明")
                             hint: backend.isBedrock
-                                  ? qsTranslate("WitchFinder", "刷怪球壳覆盖为几何模型；真实生成验证与农场评分规划中")
-                                  : qsTranslate("WitchFinder", "估算 Y 为近似值；真实生成验证与农场评分规划中")
-                            StatusPill { text: backend.isBedrock ? qsTranslate("WitchFinder", "几何模型") : qsTranslate("WitchFinder", "估算模式"); tone: "amber" }
+                                  ? qsTranslate("WitchFinder", "刷怪球壳覆盖为几何模型；旧组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模；真实生成验证与农场评分规划中")
+                                  : (backend.javaExact
+                                     ? qsTranslate("WitchFinder", "第三方精确档（LowYSwampHut 2.0.3）结果；仍非官方游戏内实测，真实生成验证与农场评分规划中")
+                                     : qsTranslate("WitchFinder", "估算 Y 为近似值；真实生成验证与农场评分规划中"))
+                            StatusPill {
+                                text: backend.isBedrock ? qsTranslate("WitchFinder", "几何模型")
+                                                        : (backend.javaExact ? qsTranslate("WitchFinder", "精确模式")
+                                                                             : qsTranslate("WitchFinder", "估算模式"))
+                                tone: backend.javaExact ? "brand" : "amber"
+                            }
                         }
                         SettingsRow {
                             title: qsTranslate("WitchFinder", "更新通道")
@@ -250,7 +257,7 @@ Item {
 
                         Text {
                             Layout.fillWidth: true
-                            text: qsTranslate("WitchFinder", "WitchFinder v0.3 支持 Java 多版本低 Y 筛选、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：")
+                            text: qsTranslate("WitchFinder", "WitchFinder v0.3.1 支持 Java 多版本低 Y 筛选（部分版本提供第三方精确档）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：")
                             color: Theme.ink2
                             font.family: Theme.fontFamily
                             font.pixelSize: 10
@@ -270,6 +277,7 @@ Item {
                                 spacing: 6
                                 StatusPill { text: qsTranslate("WitchFinder", "单种子搜索 · 可用"); tone: "ok"; dot: true }
                                 StatusPill { text: qsTranslate("WitchFinder", "多版本与范围 · 可用"); tone: "ok"; dot: true }
+                                StatusPill { text: qsTranslate("WitchFinder", "Java 精确档（部分版本） · 可用"); tone: "ok"; dot: true }
                                 StatusPill { text: qsTranslate("WitchFinder", "群系上色地图 · 可用"); tone: "ok"; dot: true }
                                 StatusPill { text: qsTranslate("WitchFinder", "Bedrock 覆盖 · 可用"); tone: "ok"; dot: true }
                             }
@@ -287,7 +295,7 @@ Item {
                         }
                         Text {
                             Layout.fillWidth: true
-                            text: qsTranslate("WitchFinder", "Java 的估算 Y 由 cubiomes 等效地形噪声按 footprint 平均地表高度计算；Bedrock 的覆盖按刷怪球壳几何模型估算。两者都并非官方精确结果，仅供筛选参考。")
+                            text: qsTranslate("WitchFinder", "Java 近似档（26.4、1.21.4、1.21–1.21.3）的估算 Y 由 cubiomes 等效地形噪声按 footprint 平均地表高度计算；26.3、26.2、1.21.6–26.1.2、1.21.5 的精确档使用第三方 LowYSwampHut 2.0.3（含含水层、雕刻层与真实群系门；26.3 沿用上游 26.2–26.3 参数树，属近似）。Bedrock 的覆盖按刷怪球壳几何模型估算；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都并非官方游戏内实测结果，仅供筛选参考。")
                             color: Theme.muted
                             font.family: Theme.fontFamily
                             font.pixelSize: 9
@@ -356,15 +364,24 @@ Item {
                         SettingsRow {
                             title: qsTranslate("WitchFinder", "精度模式")
                             hint: backend.isBedrock
-                                  ? qsTranslate("WitchFinder", "刷怪球壳几何模型；不模拟真实刷怪、不估算 Y")
-                                  : qsTranslate("WitchFinder", "地形估算；不含雕刻、含水层与真实生成")
-                            StatusPill { text: backend.isBedrock ? qsTranslate("WitchFinder", "模型") : qsTranslate("WitchFinder", "估算"); tone: "amber" }
+                                  ? qsTranslate("WitchFinder", "刷怪球壳几何模型；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模；1.20–1.20.41 子集未建模；不估算 Y")
+                                  : (backend.javaExact
+                                     ? qsTranslate("WitchFinder", "LowYSwampHut 2.0.3 精确档：26.3/26.2/1.21.6–26.1.2/1.21.5；26.4/1.21.4/1.21–1.21.3 近似")
+                                     : qsTranslate("WitchFinder", "cubiomes 地形近似；当前版本暂无第三方精确引擎（支持 26.3/26.2/1.21.6–26.1.2/1.21.5）"))
+                            StatusPill {
+                                text: backend.isBedrock ? qsTranslate("WitchFinder", "模型")
+                                                        : (backend.javaExact ? qsTranslate("WitchFinder", "第三方精确档")
+                                                                             : qsTranslate("WitchFinder", "估算"))
+                                tone: backend.isBedrock ? "amber" : (backend.javaExact ? "brand" : "amber")
+                            }
                         }
                         SettingsRow {
                             title: qsTranslate("WitchFinder", "最大结果数")
                             hint: backend.isBedrock
                                   ? qsTranslate("WitchFinder", "只输出覆盖数量最多的一个 AFK 中心方案")
-                                  : qsTranslate("WitchFinder", "返回全部估算 Y ≤ −40 的候选")
+                                  : (backend.javaExact
+                                     ? qsTranslate("WitchFinder", "返回全部精确 Y ≤ −40 的候选")
+                                     : qsTranslate("WitchFinder", "返回全部估算 Y ≤ −40 的候选"))
                             StatusPill { text: backend.isBedrock ? qsTranslate("WitchFinder", "最佳单方案") : qsTranslate("WitchFinder", "全部"); tone: "brand" }
                         }
                         Text {

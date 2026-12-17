@@ -1,7 +1,7 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-    Reproducible v0.3 performance + determinism benchmark for witchfinder_tests (build-qa).
+    Reproducible v0.3.1 performance + determinism benchmark for witchfinder_tests (build-qa).
 
 .DESCRIPTION
     v0.3 model: square centre (0,0) + half-side radius in blocks; default Java
@@ -23,8 +23,14 @@
           - default D=4, radius 262144: 1,050,625 regions, 8110 huts, coverage 1;
           - D=8, radius 262144: 8110 huts, coverage 2, AFK (-79984,-12000);
           - D=8, radius 30000: 13924 regions, 99 huts, coverage 1.
+      9) Java exact tier (v0.3.1, LowYSwampHut 2.0.3, version id 1 = 26.2):
+         default range, 12 threads, 3 runs: exact Y=-54, 1 hit; plus 2 no-hit runs.
+     10) Bedrock pre-1.20.50 96-block limit (MCPE-102197), seed 12345, r=30000:
+         1.18 (id 108) D=8 -> 149 huts, AFK (-17129,12087); D=5 control ->
+         AFK (-4848,-29888); modern 1.21.60 (id 104) D=8 stays (-4896,-29888).
     -Quick runs one repetition for the default/no-hit scenarios.
     -SkipBedrock omits the Bedrock scenarios.
+    -SkipExact omits the Java exact-tier and Bedrock-96 scenarios.
     -FullScaling additionally runs the full Java default range at 1/4/12 threads.
 
     Writes an optional machine-readable summary with -JsonPath.
@@ -39,6 +45,7 @@ param(
     [switch]$SkipNoHit,
     [switch]$SkipScaling,
     [switch]$SkipBedrock,
+    [switch]$SkipExact,
     [switch]$FullScaling
 )
 
@@ -164,7 +171,7 @@ function Hit-Key {
 }
 
 $logicalCpus = [Environment]::ProcessorCount
-Write-Host "== WitchFinder v0.3 benchmark =="
+Write-Host "== WitchFinder v0.3.1 benchmark =="
 Write-Host "[INFO] exe=$Exe"
 Write-Host "[INFO] logical CPUs=$logicalCpus; repeat=$Repeat; noHitRepeat=$NoHitRepeat"
 Write-Host "[INFO] date=$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss'))"
@@ -447,10 +454,117 @@ if (-not $SkipBedrock) {
 }
 
 # ---------------------------------------------------------------------------
+# 9+10. v0.3.1: Java exact tier + Bedrock pre-1.20.50 96-block limit.
+# ---------------------------------------------------------------------------
+if (-not $SkipExact) {
+    Write-Host "`n-- 9) Java exact tier: version 26.2 (id 1), default range, threshold -40, 12 threads, x$Repeat --"
+    $exact = Invoke-Bench -Label "Java exact known seed" -BenchArgs @(
+        "--seed", $knownSeed, "--version", "1", "--radius", "262144",
+        "--threads", "12", "--threshold", "-40", "--repeat", "$Repeat", "--dump")
+    if ($null -ne $exact) {
+        foreach ($run in $exact.Runs) {
+            Write-Host ("  run: {0} s  {1} M regions/s  hits={2}  processed={3}/{4}" -f `
+                (Invariant $run.Elapsed), (Invariant $run.Throughput "0.00"), $run.Hits, $run.Processed, $run.Regions)
+        }
+        Check ($exact.Runs.Count -eq $Repeat) "exact: $Repeat run(s) completed"
+        Check (@($exact.Runs | Where-Object { $_.Error -ne 0 -or $_.Cancelled -ne 0 -or $_.Completed -ne 1 -or $_.Processed -ne $_.Regions }).Count -eq 0) "exact: every run completed cleanly"
+        Check (@($exact.Runs | Where-Object { $_.Regions -ne $defaultRegions -or $_.Threads -ne 12 -or $_.Threshold -ne -40 }).Count -eq 0) "exact: all runs used regions=1050625, threads=12, threshold=-40"
+        Check ($exact.Hits.Count -eq 1) "exact: exactly 1 hit"
+        if ($exact.Hits.Count -eq 1) {
+            $h = $exact.Hits[0]
+            Check ($h.Y -eq -54 -and $h.X -eq 15008 -and $h.Z -eq -2784) "exact: hit is exact Y=-54 x=15008 z=-2784 (not the approx -55)"
+        }
+        $times = @($exact.Runs | ForEach-Object { [double]$_.Elapsed })
+        $best = ($times | Measure-Object -Minimum).Minimum
+        $median = Get-Median $times
+        Write-Host ("  best={0} s ({1} M regions/s); median={2} s ({3} M regions/s)" -f `
+            (Invariant $best), (Invariant ($defaultRegions / $best / 1e6) "0.00"), (Invariant $median), (Invariant ($defaultRegions / $median / 1e6) "0.00"))
+        $summary.scenarios += [pscustomobject]@{
+            name = "java-exact-26.2-default-range"
+            seed = -143551518615525778
+            versionId = 1
+            exact = $true
+            regions = $defaultRegions
+            threads = 12
+            threshold = -40
+            repeats = $Repeat
+            elapsed = $times
+            bestSeconds = [double]$best
+            medianSeconds = [double]$median
+            bestMregionsPerSec = [double]($defaultRegions / $best / 1e6)
+            medianMregionsPerSec = [double]($defaultRegions / $median / 1e6)
+            hits = $exact.Hits
+        }
+    }
+
+    Write-Host "`n-- 9b) Java exact tier no-hit: version 26.2 (id 1), seed 123456789, x$NoHitRepeat --"
+    $exactNoHit = Invoke-Bench -Label "Java exact no-hit seed" -BenchArgs @(
+        "--seed", "123456789", "--version", "1", "--radius", "262144",
+        "--threads", "12", "--threshold", "-40", "--repeat", "$NoHitRepeat", "--dump")
+    if ($null -ne $exactNoHit) {
+        foreach ($run in $exactNoHit.Runs) {
+            Write-Host ("  run: {0} s  hits={1}  processed={2}/{3}" -f (Invariant $run.Elapsed), $run.Hits, $run.Processed, $run.Regions)
+        }
+        Check ($exactNoHit.Hits.Count -eq 0) "exact no-hit: 0 hits for seed 123456789"
+        Check (@($exactNoHit.Runs | Where-Object { $_.Error -ne 0 -or $_.Cancelled -ne 0 -or $_.Completed -ne 1 -or $_.Processed -ne $_.Regions }).Count -eq 0) "exact no-hit: every run completed cleanly"
+        $summary.scenarios += [pscustomobject]@{
+            name = "java-exact-26.2-nohit"
+            seed = 123456789
+            versionId = 1
+            exact = $true
+            regions = $defaultRegions
+            threads = 12
+            threshold = -40
+            repeats = $NoHitRepeat
+            elapsed = @($exactNoHit.Runs | ForEach-Object { [double]$_.Elapsed })
+            hits = @()
+        }
+    }
+
+    Write-Host "`n-- 10) Bedrock pre-1.20.50 96-block limit: seed 12345, version 1.18 (id 108), r=30000, D=8 vs D=5; modern 1.21.60 control --"
+    $be96 = Invoke-Bench -Label "bedrock 1.18 D8 96" -BenchArgs @(
+        "--platform", "bedrock", "--version", "108", "--sim-distance", "8",
+        "--seed", "12345", "--radius", "30000", "--threads", "12", "--repeat", "1", "--dump")
+    $be96d5 = Invoke-Bench -Label "bedrock 1.18 D5 control" -BenchArgs @(
+        "--platform", "bedrock", "--version", "108", "--sim-distance", "5",
+        "--seed", "12345", "--radius", "30000", "--threads", "12", "--repeat", "1", "--dump")
+    $be96m = Invoke-Bench -Label "bedrock modern D8 control" -BenchArgs @(
+        "--platform", "bedrock", "--version", "104", "--sim-distance", "8",
+        "--seed", "12345", "--radius", "30000", "--threads", "12", "--repeat", "1", "--dump")
+    if ($null -ne $be96 -and $null -ne $be96d5 -and $null -ne $be96m) {
+        $r = $be96.Runs[0]; $c = $be96.Coverage
+        $r5 = $be96d5.Runs[0]; $c5 = $be96d5.Coverage
+        $rm = $be96m.Runs[0]; $cm = $be96m.Coverage
+        Write-Host ("  D=8 (96 active): {0} s  totalHuts={1}  center=({2},{3})  count={4}" -f (Invariant $r.Elapsed), $r.Hits, $c.CenterX, $c.CenterZ, $c.Count)
+        Write-Host ("  D=5 (no 96)    : {0} s  totalHuts={1}  center=({2},{3})  count={4}" -f (Invariant $r5.Elapsed), $r5.Hits, $c5.CenterX, $c5.CenterZ, $c5.Count)
+        Write-Host ("  1.21.60 D=8    : {0} s  totalHuts={1}  center=({2},{3})  count={4}" -f (Invariant $rm.Elapsed), $rm.Hits, $cm.CenterX, $cm.CenterZ, $cm.Count)
+        Check ($r.Regions -eq 13924 -and $r.Completed -eq 1 -and $r.Error -eq 0) "96 D8: 13,924 regions completed"
+        Check ($r.Hits -eq 149 -and $c.TotalHuts -eq 149) "96 D8: 149 swamp huts in the r=30000 square"
+        Check ($c.Valid -eq 1 -and $c.Count -eq 1 -and $c.Outer -eq 128 -and $c.Taxicab -eq 7 -and $c.Legacy -eq 0) "96 D8: valid plan, count=1, model 24..128 + taxicab 7"
+        Check ($c.CenterX -eq -17129 -and $c.CenterZ -eq 12087) "96 D8: AFK center (-17129, 12087) reflects the 96-block limit"
+        Check ($r5.Hits -eq 149 -and $c5.Valid -eq 1 -and $c5.Count -eq 1) "96 D5 control: 149 huts, valid plan, count=1"
+        Check ($c5.CenterX -eq -4848 -and $c5.CenterZ -eq -29888) "96 D5 control: AFK center (-4848, -29888) (96 not applied at D<=5)"
+        Check ($c.CenterX -ne $c5.CenterX -or $c.CenterZ -ne $c5.CenterZ) "96: D=8 differs from D=5 for the same 1.18 group (limit is wired at D>=6)"
+        Check ($rm.Hits -eq 99 -and $cm.Valid -eq 1 -and $cm.Count -eq 1 -and $cm.CenterX -eq -4896 -and $cm.CenterZ -eq -29888) "96: modern 1.21.60 D=8 is unchanged (99 huts, center -4896/-29888)"
+        $summary.scenarios += [pscustomobject]@{
+            name = "bedrock-pre12050-96"
+            seed = 12345
+            versionId = 108
+            radius = 30000
+            d8 = [pscustomobject]@{ elapsed = [double]$r.Elapsed; totalHuts = $r.Hits; count = $c.Count; centerX = $c.CenterX; centerZ = $c.CenterZ }
+            d5 = [pscustomobject]@{ elapsed = [double]$r5.Elapsed; totalHuts = $r5.Hits; count = $c5.Count; centerX = $c5.CenterX; centerZ = $c5.CenterZ }
+            modern104 = [pscustomobject]@{ elapsed = [double]$rm.Elapsed; totalHuts = $rm.Hits; count = $cm.Count; centerX = $cm.CenterX; centerZ = $cm.CenterZ }
+            totalHuts = $r.Hits
+            coverage = $c
+        }
+    }
+}
+
+# ---------------------------------------------------------------------------
 # Optional: full Java default range at 1/4/12 threads.
 # ---------------------------------------------------------------------------
 if ($FullScaling) {
-    Write-Host "`n-- 9) full Java default range scaling: radius 262144, threshold -40, threads 1/4/12 (single run each) --"
+    Write-Host "`n-- 11) full Java default range scaling: radius 262144, threshold -40, threads 1/4/12 (single run each) --"
     $fullRows = @()
     foreach ($t in @(1, 4, 12)) {
         $run = Invoke-Bench -Label "full scaling threads=$t" -BenchArgs @(

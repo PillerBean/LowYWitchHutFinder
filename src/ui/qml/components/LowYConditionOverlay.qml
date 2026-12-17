@@ -8,13 +8,17 @@ AppModal {
     title: backend.isBedrock ? qsTranslate("WitchFinder", "Bedrock 覆盖规则") : qsTranslate("WitchFinder", "低 Y 条件说明")
     subtitle: backend.isBedrock
               ? qsTranslate("WitchFinder", "刷怪球壳覆盖模型、模拟距离与版本差异")
-              : qsTranslate("WitchFinder", "Java 低 Y 筛选条件与「估算 Y」的含义")
+              : (backend.javaExact
+                 ? qsTranslate("WitchFinder", "Java 低 Y 筛选条件与「精确 Y」的含义（第三方精确档）")
+                 : qsTranslate("WitchFinder", "Java 低 Y 筛选条件与「估算 Y」的含义"))
     iconName: "sliders"
     cardWidth: 740
     cardHeight: 670
     footerHint: backend.isBedrock
                 ? qsTranslate("WitchFinder", "覆盖结果基于几何模型，请进游戏验证")
-                : qsTranslate("WitchFinder", "估算结果仅供筛选参考，请进游戏确认")
+                : (backend.javaExact
+                   ? qsTranslate("WitchFinder", "精确档由第三方离线计算，仍请进游戏确认")
+                   : qsTranslate("WitchFinder", "估算结果仅供筛选参考，请进游戏确认"))
 
     // ---- current condition callout ----
     Rectangle {
@@ -47,7 +51,9 @@ AppModal {
                     const _d = backend.bedrockSimDistance
                     return backend.isBedrock
                            ? backend.bedrockSpawnHint
-                           : qsTranslate("WitchFinder", "估算 Y ≤ ") + backend.threshold
+                           : (backend.javaExact
+                              ? qsTranslate("WitchFinder", "精确 Y ≤ ") + backend.threshold
+                              : qsTranslate("WitchFinder", "估算 Y ≤ ") + backend.threshold)
                 }
                 color: Theme.brandText
                 font.family: Theme.monoFamily
@@ -55,6 +61,13 @@ AppModal {
                 font.weight: Font.DemiBold
                 wrapMode: Text.Wrap
                 elide: backend.isBedrock ? Text.ElideNone : Text.ElideRight
+            }
+            StatusPill {
+                visible: !backend.isBedrock
+                text: backend.javaExact ? qsTranslate("WitchFinder", "第三方精确档")
+                                        : qsTranslate("WitchFinder", "近似估算")
+                tone: backend.javaExact ? "brand" : "amber"
+                dot: true
             }
             StatusPill {
                 text: (backend.isBedrock ? "Bedrock · " : "Java · ") + backend.versionLabel
@@ -90,11 +103,54 @@ AppModal {
         }
     }
 
-    // ======================= Java =======================
+    // ======================= Java: third-party exact tier =======================
     InfoSection {
-        visible: !backend.isBedrock
+        visible: !backend.isBedrock && backend.javaExact
+        heading: qsTranslate("WitchFinder", "Java 精度档（v0.3.1）")
+        lines: [
+            qsTranslate("WitchFinder", "精确档：第三方 LowYSwampHutFinderBase 2.0.3（MIT）。按实际朝向的 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，并使用真实沼泽群系门；11 个参考点 11/11 完全一致。"),
+            qsTranslate("WitchFinder", "支持 26.3、26.2、1.21.6–26.1.2、1.21.5；其中 26.3 沿用上游 26.2–26.3 参数树（属近似，精度提示会注明）。26.4、1.21.4、1.21–1.21.3 仍使用 cubiomes 近似档。"),
+            qsTranslate("WitchFinder", "默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，26.3 精确档为 Y −54、耗时约 0.12 s（≈12.6× 近似档）；默认 26.4 仍是近似档，Y −55。"),
+            qsTranslate("WitchFinder", "精确档由第三方离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。")
+        ]
+    }
+
+    InfoSection {
+        visible: !backend.isBedrock && backend.javaExact
+        heading: qsTranslate("WitchFinder", "当前公式（精确档）")
+        lines: [
+            qsTranslate("WitchFinder", "按实际朝向取 footprint：南 / 北 → 7×9，东 / 西 → 9×7（X×Z，共 63 列）。"),
+            qsTranslate("WitchFinder", "对 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，得到「精确 Y」；再通过真实沼泽群系门，只保留精确 Y ≤ −40 的候选。"),
+            qsTranslate("WitchFinder", "结果按精确 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。")
+        ]
+    }
+
+    InfoSection {
+        visible: !backend.isBedrock && backend.javaExact
+        heading: qsTranslate("WitchFinder", "不包含什么 / 规划中（精确档）")
+        lines: [
+            qsTranslate("WitchFinder", "精确档不是官方游戏内实测，也不运行真实结构 piece 生成、碰撞、玩家站立脚底 Y 或真实刷怪；不保证候选在游戏内一定生成，也不保证找到所有可能的小屋。请把它当作候选筛选工具，并进游戏确认。"),
+            qsTranslate("WitchFinder", "真实生成验证（官方 oracle）仍规划中；结果表中的「验证」列在精确档显示「精确」（第三方精确档），不代表已进游戏验证。"),
+            qsTranslate("WitchFinder", "可建农场评分、覆盖率与 AFK 挂机点：规划中，结果表中的「农场」列目前显示为「—」。")
+        ]
+    }
+
+    InfoSection {
+        visible: !backend.isBedrock && backend.javaExact
+        heading: qsTranslate("WitchFinder", "精度参考（精确档 · 11 个参考点）")
+        lines: [
+            qsTranslate("WitchFinder", "精确档 11 个参考点 11/11 完全一致；旧 11 点误差（8/11 完全一致、10/11 ≤1 格、11/11 ≤10 格，最大偏差 −9 格）是近似档（26.4）的结果。"),
+            qsTranslate("WitchFinder", "默认范围下种子 -143551518615525778 的 (15008, -2784)：26.3 精确档 Y −54；26.4 近似档估算 Y −55（公开参考约 −54）。"),
+            qsTranslate("WitchFinder", "参考点分布在全图；默认中心 (0, 0)、半径 262,144 格只覆盖其中的第 2 点。26.3 沿用上游 26.2–26.3 参数树（属近似），其他版本组的实际表现请以游戏内验证为准。")
+        ]
+    }
+
+    // ======================= Java: cubiomes estimate tier =======================
+    InfoSection {
+        visible: !backend.isBedrock && !backend.javaExact
         heading: qsTranslate("WitchFinder", "当前公式（近似）")
         lines: [
+            qsTranslate("WitchFinder", "仅适用于近似档：26.4、1.21.4、1.21–1.21.3 等暂无第三方精确引擎的版本；精确档（26.3、26.2、1.21.6–26.1.2、1.21.5）使用 LowYSwampHut 2.0.3 公式。"),
             qsTranslate("WitchFinder", "先用所选版本的 cubiomes 等效算法求每个区域的女巫小屋候选原点，并检查群系是否为沼泽（群系门）。不同版本组对应各自的群系 / 群系算法。"),
             qsTranslate("WitchFinder", "按朝向取 footprint：南 / 北 → 7×9，东 / 西 → 9×7（X×Z，共 63 列）。"),
             qsTranslate("WitchFinder", "对 footprint 的 63 列取所选版本 cubiomes 等效地形噪声的地表高度，求和后整数除以 63（向零取整），得到「估算 Y」。"),
@@ -103,8 +159,8 @@ AppModal {
     }
 
     InfoSection {
-        visible: !backend.isBedrock
-        heading: qsTranslate("WitchFinder", "不包含什么")
+        visible: !backend.isBedrock && !backend.javaExact
+        heading: qsTranslate("WitchFinder", "不包含什么（近似档）")
         lines: [
             qsTranslate("WitchFinder", "不含雕刻层（carver）、含水层（aquifer）、真实结构 piece 生成与碰撞；因此它不是官方精确结构高度，也不是玩家站立脚底 Y。"),
             qsTranslate("WitchFinder", "不保证候选在游戏中一定生成，也不保证找到所有可能的小屋。请把它当作候选筛选工具，并进游戏确认。")
@@ -112,17 +168,17 @@ AppModal {
     }
 
     InfoSection {
-        visible: !backend.isBedrock
-        heading: qsTranslate("WitchFinder", "误差参考（26.4 · 11 个参考点）")
+        visible: !backend.isBedrock && !backend.javaExact
+        heading: qsTranslate("WitchFinder", "误差参考（近似档 26.4 · 11 个参考点）")
         lines: [
-            qsTranslate("WitchFinder", "26.4 复测：8/11 完全一致 · 10/11 误差 ≤1 格 · 11/11 误差 ≤10 格；平均绝对偏差 1.0 格，最大偏差为第 11 点的 −9 格（与 26.3 旧参考结果一致）。"),
-            qsTranslate("WitchFinder", "已知种子 -143551518615525778 的 (15008, -2784)：估算 Y −55，公开参考约 −54（偏差 −1）。"),
-            qsTranslate("WitchFinder", "参考点分布在全图；搜索范围已可调，默认中心 (0, 0)、半径 262,144 格，只覆盖其中的第 2 点。其他版本组沿用同一套 footprint 估算方法，精度可能不同，请进游戏确认。")
+            qsTranslate("WitchFinder", "近似档 26.4 复测：8/11 完全一致 · 10/11 误差 ≤1 格 · 11/11 误差 ≤10 格；平均绝对偏差 1.0 格，最大偏差为第 11 点的 −9 格（与 26.3 旧参考结果一致）。以上均为近似档结果。"),
+            qsTranslate("WitchFinder", "已知种子 -143551518615525778 的 (15008, -2784)：近似档估算 Y −55，公开参考约 −54（偏差 −1）；26.3 精确档为 Y −54。"),
+            qsTranslate("WitchFinder", "参考点分布在全图；搜索范围已可调，默认中心 (0, 0)、半径 262,144 格，只覆盖其中的第 2 点。其他近似档版本组沿用同一套 footprint 估算方法，精度可能不同，请进游戏确认。")
         ]
     }
 
     InfoSection {
-        visible: !backend.isBedrock
+        visible: !backend.isBedrock && !backend.javaExact
         heading: qsTranslate("WitchFinder", "规划中（当前不参与筛选）")
         lines: [
             qsTranslate("WitchFinder", "真实生成验证（官方 oracle）：规划中，结果表中的「验证」目前只标记为「估算」。"),
@@ -137,8 +193,9 @@ AppModal {
         lines: [
             qsTranslate("WitchFinder", "以建议 AFK 中心为原点，统计水平欧氏距离 d 满足「内半径 24 格 < d ≤ 外半径」且通过区块限制的沼泽小屋结构原点数量；只输出覆盖数量最多的一个 AFK 中心方案。"),
             qsTranslate("WitchFinder", "现代模型（1.16–1.17.41 起，1.16 早期按近似处理）：模拟距离 D = 4 时外半径为 44 格、无额外区块限制；D > 4 时外半径为 128 格，并要求玩家与小屋所在区块的 taxicab 距离 ≤ D−1。"),
+            qsTranslate("WitchFinder", "1.16–1.17.41 / 1.18 / 1.19 组在 D≥6 时另有 96 格水平限制：小屋所在区块 NW 中心（chunk×16+7）距 AFK 的欧氏距离须 ≤96 格（含端点）；D=4/5 不受影响。"),
             qsTranslate("WitchFinder", "旧版模型（0.14–1.14 等早期版本组）：球壳约 24–54 格、忽略模拟距离；1.16–1.17.41 组起已随模拟距离变化（1.16.100 起），1.16 早期为近似。"),
-            qsTranslate("WitchFinder", "结果给出覆盖数、建议 AFK 中心、覆盖小屋列表（按距离升序）、扫到的沼泽小屋总数与球壳参数；不估算 Y，/tp 命令的 Y 使用 ~ 以保持当前高度。")
+            qsTranslate("WitchFinder", "结果给出覆盖数、建议 AFK 中心、覆盖小屋列表（按小屋坐标 (x,z) 升序，界面显示距 AFK）、扫到的沼泽小屋总数与球壳参数；不估算 Y，/tp 命令的 Y 使用 ~ 以保持当前高度。")
         ]
     }
 
@@ -147,7 +204,8 @@ AppModal {
         heading: qsTranslate("WitchFinder", "版本与近似")
         lines: [
             qsTranslate("WitchFinder", "版本按群系算法变化分组；模拟距离 D 的取值范围为 4–12（默认取游戏默认值 4），修改 D 或版本会清空当前结果。"),
-            qsTranslate("WitchFinder", "0.14–0.16 版本组的群系上色与生成按上游 1.0 近似（界面会标注「近似」）；旧版球壳（0.14–1.14 等早期组）仅以 24–54 格近似，忽略模拟距离。")
+            qsTranslate("WitchFinder", "0.14–0.16 版本组的群系上色与生成按上游 1.0 近似（界面会标注「近似」）；旧版球壳（0.14–1.14 等早期组）仅以 24–54 格近似，忽略模拟距离。"),
+            qsTranslate("WitchFinder", "1.20–1.21.44 混合组保持现代模型（1.20.50+ 行为）；其中 1.20–1.20.41 子集的 1.20.50 前 96 格限制仍未建模。")
         ]
     }
 
@@ -155,7 +213,7 @@ AppModal {
         visible: backend.isBedrock
         heading: qsTranslate("WitchFinder", "不包含什么 / 规划中")
         lines: [
-            qsTranslate("WitchFinder", "不模拟真实刷怪、生物上限、洞穴层、基岩层或玩家可达性，也未建模 1.20.50 之前的 96 格边界行为与结构碰撞；不是官方精确结果。"),
+            qsTranslate("WitchFinder", "不模拟真实刷怪、生物上限、洞穴层、基岩层或玩家可达性，也不含结构碰撞；1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格水平限制已建模，但 1.20–1.21.44 混合组中的 1.20–1.20.41 子集仍未建模；不是官方精确结果。"),
             qsTranslate("WitchFinder", "真实生成验证、可建农场评分与覆盖率（含平台 / 挂机安全点）仍为规划中；覆盖方案仅用于筛选 AFK 中心候选，建议进游戏验证。")
         ]
     }

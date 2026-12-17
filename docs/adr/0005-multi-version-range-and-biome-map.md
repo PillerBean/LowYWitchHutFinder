@@ -77,3 +77,18 @@ chunk（1,024 列），有明确的性能冗余。
   地图仅 y=63 近似、组内版本可能不同（0.14–0.16 / ice caves / dappled forest 等）；版本状态时间敏感（26.4 / 26.71 刚发布，
   须按发布时 manifest 复核）；超上限半径实拍正确阻止（smoke-41 无并存告警；空种子空态先显示裁剪提示）；`恢复默认设置` 文案滞后于实际清空行为（见 README 限制）。
 - 后续：范围预设档位、更多世界类型 / 精确地图、官方 26.4 / 各组的 oracle 与真实生成对拍、Bedrock BDS 对拍（ADR 0006）。
+
+## v0.3.1 修订（2026-12-17 晚，地图交互与 Java 精度档）
+
+- **地图矩形化**：用户实机反馈地图只在卡片中央画方形。`MapPanel` 改为 plot 填满地图卡内容矩形（SearchPage 左右 12px 边距；plotY=4、plotH=height−8）；
+  `aspect = plotW/plotH`；`pxPerBlock = plotH / curSpanZ`；`spanX = spanZ × aspect`；适配 `fitSpanZ = max(searchSpanZ, searchSpanX/aspect)`。
+  世界几何按统一 `pxPerBlock` 映射（圆仍正圆、不拉伸）；搜索框 / 网格 / 球壳 / 标记 / biomeGrid / 刻度 / 浮层全部矩形化；适配可见完整搜索范围
+  （宽屏 X 多显示上下文）。地图采样网格 48–96 → **48–128**（约 3 px 一格；后端上限 256 不变）。
+- **缩放**：参考同作者 SlimeFinder `MapPreviewWidget` 的绝对 px/block 限 0.5–8.0；`fitScale=plotH/fitSpanZ`、
+  `minScale=min(0.5,fitScale)`、`maxScale=max(8.0,fitScale)`；大范围最远即适配、小范围可缩到 0.5 px/block、最多放大到 8 px/block；
+  滚轮 ×1.25 / 按钮 ×1.45 / 聚焦共用限；`−` 在最小缩放变暗禁用；「适配」仍完整范围；缩放读数相对 fit（<1× 表示比适配更远）；`atFit` 时禁止拖动；
+  拖动 / 聚焦受世界边境钳制。`focusHits` / `focusCoverage` 不超出 fit（want ≥ fit 时回到适配）。
+- 同批 UI：Bedrock 模拟距离行去重（左「模拟距离 D」、右「= N」）；9 个刻度 4..12 对齐滑块柄心，当前值高亮；legacy 徽标保留。
+- 这些是交互 / 视图修复，不改变版本表、范围语义、地图 y=63 近似与占位策略；截图重拍（v0.3.1 13 张）；QA 第四部分 §39–§53 记录实测。
+- Java 精确档 / 96 模型是另一项决定：见 [ADR 0008](0008-v031-exact-tier-and-pre12050-limit.md)；旧「地图 48–96、最小可视跨度 256、
+  fitSpan 取长边方形」等描述已由本节替代。

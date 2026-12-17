@@ -1,19 +1,22 @@
-# 架构与目录约定（WitchFinder v0.3.0）
+# 架构与目录约定（WitchFinder v0.3.1）
 
-> 适用版本：**WitchFinder v0.3.0 预览版**（`main`，2026-12-17）。本文件描述当前实际实现，与
+> 适用版本：**WitchFinder v0.3.1 预览版**（`main`，2026-12-17）。本文件描述当前实际实现，与
 > [requirements.md](requirements.md)、[verification.md](verification.md) 配套；设计决策见 [docs/adr/](adr/)，版本 / 几何依据见
-> [docs/research/v0.3-versions-and-bedrock-mechanics.md](research/v0.3-versions-and-bedrock-mechanics.md)。
+> [v0.3 研究](research/v0.3-versions-and-bedrock-mechanics.md) 与 [v0.3.1 研究](research/v0.3.1-precision-and-map-fixes.md)。
 > v0.1（Qt Widgets）与 v0.2（QML 紫色界面）历史见 [CHANGELOG.md](../CHANGELOG.md)、[qa-report.md](qa-report.md) §1–§22。
-> v0.3 的 QA 结果见 [qa-report.md](qa-report.md) 第三部分（§23–§38）。
+> v0.3.0 QA 见第三部分（§23–§38，历史）；**v0.3.1 QA 见第四部分（§39–§53）**。
 
 ## 1. 产品边界
 
-v0.3 在 v0.2 的紫色女巫主题 QML 工作台上，把 **版本 / 搜索范围 / 群系地图** 变为真实功能，并新增 **Bedrock 覆盖搜索**：
+v0.3.1 在 v0.3.0 的结构上新增 Java 精确档、Bedrock 96 格模型与地图矩形 / 缩放修复：
 
-- **Java**：1.21+ 的 18 个正式版 → 7 个群系 / 噪声算法组（默认 **26.4**）；单种子低 Y 候选筛选（估算 Y ≤ −40）。
-- **Bedrock**：0.14.0–26.71 → 17 组（默认 **26.60–26.71**）；单种子刷怪球壳覆盖搜索（单方案：最大覆盖数 + AFK 中心 + 覆盖小屋）。
+- **Java**：1.21+ 的 18 个正式版 → 7 个群系 / 噪声算法组（默认 **26.4**）；单种子低 Y 候选筛选（Y ≤ −40）。
+  **精确档**：`26.3` / `26.2` / `1.21.6–26.1.2` / `1.21.5`（LowYSwampHut 2.0.3；26.3 沿用 btree262 属近似）；**近似档**：`26.4`（默认）/ `1.21.4` / `1.21–1.21.3`。
+- **Bedrock**：0.14.0–26.71 → 17 组（默认 **26.60–26.71**）；单种子刷怪球壳覆盖搜索（单方案）；**1.16–1.17.41 / 1.18 / 1.19 且 D≥6**
+  已精确建模 96 格水平限制（`1.20–1.21.44` 混合组的 1.20–1.20.41 子集未建模）。
 - **范围**：中心 X/Z + 正方形半边长 R；Java 上限 30,000,000、Bedrock 2,097,152；裁剪到 ±29,999,984；默认 (0,0)/R=262,144 → 1,050,625 区域。
-- **地图**：y=63 水平切片的真实群系色 + 图例；叠加搜索框 / 网格 / Java 命中点 / Bedrock 覆盖球壳 / 覆盖小屋 / AFK 中心。
+- **地图**：矩形铺满地图卡内容区（世界比例不拉伸；圆仍正圆）；fit 感知 **0.5–8 px/block** 缩放；48–128 网格；y=63 真实群系色 + 图例；
+  叠加搜索框 / 网格 / Java 命中点 / Bedrock 覆盖球壳 / 覆盖小屋 / AFK 中心；D 行与 4..12 刻度对齐。
 - **仍为占位 / 规划**：种子列表批量筛选、Java 农场规划、真实生成验证、更多世界类型 / 线程 / 最大结果数 / 范围预设 / 耗时预测、
   反馈 / 日志、GPU/OpenCL。占位不接后端、不生成结果、不伪造数据（ADR 0004 / README 功能状态表）。
 
@@ -24,6 +27,7 @@ v0.3 在 v0.2 的紫色女巫主题 QML 工作台上，把 **版本 / 搜索范�
 | `src/core/**` | 模型 / 范围 / 版本表、Java / Bedrock 世界生成、覆盖求解、搜索 / 排序 / 取消、群系地图 / 调色板 | 否 |
 | `src/core/worldgen/cubiomes_port/**` | Java cubiomes 移植子集（C++20 编译；MIT） | 否 |
 | `src/core/worldgen/cubiomes_bedrock_port/**` | Bedrock 上游 cubiomes-bedrock（C11，38 文件原样 vendored；MIT） | 否 |
+| `third_party/lowyswamphut/**` | v0.3.1 Java 精确档上游 LowYSwampHutFinderBase 2.0.3（C11，41 源文件 + README / LICENSE / VENDORED；MIT；`linguist-vendored`） | 否 |
 
 ## 2. 分层与依赖方向
 
@@ -41,8 +45,9 @@ src/app/search_job.* 后台任务（无 Qt）：线程、取消、进度、结�
 src/core/**          模型 / 范围 / 版本表 / Java adapter / Bedrock adapter / biome map / spawn model /
    │                 coverage solver / search engine（全部 C++20，无 Qt）
    ├─ cubiomes_port/**            Java cubiomes 子集，.cpp 按 C++20 编译（独立源码树）
-   └─ cubiomes_bedrock_port/**    Bedrock 上游 C（原样 vendored） ──► WitchFinderBedrock.dll
-                                                               （C11，独立 DLL；仅导出 8 个 wf_bedrock_*）
+   ├─ cubiomes_bedrock_port/**    Bedrock 上游 C（原样 vendored） ──► WitchFinderBedrock.dll
+                               （C11，独立 DLL；仅导出 8 个 wf_bedrock_*）
+   └─ third_party/lowyswamphut/** Java 精确档上游 C（原样 vendored） ──► 静态 WitchFinderLowYSwampHut（仅 core）
 ```
 
 强制规则：
@@ -60,26 +65,28 @@ src/core/**          模型 / 范围 / 版本表 / Java adapter / Bedrock adapte
 ## 3. 目录结构
 
 ```text
-CMakeLists.txt                       # v0.3 目标：Java 端口 .cpp、Bedrock DLL、core/app/tests、GUI 引用
+CMakeLists.txt                       # v0.3.1 目标：+LowYSwampHut 静态库；Java 端口 .cpp、Bedrock DLL、core/app/tests、GUI
 cmake/
   Bedrock.cmake                      # WitchFinderBedrock.dll（C11 SHARED；仅导出 wf_bedrock_*）
+  LowYSwampHut.cmake                 # WitchFinderLowYSwampHut（C11 STATIC；LowYSwampHut 2.0.3；仅链入 core）
   QmlUi.cmake                        # Qt Quick 目标、QML 模块、图标、外部 i18n、post-build 复制
 scripts/
   build.ps1 / package.ps1            # 构建 + 测试；打包（Bedrock DLL、QML 元数据、i18n、VC runtime、许可 / 文档）
-  i18n_extract.py                    # QML + qml_bridge.cpp 源文案 → translations.json → 3 个 .ts（597 条）
+  i18n_extract.py                    # QML + qml_bridge.cpp 源文案 → translations.json → 3 个 .ts（v0.3.1：642 条）
   i18n/translations.json             # 中文源 → en / zh_TW 全量对照
   github-actions-ci.yml.example      # 未启用（token 缺 workflow scope）；core + tests（含 2 个 CTest）
-i18n/                                # zh_CN.ts / zh_TW.ts / en.ts（各 597 条）；构建 → 外部 .qm
+i18n/                                # zh_CN.ts / zh_TW.ts / en.ts（各 642 条）；构建 → 外部 .qm
 src/
   main.cpp                           # QGuiApplication、引擎、retranslate、23 个 QA env 钩子、AMD 退出规避
   ui/
     qml/Main.qml, Theme.qml
-    qml/pages/SearchPage.qml         # 版本 / 范围 / 平台模式 / D 滑块 / 结果（Java + Bedrock）/ 详情 / 地图卡
+    qml/pages/SearchPage.qml         # 版本 / 范围 / 平台模式 / D 滑块 / 精确档提示 / 结果（Java + Bedrock）/ 详情 / 地图卡
     qml/pages/SeedsPage.qml, SettingsPage.qml
     qml/components/                  # MapPanel、ActivityDock、HardwareActivityPanel、Help/About/Update/Gpu/
                                      # LowYCondition/MoreOptions/Validate 弹层、App* 控件、ChatToast 等
     qml/assets/icons*/               # 浅色 / white / muted 图标 + brand mark
     qml_bridge.h/.cpp                # 会话、版本 / 范围、日志、终端、GPU 预览、更新、QSettings、biomeGrid、coverage
+                                     # v0.3.1：javaExact / javaPrecisionHint / versionOptions[].exact / 96 模型解析
     resource_monitor.h/.cpp          # Windows CPU / GPU(PDH) / RAM 采样
     i18n.h/.cpp                      # 外部 .qm 查找 / QTranslator / t()
   app/search_job.h/.cpp              # SearchJob（无 Qt）
@@ -97,13 +104,15 @@ src/
       biome_palette.h/.cpp           # biomeColor / biomeName（SlimeFinder 调色板来源）
     search/
       search_engine.h/.cpp           # runSearch：分段任务、扫描、Bedrock 覆盖阶段、取消、排序
-      bedrock_mechanics.h/.cpp       # bedrockSpawnModel（24 / 44 / 54 / 128 + taxicab）
-      bedrock_coverage.h/.cpp        # findBestBedrockCoverage（簇、精确扫描 + 启发式、tie、取消）
-tests/                               # test_core.cpp（1743 checks）、bedrock_coverage_probe.cpp（72）、
+      lowyswamphut_engine.h/.cpp     # v0.3.1 Java 精确档：LowYSwampHut 2.0.3 scan-session 适配 / 路由 / 进度 / 取消
+      bedrock_mechanics.h/.cpp       # bedrockSpawnModel（24 / 44 / 54 / 128 + taxicab；v0.3.1 +96 标志）
+      bedrock_coverage.h/.cpp        # findBestBedrockCoverage（簇、精确扫描 + 启发式、tie、取消；+96 圆盘 / cell 208 / 128M）
+third_party/lowyswamphut/            # v0.3.1：LowYSwampHutFinderBase 2.0.3（17 .c + 24 .h/表 + README/LICENSE/VENDORED；MIT；-text linguist-vendored）
+tests/                               # test_core.cpp（2479 checks）、bedrock_coverage_probe.cpp（134）、
                                      # i18n_probe/、test_i18n.ps1、test_ui_smoke.ps1（42 场景）、test_ui_static.ps1（51）
-benchmarks/benchmark.ps1             # 45 checks（Java 26.4 / no-hit / 33-hit / 缩放 / tiny / Bedrock D4·D8 / D8 r=30000）
+benchmarks/benchmark.ps1             # v0.3.1 场景（精确档 / 近似档 / no-hit / 缩放 / Bedrock D4·D8 / D8 r=30000；数字见 QA §39–§53）
 docs/                                # USAGE / requirements / architecture / verification / qa-report / adr / research / images
-licenses/                            # cubiomes-MIT / cubiomes-bedrock-MIT / Qt-LGPLv3 / GPLv3 / README
+licenses/                            # cubiomes-MIT / cubiomes-bedrock-MIT / lowyswamphut-MIT / Qt-LGPLv3 / GPLv3 / README
 reference/cubiomes/                  # 只读 submodule @ d7321b4（不构建）
 dist/                                # 本地打包（gitignore）
 ```
@@ -114,14 +123,15 @@ dist/                                # 本地打包（gitignore）
 |---|---|---|
 | `witchfinder_cubiomes_port` | 静态库，**C++20** | Java 端口 8 个 `.cpp`（biomes / biomenoise / generator / layers / noise / terrainnoise / sin / xrms）；`/W0 /fp:precise`（非 MSVC `-O2 -ffp-contract=off -w`）；`extern "C"` 头 |
 | `WitchFinderBedrock` | **共享库**（`WitchFinderBedrock.dll`），**C11** | `cmake/Bedrock.cmake`：`cubiomes_bedrock_api.c` + 38 个 vendored 上游 C（含 `cave.c`）；`WF_BEDROCK_API` 只导出 8 个 `wf_bedrock_*`；MSVC `/W0 /fp:precise /utf-8`、`WINDOWS_EXPORT_ALL_SYMBOLS OFF`；非 MSVC hidden / `-fwrapv -ffp-contract=off`；输出 `bin` |
-| `witchfinder_core` | 静态库，C++20 | `types.cpp`、`version_registry.cpp`、`cubiomes_adapter.cpp`、`bedrock_adapter.cpp`、`world_gen_factory.cpp`、`biome_palette.cpp`、`biome_map.cpp`、`bedrock_mechanics.cpp`、`bedrock_coverage.cpp`、`search_engine.cpp`；链接 Java port + `WitchFinderBedrock` + Threads；`/W4 /utf-8 /fp:precise` |
+| `WitchFinderLowYSwampHut` | **静态库**，**C11**（v0.3.1） | `cmake/LowYSwampHut.cmake`：17 个 vendored LowYSwampHut 2.0.3 `.c`（+24 头 / 表）；MSVC `/W0 /fp:precise /source-charset:utf-8`，非 MSVC `-O2 -w -ffp-contract=off`；只链入 `witchfinder_core`，不链入 Bedrock DLL |
+| `witchfinder_core` | 静态库，C++20 | `types.cpp`、`version_registry.cpp`、`cubiomes_adapter.cpp`、`bedrock_adapter.cpp`、`lowyswamphut_engine.cpp`（v0.3.1）、`world_gen_factory.cpp`、`biome_palette.cpp`、`biome_map.cpp`、`bedrock_mechanics.cpp`、`bedrock_coverage.cpp`、`search_engine.cpp`；链接 Java port + **`WitchFinderLowYSwampHut`** + `WitchFinderBedrock` + Threads；`/W4 /utf-8 /fp:precise` |
 | `witchfinder_app` | 静态库，C++20 | `src/app/search_job.cpp`；链接 core |
-| `witchfinder_tests` | 控制台 exe | `tests/test_core.cpp`；CTest `witchfinder_core_tests`；不链接 Qt；Bedrock DLL 复制到 exe 旁 |
+| `witchfinder_tests` | 控制台 exe | `tests/test_core.cpp`（v0.3.1：2479 checks）；CTest `witchfinder_core_tests`；不链接 Qt；Bedrock DLL 复制到 exe 旁；静态链接 LowYSwampHut |
 | `witchfinder_coverage_probe` | 控制台 exe | `tests/bedrock_coverage_probe.cpp`；CTest `witchfinder_bedrock_coverage_probe`；链接 core；Bedrock DLL 复制 |
 | `WitchFinderApp` → `WitchFinder.exe` | WIN32 GUI exe | `main.cpp`、`qml_bridge.*`、`i18n.*`、`resource_monitor.*`、`resources/app.rc`；链接 app + Qt Quick / QuickControls2 / QuickLayouts / Svg / Network / Gui；Windows 下 `pdh`；Bedrock DLL 由 `witchfinder_bedrock_copy_dll` 复制 |
 | `witchfinder_i18n` | 自定义目标 | `lrelease` `i18n/*.ts` → `build/i18n/*.qm`；复制到 exe 旁 `i18n/` |
 
-- `project(WitchFinder VERSION 0.3.0)`；`CMAKE_C_STANDARD 11`、`CMAKE_CXX_STANDARD 20`；CMake ≥ 3.21（实测 4.3.1）；选项
+- `project(WitchFinder VERSION 0.3.1)`；`CMAKE_C_STANDARD 11`、`CMAKE_CXX_STANDARD 20`；CMake ≥ 3.21（实测 4.3.1）；选项
   `WITCHFINDER_BUILD_GUI` / `WITCHFINDER_BUILD_TESTS`。
 - Qt：`find_package(Qt6 6.7 REQUIRED COMPONENTS Quick QuickControls2 QuickLayouts Svg Network LinguistTools)`；验证环境 Qt 6.11.2
   `msvc2022_64`、VS 18 2026（cl 19.51.36257）、Windows 11 x64；Windows 10/11 为支持目标。
@@ -129,12 +139,14 @@ dist/                                # 本地打包（gitignore）
   元数据复制到 exe 旁 `WitchFinder/`；`engine.loadFromModule("WitchFinder","Main")`。**分发包必须带 `WitchFinder\`。**
 - **Bedrock DLL**：缺失 / 版本不匹配 → `makeWorldGen` 返回 nullptr，Bedrock 搜索 failed、`biomeGrid` 返回错误（地图紫色回退）；
   Java 搜索不依赖该 DLL。`WitchFinderBedrock.dll` 必须与 exe 同目录（构建 / 打包脚本负责复制）。
+- **LowYSwampHut 静态库**：链入 `witchfinder_core`，随 exe / 测试静态链接；无额外运行时依赖（非 MSVC 需 `m`）；精确档失败 / 配置错误走
+  `InvalidConfiguration` / `InternalError`；不影响 Bedrock DLL / 近似档。
 - **图标资源**：`qt_add_resources` 以 `/icons`、`/icons-white`、`/icons-muted` 编入；`resources/app.ico` / `app.rc`。
 - **i18n**：`i18n/*.ts` → `lrelease` → `build/i18n/*.qm` → 复制 exe 旁 `i18n/`；`.qm` 不嵌入 exe。
 - **脚本**：`build.ps1`（探测 CMake / VS 2026·2022·2019 / Qt；`-NoGui`、`-SkipTests`、`-QtPrefix`、`-BuildDir`、`-Generator`）；
   `package.ps1`（复制 exe + **`WitchFinderBedrock.dll`** + `WitchFinder\` + `i18n\*.qm` + windeployqt + VC runtime + licenses + 文档；
-  输出 `dist\WitchFinder\`、`dist\WitchFinder-v0.3.0-win64.zip`）。Windows PowerShell 5.1 验证；PS7 未实测。
-- **CI 尚未启用**：`scripts/github-actions-ci.yml.example` 仍为示例（token 缺 `workflow` scope）；配置会构建 core + tests + 两个 CTest
+  输出 `dist\WitchFinder\`、`dist\WitchFinder-v0.3.1-win64.zip`）。Windows PowerShell 5.1 验证；PS7 未实测。
+- **CI 尚未启用**：`scripts/github-actions-ci.yml.example` 仍为示例（token 缺 `workflow` scope）；配置会构建 core + tests（含 LowYSwampHut 静态库）+ 两个 CTest
   （需要 Bedrock DLL，随构建生成），不含 Qt GUI / QML / 打包。
 
 ## 5. 版本注册表（`version_registry.*`）
@@ -180,7 +192,31 @@ dist/                                # 本地打包（gitignore）
   `radiusTooLarge` / `emptyScope` / `invalidVersion`；`emptySeed` / `invalidSeed` / `running` / `farmMode` 保留。修改种子 / 平台 / 版本 / 模式 /
   中心 / 半径 / D 都 `resetSession()`（v0.3 `setSeed` 总是清会话）。
 
-## 7. Java 世界生成与低 Y 估算
+## 7. Java 世界生成：精确档与近似档
+
+### 7.1 自动路由与精确档（`lowyswamphut_engine.*`，v0.3.1）
+
+- `lowyExactSupported(versionId)`：仅 Java **0=26.3、1=26.2、2=1.21.6–26.1.2、3=1.21.5** 为 true；4=1.21.4、5=1.21–1.21.3、6=26.4 与所有 Bedrock id 为 false。
+  `runSearch()` 在 `validateSearchConfig` 后按此谓词自动路由到 `runLowyExactSearch()`；不支持的 id 直接调用精确入口返回 `InvalidConfiguration`。
+- **上游映射**（`fillPhase1Opts`）：0/1 → `pre_26_2=0, mc_1_18_2=0`（`V26_2_26_3`，`biome_tree_262.h`）；2/3 → `pre_26_2=1, mc_1_18_2=0`
+  （`V1_19_TO_26_1`，`biome_tree_215.h`）。**26.3 无独立上游分支 → 沿用 btree262，文档 / UI 标近似**；26.4 上游不支持（ice caves / MC-262252）→ 保持近似；
+  上游 1.18.2 分支（`mc_1_18_2`）不使用；仅普通世界（Normal）。
+- **调用链**：`lysh_scan_session_open(seed, &opts, phase1Height, 0, threads)` → 按 Z 带（`bands = min(256, totalZ)`；`bandZ = ceil(totalZ/bands)`）
+  调 `lysh_scan_session_band(session, regionMinX, regionMaxX+1, z, zEnd, threshold, &grade)` → 平铺 `lysh_hut_grade`（12 ints/hit：hutX/hutZ/rx/rz/dir/avg_y/flooded/ok/...）
+  → 仅 `ok` 且原点在有效方块范围内收 `SearchHit{avg_y, x, z}`；动态扩容 hit buffer（初始 64 slots，最大 1,000,000；band 内 `accepted>capacity` 时重试）。
+  `phase1Height = max(lowYThreshold, -50)`（上游 cave ladder / phase1 语义；阈值 320 等测试值原样传）。
+- **精确档计算**：C 内核（LowYSwampHut 2.0.3）做阶段 1 完整检查（气候门 / 洞穴梯子 / 大陆性 / 含水层 floodedness）+ 阶段 2 精确 footprint 63 列高度
+  （7×9 / 9×7，`MOTION_BLOCKING_NO_LEAVES`，整数截断）+ 雕刻层（Cave + Canyon）+ 灌水判定 + 真实 swamp 群系门；WitchFinder 不做额外群系 / 地形重检。
+  `SearchHit::approxY` 字段精确档下承载精确 `avg_y`；按 `(Y,x,z)` 排序；原点过滤 / `totalRegions` / `processed` 与近似档一致。
+- **进度 / 取消 / 异常**：回调在本线程串行（初始、每带、最终，不重叠）；取消在会话前 / 带间检查（带中途不打断）；预取消不打开 session；
+  回调抛异常 → `InternalError`（非 cancelled）；`std::bad_alloc` / 其它 C++ 异常 → `InternalError`；C 会话失败 → `failed`。
+  取消保留已处理带的 hits / processed（与近似档「保留已得命中」一致）。
+- **构建 / 隔离**：`cmake/LowYSwampHut.cmake` 编译 17 个 vendored `.c` 为 C11 静态库 `WitchFinderLowYSwampHut`；仅链入 core；`/fp:precise`
+  （非 MSVC `-ffp-contract=off`）、`/source-charset:utf-8`（上游 UTF-8 中文注释）；不启用 AVX2 / LTO / fast-math。
+- **测试**（`testLowyExactPrecisionTier` 等；v0.3.1 总计 +736 checks，含 96 / SearchJob 等）：支持 / 不支持映射；26.2 上 11 参考点 11/11；4 支持组默认范围 `(15008, −54, −2784)`；
+  26.4 fallback `(15008, −55, −2784)`；1/4/12 线程一致；预取消 / 中途取消 / 回调异常 / 非法配置；边界过滤。
+
+### 7.2 近似档（cubiomes 等效移植）
 
 `WorldGenAdapter`（`world_gen_adapter.h`）：`structurePosition`、`isViableSwampHut`、`estimateFrameY(x,z,earlyStopAbove)`、`biomeAt(x,y,z)`；
 `WorldGenSettings{seed, platform, versionId, bedrockSimDistance}`；`makeWorldGen` 工厂。
@@ -202,8 +238,9 @@ dist/                                # 本地打包（gitignore）
   等价性：`test_core` 锁定 11 点 early==exact；命中精确；非命中返回 −39（> −40）；扫描窗口 10 个 swamp 候选（1 hit / 9 early）与 20,000 区域
   探测（6 组各 265 候选 / 1 hit / 264 early）**0 mismatch**；`early(320)==exact` 全部候选；33-hit patch 与旧结果一致。**精度未变**。
 - **`biomeAt`**：block → quart `floorDiv(block,4)`，`sampleBiomeNoise`；地图 y=63（quart y=15）用同一 1:4 群系。
-- **11 点**（26.4 与 26.3 旧参考一致；公开参考 `M33Galaxy/LowYSwampHut`）：exact 8/11、within1 10/11、within10 11/11、#11 −9；
-  已知种子 `(15008, −55, −2784)`；`123456789` 0；其他组同方法、精度可能不同。无官方 26.4 oracle、无真实生成对拍、不含 carver / 含水层 / 真实 piece。
+- **近似档 11 点**（26.4 与 26.3 旧参考一致；公开参考 `M33Galaxy/LowYSwampHut`）：exact 8/11、within1 10/11、within10 11/11、#11 −9；
+  已知种子 `(15008, −55, −2784)`；`123456789` 0；其他近似组同方法、精度可能不同。无官方 26.4 oracle、无真实生成对拍、不含 carver / 含水层 / 真实 piece。
+  近似档只服务 26.4（默认）/ 1.21.4 / 1.21–1.21.3；精确档的 11/11 与 `−54` 不适用于本路径。
 
 ## 8. Bedrock 世界生成、球壳与覆盖求解
 
@@ -227,42 +264,52 @@ dist/                                # 本地打包（gitignore）
 
 ### 8.2 刷怪球壳模型（`bedrock_mechanics.*`）
 
-`bedrockSpawnModel(legacySpawn, simDistance)` → `{innerRadius=24, outerRadius, chunkTaxicabLimit, legacySpawn, simDistance}`：
+`bedrockSpawnModel(legacySpawn, simDistance, pre12050HorizontalLimit=false)` → `{innerRadius=24, outerRadius, chunkTaxicabLimit, legacySpawn, simDistance, pre12050HorizontalLimit}`：
 
 | 版本（registry） | D | outerRadius | chunkTaxicabLimit |
 |---|---:|---:|---:|
 | `legacySpawn=true`（1.14 及更早，含 0.14–0.16） | 任意（忽略） | 54 | 0 |
 | 现代（1.16–1.17.41 起） | 4（默认） | 44 | 0 |
 | 现代 | 5–12 | 128 | D−1 |
+| **1.16–1.17.41 / 1.18 / 1.19**（idx 7/8/9） | **6–12** | 128 | D−1 + **96 格水平条件** |
 
-`simDistanceForConfig` 夹到 4..12；`bedrockSpawnHint` 按版本 / D 生成提示（legacy、24–44、24–128 + taxicab；id 109 加「1.16.100 前为近似」；
-id 109–112 加「1.20.50 前 D≥6 的 96 格限制未建模」）。注意 `bedrock_mechanics.h` 的旧注释仍写「<1.18 legacy」；**实际以 registry
-`legacySpawn` 为准**（1.16–1.17.41 为现代模型；该组含 1.16.100 前旧半径近似）。
+`simDistanceForConfig` 夹到 4..12；`bedrockGroupUsesPre12050HorizontalLimit(index)` 仅 idx 7/8/9；`QmlBridge::resolveBedrockSpawnModel` 与
+`search_engine` 在调用 `bedrockSpawnModel` 时传入。`pre12050HorizontalLimit` 只在非 legacy 且 D≥6 时生效（D=4/5 强制 false）。
+96 规则（MCPE-102197）：额外 `(ccx−cx)² + (ccz−cz)² ≤ 96²`，`ccx=floorDiv(hx,16)*16+7, ccz=floorDiv(hz,16)*16+7`（hut chunk NW 中心 block），
+与 24–128 球壳 + taxicab ≤ D−1 同时成立；`1.20–1.21.44`（idx 10）传 false（现代模型；1.20–1.20.41 子集未建模）。
+`bedrockSpawnHint`：idx 7–9 且 D≥6 追加「chunk 中心(+7) 距玩家 ≤96 格限制已建模」；idx 10 且 D≥6 追加「1.20.50 前 D≥6 的 96 格限制未建模」；
+idx 7 另加「1.16.100 前为近似」；legacy 显示忽略 D。注意 `bedrock_mechanics.h` 旧注释「<1.18 legacy」已被 v0.3.1 更新；
+**以 registry `legacySpawn` 为准**（1.16–1.17.41 为现代模型，含 1.16.100 前旧半径近似）。
 
 ### 8.3 覆盖定义与求解（`bedrock_coverage.*`）
 
 - 候选 AFK 中心 `c=(cx,cz)`：整数 block，必须在有效方块 bounds 内（含端点）。覆盖：
-  `24² ≤ (hx−cx)²+(hz−cz)² ≤ Rout²` 且（`L>0` 时）`|floorDiv(hx,16)−floorDiv(cx,16)| + |floorDiv(hz,16)−floorDiv(cz,16)| ≤ L`。
-  边界含入；整数平方；每原点只计一次（重复输入去重但仍计入 `totalHuts`）；`huts` = 覆盖原点（按 `(x,z)` 升序）。
+  `24² ≤ (hx−cx)²+(hz−cz)² ≤ Rout²` 且（`L>0` 时）`|floorDiv(hx,16)−floorDiv(cx,16)| + |floorDiv(hz,16)−floorDiv(cz,16)| ≤ L`；
+  启用 96 时再加 `(ccx−cx)²+(ccz−cz)² ≤ 96²`（cc 见 8.2）。边界含入；整数平方；每原点只计一次（重复输入去重但仍计入 `totalHuts`）；
+  `huts` = 覆盖原点（按 `(x,z)` 升序）。
 - `BedrockCoverage { valid, count, centerX, centerZ, huts, totalHuts, innerRadius, outerRadius, simDistance, chunkTaxicabLimit, legacySpawn }`；
   `valid = count>0`；无方案时 `count=0`、`huts` 空、`centerX/Z = bounds.minX/minZ`（无有效 bounds 为 0,0）；只输出**一个方案**。
 - **求解**（`findBestBedrockCoverage`）：
-  - 簇：原点 Chebyshev 距离 ≤ `2×Rout` 连通；簇按大小降序、`firstHut (x,z)` 升序访问；簇间互不可能共同覆盖（`2×Rout` 分组）；
-  - 单小屋簇：`findFirstFeasibleCenterForSingleHut` 精确 O(Rout)；
-  - 小 / 中簇：精确列扫描（`exactScanWorkBudget = 64,000,000` 工作单元，跨簇共享）；大簇：确定性候选（小屋环、圆交点、中点、
-    chunk / taxicab 边界、方框候选、局部 hill-climb / window / focus）→ 局部细化；**大簇不保证全局最优**；
+  - 簇：原点 Chebyshev 距离 ≤ `2×Rout` 连通；启用 96 时聚类 / upper-bound cell = `min(2×Rout, 208)`（两座被同中心覆盖的 chunk NW 中心
+    每轴最多相距 192，origin 在 chunk 内再加 15 slack → 最大轴距 207；cell 208 安全）。簇按大小降序、`firstHut (x,z)` 升序访问；
+  - 单小屋簇：`findFirstFeasibleCenterForSingleHut` 精确 O(Rout)（96 时与 96 圆盘求交）；
+  - 小 / 中簇：精确列扫描（`exactScanWorkBudget = 128,000,000` 工作单元，跨簇共享；96 时扫描域 = 环 ∪ 96 圆盘）；大簇：确定性候选
+    （小屋环、圆交点、中点、chunk / taxicab 边界、方框候选、**96 环 / 交点 / 方边 / taxicab 吸附**、局部 hill-climb / window / focus）→ 局部细化；
+    **大簇不保证全局最优**；
   - 并列：覆盖数最大、仅严格更大才替换 → 保留确定性遍历首见者（簇顺序 → 精确扫描 x 升序 / z 升序 → 启发式候选升序 → 局部细化）；
     输入顺序无关；**不是全局字典序最小中心之类的强承诺**；
   - 取消：周期轮询；返回部分最佳（`cancelled` 标志 / out flag），调用方丢弃；`totalHuts` 在取消结果中不保留（`progress.hits` 保留）；
-  - 预算 / 质量由 `tests/bedrock_coverage_probe.cpp`（72 checks：边界、tie、brute force 小域对照、启发式 vs 精确、合成性能、取消）与
-    `test_core`（单 / 多小屋、18 边界、tie、线程一致、runSearch 管线）验证。
+  - 预算 / 质量由 `tests/bedrock_coverage_probe.cpp`（**134 checks**，v0.3 72 全保留 + 62 新增：19 定向 96 case、pre12050 615 cases、
+    chunk-edge 120、单调性 120 / 9 strictly reduced、tie / brute force / 启发式 vs 精确 / 合成性能 / 取消）与 `test_core`
+    （单 / 多小屋、18 边界、tie、线程一致、runSearch 管线）验证。
 
 ### 8.4 Bedrock 在 `runSearch` 中的管线
 
 1. 扫描阶段：worker 对每个区域算原点（范围外跳过）→ `isViableSwampHut` → 通过的 `BedrockHut` 按 worker 收集；`hitCount` = 小屋数；
    `processed` 按区域计。
 2. 扫描完成（未取消 / 未失败）：合并并按 `(x,z)` 排序 → `totalHuts`；`SearchProgress.coveragePhase=true`、`hits` = 小屋数、`completed=false`；
-   调 `findBestBedrockCoverage(huts, bounds, model, cancel)`；若取消 → `cancelled`（丢弃结果）；否则写 `outcome.coverage`（`totalHuts`、
+   `model = bedrockSpawnModel(version->legacySpawn, D, version->bedrockIndex ∈ [7,9])`；调 `findBestBedrockCoverage(huts, bounds, model, cancel)`；
+   若取消 → `cancelled`（丢弃结果）；否则写 `outcome.coverage`（`totalHuts`、
    `huts` 排序）。
 3. 最终：`outcome.progress.hits`（Bedrock）= 小屋数；`coveragePhase = !cancelled && !failed`；`completed = !failed && !cancelled && processed≥total`；
    错误 / 取消语义与 Java 一致（取消保留已扫到的计数，但不生成方案）。
@@ -272,17 +319,20 @@ id 109–112 加「1.20.50 前 D≥6 的 96 格限制未建模」）。注意 `b
 
 ## 9. 搜索执行与并发（`search_engine.*`）
 
-- `runSearch`：`validateSearchConfig` → `VersionInfo` 校验 → `effectiveSearchBounds` → `makeWorkPlan`（区域 min/max、`segmentsPerRow =
+- **精确档短路（v0.3.1）**：`runSearch` 先 `validateSearchConfig`；若 `platform == Java && lowyExactSupported(versionId)` → 直接
+  `runLowyExactSearch(config, cancelRequested, onProgress)`（C 内核自己开线程；不走下面的 work plan / worker 线程）。其余配置（近似档 / Bedrock）走以下路径。
+- 近似档 / Bedrock `runSearch`：`validateSearchConfig` → `VersionInfo` 校验 → `effectiveSearchBounds` → `makeWorkPlan`（区域 min/max、`segmentsPerRow =
   ceil(cols/1024)`、`totalRegions`）→ `resolvedThreadCount`（0=全部逻辑核心，最多 `totalRegions` 或 threads）→ worker 线程动态领取
   **(行, 段)** task（`kRegionsPerTask=1024`）；每 worker `makeWorldGen(...)` 一个 adapter（失败 → `workerFailed` / abort）。
 - 每区域：结构位置 → 有效范围外跳过（processed）→ 群系门 →（Java）`estimateFrameY(..., threshold)` ≤ 阈值才收 hit；（Bedrock）收集 hut；
   `processed` +1；行内 / 任务边界检查取消。
-- 进度：`condition_variable::wait_for(100 ms)` 协调循环 + 最后 worker notify；`snapshotProgress`；回调异常 → failed / abort；
-  线程创建异常安全；`processed` / `hits` 原子；`elapsed` wall-clock；`completed` 仅无错、未取消、processed≥total。
+- 进度：近似 / Bedrock 路径 `condition_variable::wait_for(100 ms)` 协调循环 + 最后 worker notify；精确档按 Z 带回调（初始 / 每带 / 最终，
+  最多 256 带；不重叠）；`snapshotProgress`；回调异常 → failed / abort；线程创建异常安全；`processed` / `hits` 原子；`elapsed` wall-clock；
+  `completed` 仅无错、未取消、processed≥total。
 - 取消：`cancelRequested` 原子；每区域前 / 任务边界；保留已找到（Java hits）；Bedrock 取消丢弃覆盖方案；`SearchJob` 取消 / 重启 / 析构
   join 语义与 v0.2 相同。
-- 结果确定性：Java 全序 `(approxY,x,z)`；Bedrock huts 按 `(x,z)`、覆盖方案由输入集合 + 模型唯一确定（启发式遍历顺序固定）；
-  线程数与调度不改变结果（测试 1/4/12 线程一致：Java 33 hits；Bedrock 25 huts、coverage 一致）；`elapsed` 不参与。
+- 结果确定性：Java 全序 `(Y,x,z)`（精确档精确 Y / 近似档估算 Y）；Bedrock huts 按 `(x,z)`、覆盖方案由输入集合 + 模型唯一确定
+  （96 模式亦然；启发式遍历顺序固定）；线程数与调度不改变结果（1/4/12 线程一致：精确档 / 近似档 / Bedrock）；`elapsed` 不参与。
 - `SearchJob`（`src/app/search_job.*`）未变：`start(config)` / `requestCancel` / `progress` / `takeOutcome` / `wait` / 析构取消。
   `QmlBridge` 80 ms 轮询，不注册跨线程回调。
 - 错误：`InvalidConfiguration`（校验 / version 平台失败）、`InternalError`（worker / 初始化 / 回调异常）；`SearchError::InitializationFailed`
@@ -292,7 +342,7 @@ id 109–112 加「1.20.50 前 D≥6 的 96 格限制未建模」）。注意 `b
 
 ### 10.1 启动（`src/main.cpp`）
 
-`QGuiApplication`（org `PillerBean`、app `WitchFinder`、version `0.3.0`）→ `QQuickStyle::Basic` → `I18n::initialize()` →
+`QGuiApplication`（org `PillerBean`、app `WitchFinder`、version `0.3.1`）→ `QQuickStyle::Basic` → `I18n::initialize()` →
 `WITCHFINDER_RESET_SETTINGS`（可选清 QSettings）→ 构造 `QmlBridge` → 读环境钩子（主题 / 语言 / 平台 / 模式 / 版本 / 中心 / 半径 / D / 种子）→
 `QQmlApplicationEngine` → **`localeChanged → QQmlEngine::retranslate`** → `backend` context + 启动属性（initialPage / Activity / ActivityTab /
 Overlay / Width / Height）→ `loadFromModule("WitchFinder","Main")` → 图标 → 可选 `AUTOSTART` / `LOCALE_AFTER` / `CHECK_UPDATES` / `SHOT` →
@@ -308,7 +358,8 @@ Overlay / Width / Height）→ `loadFromModule("WitchFinder","Main")` → 图标
 
 - **输入 / 范围**：`seed`、`platform`、`versionId`、`versionOptions`、`versionLabel`（`version` alias）、`mode`、`threshold`、`centerX/Z`、`radius`、
   `radiusMax`、`radiusClipped`、`scopeSummary`、`searchMinX/MaxX/MinZ/MaxZ`、`searchWidth/Height`、`searchCenterX/Z`、`regionMinX/MaxX/MinZ/MaxZ`、
-  `regionCount`、`blockExtent`、`gridColumns`、`bedrockSimDistance`、`bedrockSpawnHint`、`isBedrock`、`supportsLowY`、`threadCount`、`hardwareThreads`。
+  `regionCount`、`blockExtent`、`gridColumns`、`bedrockSimDistance`、`bedrockSpawnHint`、`isBedrock`、`supportsLowY`、`threadCount`、`hardwareThreads`；
+  **v0.3.1**：`javaExact`（Java 精确档）、`javaPrecisionHint`（精确档细节 / 暂无引擎 + 支持列表）、`versionOptions[].exact`。
 - **会话**：`running`、`cancelling`、`phase`（`idle`/`running`/`cancelling`/`coverage`/`completed`/`cancelled`/`failed`）、`canStart`、
   `startBlockReason`（`running`/`invalidVersion`/`emptySeed`/`invalidSeed`/`invalidCenter`/`centerOutOfRange`/`invalidRadius`/`radiusTooLarge`/
   `emptyScope`/`farmMode`）、`errorKind`（`invalidSeed`/`internal`/`translation`）、`progress`、`processed`、`total`、`liveHits`、`elapsedSeconds`、
@@ -318,41 +369,46 @@ Overlay / Width / Height）→ `loadFromModule("WitchFinder","Main")` → 图标
 - **方法**：`start`、`cancel`、`clearResults`、`clearError`、`setLocale`、`toggleTheme`、`resetPreferences`、`copyText`、`openUrl`、
   `checkForUpdates`、`openReleasesPage`、`runCommand`、`completeCommand`、`biomeGrid`、`shutdown`。
 - `start()`：`startBlockReason` 非空 → 种子错误时设 `errorKind=invalidSeed`，其余只返回（不启动）；`buildConfig`（解析 / 校验 / 版本平台）；
-  `resetSession()`；`lastSearchedSeed`；置 running；写开始日志（Java 含版本 / 中心 / 半径 / 阈值；Bedrock 含版本 / 中心 / 半径 / 球壳 / D，0.14–0.16 加近似提示）；
+  `resetSession()`；`lastSearchedSeed`；置 running；写开始日志（Java 近似档：版本 / 中心 / 半径 / 估算 Y ≤ 阈值；精确档追加「精确档 LowYSwampHut · 精确 Y ≤」；
+  Bedrock 含版本 / 中心 / 半径 / 球壳 / D，0.14–0.16 加近似提示）；96 hint 经 `bedrockSpawnHint`；`resolveBedrockSpawnModel` 用于 coverage / hint。
   `job_.start(config)`；失败 → failed / internal；80 ms 轮询。
 - `pollJob`：见 §8.4 / §9；`setSeed`（总是 `resetSession` + 校验错误）、`setPlatform`（保存旧半径、读新平台半径、切默认版本、Bedrock 强制 mode 0）、
   `setVersionId` / `setCenterX/Z` / `setRadius` / `setBedrockSimDistance`（运行中忽略，变更 reset + persist）；`setMode`（Bedrock 强制 0）。
 - **`biomeGrid(x0,z0,x1,z1,cols,rows)`**：校验 cols/rows 1..256、范围 clamp 到 ±29,999,984、seed / version 合法性；调 `sampleBiomeGrid`；
   返回 `{ok, colors:[ARGB int], cols, rows, x0..z1, legend:[{id,name,color,cells}], sampleY:63, key, error}`；`key` 用于 QML 缓存。
-- **`coverageToVariant`**：默认 map（idle 也带球壳参数）；有效 / totalHuts>0 时填 `valid`、`count`、`centerX/Z`、`totalHuts`、`inner/outerRadius`、
-  `chunkLimit`、`simDistance`、`legacySpawn`；`huts` 仅 `valid` 时填 `{x,z,dist}`。
+- **`coverageToVariant`**：默认 map（idle 也带球壳参数；96 模型经 `resolveBedrockSpawnModel`）；有效 / totalHuts>0 时填 `valid`、`count`、`centerX/Z`、`totalHuts`、`inner/outerRadius`、
+  `chunkLimit`、`simDistance`、`legacySpawn`；`huts` 仅 `valid` 时填 `{x,z,dist}`；`huts` 顺序为 `(x,z)` 升序（界面显示 `dist`）。
 - **`resetPreferences()` 实际行为**：运行中直接返回（无操作）；否则浅色 + GPU 预览关 + 平台 Java + 默认版本 + 模式 0 + 中心 0/0 + 半径 262,144 +
   D=4 + `resetSession()`（清结果）+ persist + 系统语言；**与设置页「不影响当前搜索结果」文案不符（已知）**。
 - **QSettings 键**：`ui/theme`、`ui/language`、`preview/gpuEnabled`、`search/platform`、`search/centerX`、`search/centerZ`、
   `search/radiusJava`、`search/radiusBedrock`、`search/bedrockSimDistance`、`ui/versionJava`、`ui/versionBedrock`。`loadScope()` 启动时修复损坏 /
   越界值并回退默认；`persistScope()` 每次输入变更写入。
 
-### 10.3 页面 / 组件（相对 v0.2 的增量）
+### 10.3 页面 / 组件（v0.3.1 现状）
 
 - **SearchPage**（2595 行）：`versionChoices` 由 `versionOptions` 生成（近似后缀）；`activeHits` 仅 Java `mode=0`；`covHuts` / `covValid` /
   `totalHuts` / `rowCount` 支持 Bedrock；`tpOfRow`（Bedrock `/tp x ~ z`）/ `tpAfk`；`copyRow` / `copyAfkCenter`；选中同步 / 地图聚焦
   （`focusHits` / `focusCoverage`）；`rangeIssueText` / `centerInvalid` / `radiusInvalid`；`actionHint` / `runningLabel` / `resultsHint` /
   `countPillText` / `mapEmptyHint` / `emptyTitle/Sub` / `selectionSummary` / `coverageShellLine` / `spawnHintText` 等 v0.3 文案。
-  - 搜索设置卡：平台分段 → 版本下拉（`AppComboBox`）→ 种子 → Java 模式分段 / Bedrock「球壳覆盖」+ 规则 + D 滑块（4–12，步进 1，刻度 4..12，
-    值 `模拟距离 D = N`，hint `bedrockSpawnHint`）→ 更多选项。
+  - 搜索设置卡：平台分段 → 版本下拉（`AppComboBox`）→ **精度提示框**（v0.3.1：`javaExact` / `javaPrecisionHint`；exact 品牌底、approx 琥珀底）→ 种子 →
+    Java 模式分段 / Bedrock「球壳覆盖」+ 规则 + **「模拟距离 D」/「= N」行 + D 滑块**（4–12，步进 1；4..12 刻度按 `simTickX()` 对齐柄心；hint `bedrockSpawnHint`）→ 更多选项。
   - 搜索范围卡：中心 X/Z、半径 R、单位「格」、上限提示 / 恢复默认；有效范围摘要（中心 / 半径 / 区域数、方块范围、大小 / 区域数、区域范围）；
   越界裁剪提示；范围错误 / 无效提示；定义说明；超上限半径显示半径超上限错误、范围无效、开始禁用（smoke-41 实拍无并存告警；
   空种子空态先显示裁剪提示）。
-  - 结果卡：Java 表（排名 / 坐标 X·Y·Z / 距中心 / 验证 / 农场 / `/tp`）；Bedrock 覆盖卡（覆盖 N 座 / 范围内共扫到 N 座沼泽小屋 /
+  - 结果卡：Java 表（排名 / 坐标 X·Y·Z / 距中心 / 验证 / 农场 / `/tp`；v0.3.1 精确档表头「小屋精确坐标 (X / 精确 Y / Z)」、徽标「精确」、
+    近似档「估算 / 估算 Y」）；Bedrock 覆盖卡（覆盖 N 座 / 范围内共扫到 N 座沼泽小屋 /
     建议 AFK 中心 + 复制 `/tp` / 球壳行）与 Bedrock 表（排名 / 覆盖小屋坐标 X·Z / 距 AFK / `/tp`）；选中详情条（Java 估算/群系/验证规划中/农场未接入；
     Bedrock 已选 #N · X · Z · 距 AFK 中心 N 格 · 球壳 a–b 格）；「验证候选」仅 Java；空态 / 取消 / 失败 / 无覆盖 / 基岩版待覆盖说明。
-- **MapPanel**（1339 行）：新增 `coverage`、`isBedrock`、`versionId/label`、搜索范围 / 中心 / 区域 / `blockExtent`、`scopeValid`、`running` 等属性；
-  `loadBiome()`（可视范围、48–96 网格、签名缓存、只在有种子 / 有效范围时）、`paintBiome`、`clearBiome` / `resetBiome`、`scheduleBiome`（timer 去抖）、
-  搜索框 / 网格 / 坐标刻度 / 命中点 / 覆盖球壳环 / AFK 中心 / 覆盖小屋 / 选中；`focusHits` / `focusCoverage`；`minSpan = min(fitSpan, 256)`；
-  图例在 SearchPage 地图卡下方（`biomeLegendFlow`，前 8，高度 ≥320 时显示）；无种子 → 紫色底图 + 提示。
+- **MapPanel**（v0.3.1 矩形 / 缩放重构）：`plotX=0, plotY=4, plotW=width, plotH=height−8`；`aspect=plotW/plotH`；`pxPerBlock=plotH/curSpanZ`；
+  `spanX=spanZ*aspect`；`fitSpanZ=max(searchSpanZ, searchSpanX/aspect)`；`fitScale=plotH/fitSpanZ`、`minScale=min(0.5,fitScale)`、
+  `maxScale=max(8,fitScale)`；`curSpanZ` / `curSpanX` / `atFit` / `atMinScale`；`zoomBy`（绝对 px/block 限 + 吸附 fit）、`panByPixels`（atFit 禁拖）、
+  `focusRect` / `focusHits` / `focusCoverage`（不超 fit）、`clampView`（±29,999,984）；`loadBiome`（48–128 矩形网格、签名缓存、只读取视口）、
+  `paintMap` / `paintPlot` / `paintBiome`（圆角裁剪；矩形搜索框 / 网格 / 刻度胶囊 / 种子条居中）；`javaExact` 属性控制信息胶囊「精确 Y / 估算 Y」；
+  `atMinScale` 时 `−` 变暗禁用；图例在 SearchPage 地图卡下方（前 8，高度 ≥320）。无种子 → 紫色底图 + 提示。
 - **Main.qml / ActivityDock / HardwareActivityPanel / SettingsPage / overlays**：主题、侧栏、顶栏、终端、更新、GPU、资源采样沿用；
-  `SettingsPage` 的搜索 / 模型说明按平台 / 版本 / 范围实时值，并展示 v0.3 开放状态；`AboutOverlay` v0.3 文案（多版本 / Bedrock / 地图 / 许可）；
-  `HelpOverlay` v0.3 四步；`LowYConditionOverlay` 按平台显示 Java 低 Y 或 Bedrock 覆盖规则；`MoreOptionsOverlay` 平台 / 版本 / 范围已开放、其余规划中；
+  `SettingsPage` 的搜索 / 模型说明按平台 / 版本 / 范围实时值，并展示 v0.3.1 开放状态（含「Java 精确档（部分版本） · 可用」、结果说明精确 / 近似 / 几何）；
+  `AboutOverlay` v0.3.1 文案（多版本 / 精确档 / Bedrock / 地图 / 许可）；`HelpOverlay` v0.3.1 四步 + 「Java 精度档（v0.3.1）」；`LowYConditionOverlay`
+  按平台 / 精确档显示 Java 条件（精确 4 节 / 近似保留）或 Bedrock 规则（96 更新）；`MoreOptionsOverlay` 平台 / 版本 / 范围已开放、精度模式动态、其余规划中；
   `ValidateCandidateOverlay` 仍 Java 低 Y 规划；`UpdateOverlay` / `GpuOverlay` 基本沿用；`SeedsPage` 仍预览。
 - **状态机**：`phase` 增加 `coverage`（Bedrock 扫描完成 → 求解覆盖）；`runningLabel` 在 coverage 显示「正在计算最佳覆盖方案…」；
   `actionHint` 完成态：Java「搜索完成 · 命中 N 条 · 用时 mm:ss」；Bedrock「搜索完成 · 覆盖 N 座小屋 · 用时 mm:ss」/「搜索完成 · 未找到可覆盖方案 · 用时 mm:ss」；
@@ -372,61 +428,74 @@ Overlay / Width / Height）→ `loadFromModule("WitchFinder","Main")` → 图标
 
 ## 11. 外部 i18n 与源文案管线
 
-- 源文案 **597 条**（中文源为 key；QML `qsTranslate("WitchFinder","…")` + `qml_bridge.cpp` `I18n::t("…")` 去重后；以 `i18n/*.ts` 与
-  `scripts/i18n_extract.py` 为准；QML / C++ 分解不硬编码）。v0.2 为 468；v0.3 新增约 129 条（版本 / 范围 / Bedrock / 地图 / 规则）。
+- 源文案 **642 条**（中文源为 key；QML `qsTranslate("WitchFinder","…")` + `qml_bridge.cpp` `I18n::t("…")` 去重后；以 `i18n/*.ts` 与
+  `scripts/i18n_extract.py` 为准；QML / C++ 分解不硬编码）。v0.2 468；v0.3.0 597；v0.3.1 净 +45 → **642**（精确档 / 96 / 地图修复 / MapPanel `精确 Y`）。
 - 管线：`scripts/i18n_extract.py` 扫描 QML + bridge → `scripts/i18n/translations.json`（中文源 → en / zh_TW）→ `--inventory` 列缺失 →
   `--build` 校验 en / zh_TW 完整 + `%1..%n` 占位符一致 → `i18n/{zh_CN,zh_TW,en}.ts`（zh_CN = 源，zh_TW / en 全量）→ CMake
   `Qt6::lrelease` → `build/i18n/*.qm` → 复制 exe 旁 `i18n/`（不嵌入 exe）。
 - 运行期：`I18n` 外部加载（exe 目录 + 向上 5 层 `i18n/` + cwd `i18n/`；系统语言映射 / 回退 en）；`QmlBridge::setLocale` →
   `QTranslator` + `localeChanged` → `main.cpp` 的 `QQmlEngine::retranslate()` 整窗重译；失败保留当前语言并提示，QML 回滚；`ui/language` 保存。
 - `biome_palette` 的群系英文名（canonical）与颜色不是 UI 文案，不走翻译；`version_registry` 的版本 label 是数字 / 范围，不翻译；UI 动态拼接保留。
-- QA（§31）：`test_i18n.ps1` 检查 597 条 × 3：literal 覆盖、key 集合一致、zh_CN==源、占位符 / `.arg()`、en 无 CJK、lrelease、外部 `.qm` probe、
-  build / dist `.qm` 字节一致、exe 不内嵌；**25/25 checks 全 PASS**（最终 zip 重打包后 dist `.qm` 已同步；见 QA §31）。
+- QA（§39–§53）：`test_i18n.ps1` 检查 642 条 × 3：literal 覆盖、key 集合一致、zh_CN==源、占位符 / `.arg()`、en 无 CJK、lrelease、外部 `.qm` probe、
+  build / dist `.qm` 字节一致、exe 不内嵌；v0.3.1 最终 642 条、`test_i18n.ps1` **25/25**（重打包后）；v0.3.0 基线为 597 条 / 25 checks。
 
 ## 12. 可复现性、构建与打包（摘要）
 
 - **版本状态**：所有版本表事实以 2026-12-17 官方 manifest / Wiki 为准；时间敏感，发布后复核。**默认 / 版本切换 / 范围**由 QSettings 持久化，
   初始状态取决于本机保存值；QA 用 `WITCHFINDER_RESET_SETTINGS=1` 恢复工厂默认。
-- **范围 / 结果确定性**：Java 全序 `(approxY,x,z)`；Bedrock huts `(x,z)` + 确定性覆盖求解（簇 / 候选遍历顺序固定；输入顺序无关）；
-  `elapsed` 不参与；早退与精确一致；线程数不影响结果（1/4/12 一致）。
+- **范围 / 结果确定性**：Java 全序 `(Y,x,z)`；Bedrock huts `(x,z)` + 确定性覆盖求解（簇 / 候选遍历顺序固定；96 模型同样确定；输入顺序无关）；
+  `elapsed` 不参与；早退与精确一致；线程数不影响结果（1/4/12 一致；精确档 / 近似档均测）。
 - **工具链 / 浮点**：Windows 11 x64、VS 18 2026（cl 19.51.36257）、CMake 4.3.1、Qt 6.11.2 msvc2022_64；`/fp:precise`（port 非 MSVC
-  `-ffp-contract=off`）；Bedrock 上游 `/fp:precise`；换编译器 / FP / 驱动不保证逐位一致；QML 渲染 / GPU 驱动可能影响观感、不影响搜索数据。
+  `-ffp-contract=off`）；Bedrock 上游 `/fp:precise`；LowYSwampHut `/fp:precise` + `/source-charset:utf-8`（非 MSVC `-ffp-contract=off`）；
+  换编译器 / FP / 驱动不保证逐位一致；QML 渲染 / GPU 驱动可能影响观感、不影响搜索数据。
 - **环境差异**：QSettings、系统语言、地图渲染 / 字体 / DPI、系统 GPU/RAM 采样、AMD 驱动、GitHub Release 状态；QA 环境 Ryzen 5 5600 / 12 线程。
 - **未实现**：搜索快照 JSON、结构化日志、结果哈希、失败案例库、任务队列 / 批量；无导出 / 历史；无 CLI。
-- **打包**：`scripts/package.ps1` → `dist\WitchFinder\` + `dist\WitchFinder-v0.3.0-win64.zip`；内容含 exe、**`WitchFinderBedrock.dll`**、`WitchFinder\`、
-  `i18n\*.qm`、Qt QML / 插件 / Qt6*.dll、VC runtime、licenses、README/LICENSE/CHANGELOG/THIRD_PARTY_NOTICES/docs/USAGE.md。
-  **zip 的具体大小 / SHA-256 以 QA §34 与发布附件为准**（README / CHANGELOG 不硬编码）。QA §34 记录最终 zip（1,438 文件）独立解压后的
-  12 场景 / 87 checks 复跑（含 settings / English / 最小窗 / Bedrock 小与全覆盖 / 非法半径 / dark）与文档一致性。
-- **CI**：`scripts/github-actions-ci.yml.example` 未启用；若启用会构建 core + tests + Bedrock DLL + 2 个 CTest，无 GUI。当前以本地构建 / QA 为准；
+- **打包**：`scripts/package.ps1` → `dist\WitchFinder\` + `dist\WitchFinder-v0.3.1-win64.zip`；内容含 exe、**`WitchFinderBedrock.dll`**、`WitchFinder\`、
+  `i18n\*.qm`、Qt QML / 插件 / Qt6*.dll、VC runtime、licenses（含 `lowyswamphut-MIT.txt`）、README/LICENSE/CHANGELOG/THIRD_PARTY_NOTICES/docs/USAGE.md、
+  `docs\images\`（13 张）；LowYSwampHut 已静态链入 exe，不分发源码 / 单独 DLL。
+  **zip 的具体大小 / SHA-256 以 QA §39–§53 与发布附件为准**（README / CHANGELOG 不硬编码）；独立解压验证 / 文档一致性以 QA §39–§53 为准。
+- **CI**：`scripts/github-actions-ci.yml.example` 未启用；若启用会构建 core + tests + LowYSwampHut 静态库 + Bedrock DLL + 2 个 CTest，无 GUI。当前以本地构建 / QA 为准；
   PowerShell 5.1 验证；PS7 未实测。
 
 ## 13. 性能与 QA 状态
 
-- v0.3 的核心变化：Java 只算 footprint 列 + early-stop（结果逐位一致）；搜索任务分段（1024 regions/task）；Bedrock 覆盖求解（小 / 中簇精确、
-  大簇启发式 + 精确预算）；地图 y=63 网格采样（48–96，去抖 / 缓存）；Bedrock DLL 独立加载。
-- **QA §30（45 checks；同机有并行构建 / 截图，未绑核，仅本机参考）**：
+- v0.3.1 的核心变化：Java 精确档（LowYSwampHut 2.0.3；4 组自动；11/11；median 0.155 s）；Bedrock 96 格精确建模（3 组 D≥6；cell 208；128M 预算）；
+  地图矩形 / fit 感知 0.5–8 px/block 缩放 / 48–128 网格 / D 行刻度；v0.3 既有：近似档早退、任务分段（1024 regions/task）、覆盖求解、
+  Bedrock DLL 独立加载。
+- **v0.3.1 QA / benchmark（60 checks；QA §39–§53 为准）**：
+  - Java 精确档默认 1,050,625 区域 12T：best **0.144 s** / median **0.155 s**；精确 no-hit best 0.111 / median 0.122 s；近似档 26.4 best **1.455 s** / median **1.574 s**
+    （约 **10×**）；近似 no-hit best 1.480 / median 1.530 s；160,000 区域 1/4/12T = **1.484 / 0.447 / 0.241 s**；33-hit patch 0.033 / 0.011 / 0.012 s；
+    tiny 0.001–0.002 s；1/4/12 线程一致；26.4 fallback Y −55；精确 11/11、默认 Y −54。
+  - Bedrock D4 默认 **0.773 s**、D8 0.794 s、r=30,000 D8 0.016 s（默认值不变）；96：1.18 / r=30,000 / D8 = **149 huts / 覆盖 1 / AFK (−17129,12087) / 0.013 s**；
+    D5 对照 AFK (−4848,−29888)（不施加 96）；现代 1.21.60 D8 = 99 huts / AFK (−4896,−29888)（不变）。
+  - core **2479 checks**；probe **134 checks**（96：615 + 120 对拍 0 mismatch；单调性 120 / 0 / 9）；CTest 2/2；UI 静态 **73 checks**；
+    UI env smoke **52 场景 / 368 checks 全 PASS**；i18n 642 条、**25/25**；benchmark 60 checks；dist 见 QA §39–§53。96 对默认 26.60 / D=4 无影响；受影响三组 D≥6 覆盖可能下降。
+- **v0.3.0 QA §30（45 checks；同机有并行构建 / 截图，未绑核，仅本机参考；历史）**：
   - Java 26.4 默认 1,050,625 区域 12T：**1.418 / 1.503 / 1.499 s**（best 1.418、median **1.499 s**；v0.2 4.834 s → 约 **3.2×**），
     no-hit 1.401–1.553 s（median 1.550）；160,000 区域 1/4/12T = 1.412 / 0.414 / 0.222 s；1,600 区域 33-hit patch 0.034 / 0.011 / 0.010 s；
     tiny 0.001–0.002 s；
   - Bedrock D=4 默认（seed 12345、`1.21.60–26.13`）**0.657 s**（≈1.60 M 区域/s）、8,110 huts、覆盖 1、AFK (−262144,142678)；D=8 0.686 s（≈1.53 M 区域/s）、覆盖 2、
     AFK (−79984,−12000)；D=8 r=30,000（13,924 区域）0.015 s、99 huts、覆盖 1、AFK (−4896,−29888)。
-- **QA 结果（§23–§38）**：core **1743 checks**、CTest **2/2**（core 1.52 s + coverage probe 2.87 s / 72 checks，总 4.40 s）；Java 26.4 11 点 8/10/11；24 版本组；
+- **v0.3.0 QA 结果（§23–§38；历史）**：core **1743 checks**、CTest **2/2**（core 1.52 s + coverage probe 2.87 s / 72 checks，总 4.40 s）；Java 26.4 11 点 8/10/11；24 版本组；
   默认 1,050,625 区域；Bedrock 向量 / 覆盖 / tie / 取消；早退 0 mismatch；i18n 597 条（`test_i18n.ps1` **25/25 checks 全 PASS**，dist `.qm` 已同步）；静态 **51 checks**；
   UI env smoke **42 场景 / 298 checks 全 PASS**（stderr 空、截图两两不同；最终 build）；QA 独立解压最终 zip → 12 场景 / 87 checks 全 PASS（zip 大小 / SHA-256 见 QA §34 与发布附件）；
   **QA 结论：建议发布 v0.3.0**（覆盖范围内无应用逻辑级阻断缺陷）。
-- **残余风险 / 未覆盖**：Java 近似（无 oracle、#11 −9）；Bedrock 大簇启发式 / legacy 近似 / pre-1.20.50 96 格 / D=5 冲突 / 组内近似 /
-  y=63 地图 vs y≈316 门 / +8 锚点 / 忽略 Y；恢复默认设置文案滞后；Bedrock 取消 totalHuts；`bedrock_mechanics.h` 旧注释；
-  更新检查无超时 / 仅 404；终端 seed 提示；exe 无 VERSIONINFO；AMD 退出期规避（非根治）；CUA 不可用 → 无真实输入级回归；PS7 / 4K / 干净 VM /
-  代码签名未测；版本时间敏感。详见 QA §35–§36、README 限制与 verification §8。
+- **v0.3.1 残余风险 / 未覆盖**：默认 26.4 仍近似（无 oracle；#11 −9）；26.3 沿用 btree262 近似；精确档仅 4 组 + 普通世界、非官方游戏内实测；
+  Bedrock 大簇启发式 / legacy 近似 / 混合组 1.20–1.20.41 子集 96 未建模 / D=5 冲突 / 组内近似 / y=63 地图 vs y≈316 门 / +8 锚点 / 忽略 Y；
+  恢复默认设置文案滞后；取消 totalHuts；更新检查无超时 / 仅 404；终端 seed 提示；exe 无 VERSIONINFO；AMD 退出期规避（非根治）；
+  CUA 不可用 → 无真实输入级回归（UI 代理手写交互脚本 / env 钩子 / 静态）；PS7 / 4K / 干净 VM / 代码签名未测；版本时间敏感。
+  详见 QA §39–§53、README 限制与 verification §8。
 
 ## 14. 演进方向
 
-- **Bedrock 准确性**：BDS oracle（结构 / gate / 实际生成 / 覆盖 / AFK）；1.16 era 细分；pre-1.20.50 96 格；D=5 实测；大簇最优性 / 更优求解；
-  Y / 洞穴 / 地表名额 / 农场效率。**Java 准确性**：官方 26.4 等 oracle、真实生成对拍、carver / 含水层 / 真实 piece。
+- **Java 精确化**：26.4 / 1.21.4 / 1.21–1.21.3 精确引擎（等上游或自研）；26.3 独立树；1.18.2 / 1.19.2 carver；官方 oracle / 真实生成；其它世界类型。
+- **Bedrock 准确性**：BDS oracle（结构 / gate / 实际生成 / 覆盖 / AFK）；混合组 1.20–1.20.41 子集 96 / 拆组；1.16 era 细分；D=5 实测；大簇最优性 / 更优求解；
+  Y / 洞穴 / 地表名额 / 农场效率。
 - **接入占位**：批量种子与导入导出、农场评分 / 覆盖率 / AFK 安全点、真实生成验证、日志 / 反馈、范围预设 / 线程 / 最大结果数。
-- **工程**：覆盖求解优化、OpenCL / GPU 评估（准确性里程碑后）、真实鼠标键盘自动化回归、i18n 母语审校、恢复默认文案 /
+- **工程**：覆盖求解优化（96 域 / cell 208 / 128M）、OpenCL / GPU 评估（准确性里程碑后）、真实鼠标键盘自动化回归、i18n 母语审校、恢复默认文案 /
   取消 totalHuts / 更新超时 / 终端 seed / VERSIONINFO 小项清理、CI 启用（workflow scope）、26.4.1 / 27.0 / 新 Bedrock enum 跟踪、
   GitHub 语言统计核对（预期 C++ 为主）。
 - ADR：[0001](adr/0001-cubiomes-algorithm-port.md)、[0002](adr/0002-msvc-qt6-build.md)、[0003](adr/0003-external-i18n-and-ui-isolation.md)、
   [0004](adr/0004-qml-purple-ui-and-placeholders.md)（v0.1/v0.2，v0.3 延续 / 修订）、[0005](adr/0005-multi-version-range-and-biome-map.md)、
-  [0006](adr/0006-bedrock-coverage-and-dll-isolation.md)、[0007](adr/0007-cpp-primary-and-port-language.md)。
+  [0006](adr/0006-bedrock-coverage-and-dll-isolation.md)、[0007](adr/0007-cpp-primary-and-port-language.md)、
+  [0008](adr/0008-v031-exact-tier-and-pre12050-limit.md)（v0.3.1：精确档 + 96 模型）。
