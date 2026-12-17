@@ -1,11 +1,20 @@
-# 已确认需求（2026-12-16）
+# 已确认需求（v0.2，2026-12-17）
+
+> 本文件记录 WitchFinder **v0.2.0 预览版**的目标、范围与口径。v0.1 的历史需求/实现摘要见
+> [CHANGELOG.md](../CHANGELOG.md)；v0.1 的 QA 实测见 [qa-report.md](qa-report.md)（历史数据）。
+> 产品规格以本文件 + 源码为准；估算/验证口径见 [verification.md](verification.md)，架构见
+> [architecture.md](architecture.md)。
 
 ## 产品定位
 
-「低 Y 女巫小屋查找器」是面向 Minecraft Java 版的本地桌面工具，长期形态参考
-SlimeFinder 的工作台体验。最终目标：给定种子与版本，在可接受时间内找出范围内所有
-女巫小屋候选，完成低 Y 地形/覆盖验证，输出可建农场的候选排序，并支持批量种子筛选
-（不做条件逆推）。
+**WitchFinder（低 Y 女巫小屋查找器）** 是面向 Minecraft Java 版的本地桌面工具。长期形态参考
+SlimeFinder 的工作台体验：给定种子与版本，在可接受时间内找出范围内的女巫小屋候选，完成低 Y 地形/覆盖
+验证，输出可建农场的候选排序，并支持批量种子筛选（不做条件逆推）。
+
+v0.2 的定位是**预览版界面重构**：把 v0.1 的最小 Qt Widgets 窗口替换为照搬同作者 SlimeFinder 当前 QML
+布局的**紫色女巫主题工作台**（浅色默认 + 深色），同时诚实保留基岩版、检查更新（GitHub）、GPU/OpenCL、
+种子列表批量、农场规划、候选验证、日志/反馈、命令终端等入口——**只有单种子 Java 26.3 搜索真实可用**，
+其余以占位 / 预览呈现，不接后端、不生成假数据。长远目标不变；v0.2 不提高估算精度。
 
 长期优先级：**兼容性 > 正确性 > 可复现性 > 性能 > 功能广度**。
 
@@ -13,72 +22,125 @@ SlimeFinder 的工作台体验。最终目标：给定种子与版本，在可�
 
 ## 已确认的长期工程要求
 
-- C++20、Qt 6（桌面优先）、CMake；Windows 构建链为 MSVC + CMake + Qt 6.11.2
-  msvc2022_64（见 `docs/adr/0002-msvc-qt6-build.md`）。
-- 地形算法以 cubiomes 为算法参考做**独立等效移植**，封装为 `WorldGenAdapter`；
-  后续可替换实现。不直接依赖 cubiomes 运行时/构建；`reference/cubiomes` 仅作固定版本
-  的只读 submodule 记录。
-- 不基于任何现有“低 Y 女巫小屋查找器”进行二次开发；本仓库不包含其它查找器的实现代码（仅把
-  公开 README 的 11 个已知点作为外部参考数据，见 `docs/verification.md`）。
-- UI 与功能完全隔离（`ui → app → core`，core/app 无 Qt 依赖）。
-- 语言文件与程序完全隔离（外部 Qt `.ts`/`.qm`，运行期加载，支持 Unicode 与语言切换）。
-- 提前规划文件树。
-- 新开公开 GitHub 仓库 `PillerBean/LowYWitchHutFinder`，许可证沿用 PolyForm
-  Noncommercial 1.0.0（“PN 协议”）；按规范开发（分支、提交记录、文档、测试、CI）。
-- 长期能力预留：批量种子列表、可建农场排序、命令终端/任务序列化、结构化日志/搜索快照/
-  失败案例库、CPU 多线程 + 可选 OpenCL 统一后端接口。
+- **技术栈**：C++20、CMake ≥ 3.21、Qt 6（桌面优先；v0.2 起 QML / Qt Quick + Quick Controls 2 + Quick
+  Layouts + Svg + Network + LinguistTools）；Windows 构建链为 MSVC + CMake + Qt 6.11.2 `msvc2022_64`
+  （见 [ADR 0002](adr/0002-msvc-qt6-build.md)）。
+- **算法**：cubiomes 仅作算法参考，做**独立等效移植**并封装为 `WorldGenAdapter`；不把 cubiomes 作为
+  构建/运行时依赖；`reference/cubiomes` 是固定 commit 的只读 submodule，不参与构建。
+- **不基于现有女巫小屋查找器二次开发**：本仓库不包含其它女巫小屋查找器的实现代码；仅把公开 README 的
+  11 个已知点作为外部参考数据（见 `docs/verification.md`）。
+- **SlimeFinder UI 适配**：界面 QML 骨架、主题/组件约定与部分通用组件/图标改编自**同一作者**的
+  SlimeFinder（PN 1.0.0）；只复用界面布局/视觉代码与通用控件，不引入其搜索、史莱姆区块/图案、缓存、
+  GPU 或基岩版逻辑。声明见 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)。
+- **分层隔离**：`QML UI → QmlBridge（Qt/C++）→ SearchJob → core`；`core` / `app` 无 Qt 依赖；QML 不直接
+  调用世界生成或搜索实现；`QmlBridge` 是 core 类型 ↔ QML 属性的唯一转换点。
+- **翻译外部化**：所有用户可见文案走翻译源（中文源为 key：`qsTranslate("WitchFinder", "…")` /
+  `I18n::t("…")`）；`i18n/*.ts` 由脚本生成，`lrelease` 编译为 `.qm`，运行期从磁盘加载，不嵌入 exe；
+  三语（简体中文 / 繁體中文 / English）；支持运行时切换。
+- **文件树/边界**：`src/ui/qml/**`（页面/组件/图标）、`src/ui/qml_bridge.*`、`src/ui/resource_monitor.*`、
+  `src/ui/i18n.*`、`src/app/search_job.*`、`src/core/**`、`cmake/QmlUi.cmake`、`scripts/**`、`tests/**`、
+  `benchmarks/**`、`docs/**`。
+- **公开仓库**：`PillerBean/WitchFinder`（<https://github.com/PillerBean/WitchFinder>），许可证沿用
+  **PolyForm Noncommercial 1.0.0**（“PN 协议”）；按规范开发（分支、提交记录、文档、测试、CI）。
+  CI 工作流示例已准备为 `scripts/github-actions-ci.yml.example`，**因 token 缺 `workflow` scope 尚未启用**。
+- **长期能力预留**：批量种子列表/导入导出、可建农场排序、真实生成验证/oracle、命令终端/任务序列化、
+  结构化日志/搜索快照/失败案例库、CPU 多线程 + 可选 OpenCL 统一后端接口。
 
-## v0.1 范围（本次先交付）
+## v0.2 范围
 
-1. 仅支持 Minecraft Java **26.3**、**普通世界**。
-2. 只做单一场景：**填写种子 → 开始 → 结束**；输出结果。
-3. 只按“低 Y 优先”排序：估算 Y 越低越靠前。
-4. 最小界面（Qt 6 Widgets 即可），不要求 SlimeFinder 级工作台功能。
-5. 准确性追求放到后续版本：v0.1 先用 cubiomes 算法的独立等效移植过渡；Y 为近似估算值，
-   并明确标注“近似/非最终精确值”。
-6. 不做：批量、逆推、其它版本/预设、农场评分、命令终端、日志/失败案例 UI、OpenCL。
-7. 必须保留：UI/功能隔离、外部语言文件隔离、清晰的目录边界、基本测试、README/许可证。
+### 真实可用（必须有后端、可验证）
 
-## v0.1 口径（已按最终实现固定，详见 docs/architecture.md）
+1. **改名与仓库**：LowYWitchHutFinder → **WitchFinder**；`WitchFinder.exe`；版本 `0.2.0`；仓库
+   `PillerBean/WitchFinder`；分支 `feat/witchfinder-ui`；许可证 Required Notice 更新。
+2. **单种子搜索（Java 26.3 · 普通世界）**：种子输入（int64，支持示例填入/清空/Enter 开始）、开始/取消、
+   进度（按钮/顶栏/活动栏）、结果按 `(估算 Y, X, Z)` 升序、无命中/停止/失败状态、清空结果。
+3. **结果与地图**：点击结果行或「复制 /tp」复制 `/tp <X> <估算 Y> <Z>` 并 toast；选中行/候选详情条；
+   地图命中点、搜索范围、缩放/平移/适配/聚焦命中、点击命中点选中结果、选中高亮。
+4. **主题与语言**：浅色默认 + 深色切换；简体中文 / 繁體中文 / English；立即生效；`QSettings` 持久化。
+5. **活动栏**：进度列表（真实）；命令终端基础命令 `help/status/version/seed/start/cancel/clear/theme/language`
+   （真实，Tab 补全 / ↑↓ 历史 / Enter）；反馈与日志为占位。`Ctrl+\``、顶栏终端图标、活动 pill 展开/收起。
+6. **设置**：主题、语言、GPU 预览开关（仅保存预览状态）、恢复默认（浅色 + GPU 预览关 + 系统语言，
+   不清结果/不中断搜索）；搜索参数、日志、高级其余项只读或占位。
+7. **侧栏/硬件面板**：真实 CPU / GPU / RAM 采样（Windows；不可用显示 `—`）；GPU 预览开关与 CPU 搜索状态。
+8. **检查更新**：仅用户点击时访问 GitHub Releases API；状态 checking / upToDate / available / noRelease /
+   error；打开 Releases / 新版本页面（系统浏览器）；不自动下载/安装。
+9. **说明性弹层**：帮助与快速开始、关于 WitchFinder、低 Y 条件说明、GPU 与硬件加速（评估中）。
+10. **i18n 管线**：**468** 条中文源文案（最终 `i18n/*.ts`；QML / C++ 分解以 `scripts/i18n_extract.py` 提取为准）；`scripts/i18n_extract.py`
+    从 QML/C++ 提取并由 `scripts/i18n/translations.json`（全量 en / zh_TW）生成三份 `.ts`（各 468 条）；外部 `.qm`；
+    英文 / 繁體中文界面与运行时切换已实机验证。
+11. **构建/打包/测试**：`WitchFinderApp` → `WitchFinder.exe`；`WITCHFINDER_BUILD_GUI/TESTS`；
+    `cmake/QmlUi.cmake`；`witchfinder_tests` / CTest `witchfinder_core_tests`；`scripts/build.ps1`、
+    `scripts/package.ps1` → `dist/WitchFinder/` + `dist/WitchFinder-v0.2.0-win64.zip`。
+12. **文档**：README、USAGE、requirements、architecture、verification、ADR 0001–0004、CHANGELOG
+    （v0.2.0 + v0.1.0 历史）；新截图 9 张（`docs/images/screenshot-*.png`，由 Lead 写入）。
 
-- 低 Y 估算：cubiomes 26.3 等效地形噪声下，按**实际朝向**的 footprint（7×9 或 9×7，
-  共 63 列）求平均地表高度，用整数除法**向零取整**（`sum / 63`）；它是近似排序/筛选
-  指标，不是官方“结构框架最低 Y”。
-- 候选位置：cubiomes 26.3 `Swamp_Hut` 结构位置算法（salt 14357620、spacing 32、
-  separation 24）+ 群系门（候选 chunk 中心采样，仅 `swamp`）。
-- 低 Y 阈值：估算 Y ≤ −40（固定，不可在界面调整）。
-- 搜索范围：以原点为中心、区域坐标 X/Z −512…511（约 ±262,144 格；方块 X/Z
-  ∈ [−262,144, 262,143]，1,048,576 个区域）。
-- 结果按估算 Y 升序；同 Y 按 X、Z 升序，保证可复现。
-- 估算不含雕刻层（carver）、含水层、真实结构 piece 生成与碰撞，也不保证进游戏一定生成。
+### 占位 / 预览（界面可见，未接后端，不生成结果/假数据）
 
-> 以上数值已在 v0.1.0 落地；后续如调整范围、阈值或估算口径，必须同步更新本文件、
-> `README.md`、`docs/architecture.md` 与 `docs/verification.md`。
+- **基岩版**：搜索设置平台切换、种子列表预览平台、更多选项、GPU/批量说明；切到基岩版**不能开始搜索**。
+- **更多版本 / 世界类型 / 精度 / 线程 / 最大结果数 / 范围预设 / 自定义范围 / 耗时预测**：「更多选项」只读、
+  范围卡预设仅弹 toast、耗时预测只展开说明；实际固定 Java 26.3 · 普通世界 · 区域 −512…511 · 自动线程 ·
+  估算模式 · 全部结果。v0.2 不支持 26.4 快照、1.18–26.1、巨型/单一沼泽群系或自定义矩形。
+- **种子列表批量筛选**：可编辑/粘贴种子、本地预览计数（`^[+-]?\d{1,20}$` 粗计，空行/# 跳过）、粘贴示例、
+  清空；「导入 TXT」仅 toast；「开始筛选」「导出 CSV」禁用；无批量搜索、无导出、无导入、无结果。
+- **农场规划**：模式切换后只显示「可建农场评分 / 覆盖率 / AFK 挂机点」预览说明；不能开始搜索；结果表
+  「农场」列恒为 `—`。
+- **真实生成验证 / 验证候选**：结果表「验证」列恒为「估算」；验证弹层为可编辑预览表单，「开始验证（规划中）」
+  禁用；不执行计算、不修改结果；低 Y 条件说明里明确写着规划中。
+- **反馈面板 / 日志**：活动栏占位说明；设置 → 日志只读；不写日志文件、不收集遥测。
+- **GPU / OpenCL 加速**：界面保留状态/开关/指标；`gpuEnabled` 仅保存预览状态，`gpuAvailable=false`、
+  `searchUsesGpu=false`；搜索始终 CPU；GPU 占用读数是系统级采样；规划路线写明评估中。
+- **检查更新**是真实网络功能，但不是自动更新：不下载、不安装、不后台轮询；无 Release 时显示 `noRelease`。
 
-## v0.1.0 实现状态（2026-12-16，未发布）
+### 明确不做（v0.2）
 
-- 交付最小闭环：`输入种子 → 开始搜索 → 完成`；界面仅暴露种子、开始、停止与语言切换。
-- 固定配置：Minecraft Java 26.3、普通世界、区域 −512…511、估算 Y ≤ −40。
-- 界面结果（已知数据）：
-  - 种子 `-143551518615525778`：命中 `(15008, -2784)`，估算 Y `-55`（`/tp 15008 -55 -2784`）；
-    公开参考值约 `-54`，近似差 −1。
-  - 种子 `123456789`：固定范围内无命中（0 条）。
-  - 11 个公开参考点：估算与参考完全一致 8/11、±1 格内 10/11、±10 格内 11/11；
-    最大偏差 −9（#11）。明细见 `docs/verification.md`。
-- 三语界面（简体中文 / 繁體中文 / English）；外部 `.ts` → `.qm` 运行期加载，不嵌入 exe。
-- QA 实测（`docs/qa-report.md`）：核心回归、取消 / SearchJob、线程一致性、外部 i18n 全部通过
-  （某次采样 394 项断言；条件断言数随取消时刻略有浮动）；修整后默认范围 12 线程中位 5.121 s、
-  无命中种子中位 4.417 s（仅本机参考）。发布前修整 F1–F5 已修，F6 未改（低优先级加固项）。
-- CI 工作流示例已准备为 `scripts/github-actions-ci.yml.example`；因推送 token 缺少
-  `workflow` scope，尚未推送到 `.github/workflows/`，**CI 尚未启用**，当前以本地构建与测试为准。
-- 仍不做：批量、逆推、其它版本/预设、农场评分、命令终端、日志/失败案例 UI、OpenCL。
-  v0.1 亦无导出、一键复制、暂停、地图与设置持久化。
-- “准确度 / 真实生成对拍”仍留待后续准确性里程碑，本版本不宣称精确。
+- 基岩版搜索；其它游戏版本 / 世界类型 / 精度 / 线程 / 范围配置；条件逆推；农场评分；真实生成验证/oracle；
+  批量筛选/导入/导出；GPU/OpenCL 计算；日志文件、失败案例库、遥测/账号/云同步；自动更新下载；
+  存档修改、游戏注入、服务器连接；CLI（v0.2 仅 GUI）。
 
-## 后续里程碑（不在 v0.1 开工）
+## v0.2 口径（核心沿用 v0.1，未改变）
 
-- 准确性里程碑：下载官方 26.3 server jar 作研发期真值源；逆向结构实际生成与框架最低 Y；
-  建立官方 oracle、对拍与失败案例库。
-- 工作台 UI：地图、候选详情、农场可用性排序/覆盖验证、批量种子列表。
-- 工程化：任务 JSON 序列化与命令终端、结构化 JSONL 日志与搜索快照、国家/地区语言。
-- 性能/后端：CPU 线程池优化、可选 OpenCL 后端接口（统一抽象，非核心依赖）。
+- **估算 Y**：cubiomes 26.3 等效地形噪声下，按实际朝向的 footprint（7×9 或 9×7，共 63 列）求平均地表
+  高度，`sum / 63` 向零取整；是近似排序/筛选指标，不是官方“结构框架最低 Y”。
+- **候选位置/群系门**：cubiomes 26.3 `Swamp_Hut` 结构位置算法（salt 14357620、spacing 32、separation 24）+
+  候选 chunk 中心采样群系，仅 `swamp`。
+- **固定配置**：Minecraft Java 26.3、普通世界、区域 X/Z −512…511（1,048,576 个区域，约 ±262,144 格）、
+  估算 Y ≤ −40、自动线程（全部逻辑核心）。
+- **排序**：估算 Y 升序 → X 升序 → Z 升序；同一输入结果确定。
+- **不包含**：雕刻层（carver）、含水层、真实结构 piece 生成与碰撞；不保证进游戏一定生成。
+- **已知数据不变**：11 个公开参考点 8/11 精确、10/11 ±1 格内、11/11 ±10 格内（#11 −9）；种子
+  `-143551518615525778` → 1 条 `(15008, -2784)` 估算 Y −55（公开参考约 −54）；种子 `123456789` → 0 条。
+- **声明**：v0.2 **不宣称**精度或性能提升；没有官方 oracle / 真实生成对拍。
+
+## v0.2.0 实现状态（2026-12-17，预览版）
+
+- 已落地：WitchFinder 改名、QML 紫色界面（侧栏/顶栏/工作台/地图/结果/详情/活动栏/弹层）、浅色默认+深色、
+  三语外部翻译、`QSettings` 持久化、命令终端基础命令、检查更新（GitHub-only）、硬件采样与 GPU 预览开关、
+  占位模块（基岩版/种子列表/农场/验证/更多选项/日志/反馈/GPU）、新的构建/打包/测试骨架。
+- 实机 / 截图验证（2026-12-17）：CUA 对本应用不可用，改用环境变量钩子 + 截图验证各页面 / overlay / 状态；
+  浅色初始、搜索中、完成态（种子 `-143551518615525778` → `15008 / −55 / −2784`；地图标记、复制 `/tp`、
+  详情条、活动 pill 正常）、英文 / 繁體中文界面与运行时切换（`QQmlEngine::retranslate`，整窗重译）均已验证；
+  检查更新已实测（当前仓库无 Release → 显示「GitHub 上暂无 Release」）。最终 9 张截图由 Lead 从最终构建拍摄并
+  写入 `docs/images/`（1280×860，已替换旧图）。
+- QA（`docs/qa-report.md` 第二部分 §12–§22；该报告另保留 v0.1 历史）：核心回归两次通过（392–400 项条件断言；
+  CTest 1/1）、默认范围 12 线程中位 4.834 s（§15）；三语 468 条 i18n 全量通过（literal 覆盖、占位符、probe 逐
+  locale、外部 `.qm`、exe 不内嵌、运行时整窗切换）；UI 28 场景 + 5 个额外场景、静态 42 checks 通过；
+  最终 27/28 exit 0、stderr 全空；`settings` 场景出现 1 次**退出时** `0xC0000005`（WER 指 AMD Radeon Settings
+  钩子 `amdihk64.dll_unloaded`；截图已生成、stderr 空；单独重跑 3/3 exit 0）。Lead 已在 `main.cpp` 加规避：
+  `app.exec()` 正常返回后若 `GetModuleHandleW(L"amdihk64.dll")` 非空 → `fflush` + `TerminateProcess(rc)` 跳过
+  第三方 DLL 卸载；实测 30 次混合页面 / 深色 / settings 运行全部 exit 0、无新 amdihk WER；非 AMD 环境正常 return rc。
+  **不保证消除其它第三方钩子 / 驱动导致的退出异常，不宣称所有机器 / 重复启动 100% 稳定**。QA 结论：覆盖范围内
+  无应用逻辑级阻断缺陷，建议可按 v0.2.0 发布；残余风险见 QA §19–§20；打包验证见 §18。
+- CI：`scripts/github-actions-ci.yml.example` 已准备，**尚未启用**（token 缺 `workflow` scope）；当前以本地
+  构建/测试为准。脚本以 Windows PowerShell 5.1 验证；PS7 未实测。
+- 未验证 / 待办：真实生成 oracle、GPU/OpenCL、批量/农场/验证等占位功能接入；CUA 不可用 → 未做真实鼠标键盘
+  输入级回归；更新检查仅实测 404 → noRelease（无显式超时）；English 1000×650 省略号截断；exe 无 VERSIONINFO；
+  AMD 驱动退出期残余风险建议在真实发布环境再确认（详见 QA §19–§20）。
+
+## 后续里程碑（不在 v0.2 开工）
+
+- **准确性里程碑**：官方 26.3 真值源 → 逆向结构实际生成与结构高度 → 官方 oracle / 对拍 / 失败案例库；
+  在此之前「验证」列仅表示估算。
+- **接入占位**：基岩版、更多版本/预设/精度/线程/范围、批量种子与导入导出、农场评分/覆盖率/AFK、真实生成
+  验证、日志/反馈、更多语言。
+- **性能/后端**：OpenCL 设备探测 → 内核移植 → 与 CPU 逐位对拍 → 可切换 GPU 后端；CPU 线程池优化。
+- **工程化**：任务 JSON / 命令终端扩展、结构化日志/搜索快照、CI 启用（workflow scope）、自动更新评估。
