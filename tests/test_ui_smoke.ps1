@@ -1,14 +1,15 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-    Env-driven smoke matrix for the WitchFinder v0.2 QML UI (no CUA required).
+    Env-driven smoke matrix for the WitchFinder v0.3 QML UI (no CUA required).
 
 .DESCRIPTION
     Launches a COPY of the GUI runtime (default build-qa\app-snapshot, or any directory
     containing WitchFinder.exe + Qt runtime + WitchFinder/ QML metadata + i18n/)
     once per scenario with the WITCHFINDER_* developer hooks from src/main.cpp:
       SEED, AUTOSTART, SHOT, SHOT_DELAY, PAGE, OVERLAY, DARK, LOCALE, MODE,
-      PLATFORM, ACTIVITY, ACTIVITY_TAB, CHECK_UPDATES, WIDTH, HEIGHT.
+      PLATFORM, ACTIVITY, ACTIVITY_TAB, CHECK_UPDATES, WIDTH, HEIGHT,
+      VERSION, CENTER_X, CENTER_Z, RADIUS, SIM_DISTANCE, RESET_SETTINGS.
 
     For every scenario it checks: exit code 0, empty stderr (no QML/binding
     warnings), empty stdout, screenshot exists with a valid PNG signature, size
@@ -16,17 +17,23 @@
     scenario). It also checks that all screenshots are pairwise distinct, i.e.
     each env hook really changes the rendered UI.
 
-    Scenarios cover: initial, running, known-seed completed (15008 / -55 /
-    -2784), no-hit 123456789, invalid seed "abc", Bedrock preview, farm-planning
-    preview, Seeds page, Settings page, help/about/update/gpu/more/lowY/validate
-    overlays, dark theme, English done, zh_TW done, activity tabs (progress /
-    feedback / log / command terminal), update check against GitHub (404 ->
-    noRelease), dark completed, and the 1000x650 minimum window size.
+    Scenarios cover: initial, running (radius 524288), known-seed completed
+    (15008 / -55 / -2784), no-hit 123456789, invalid seed "abc", Bedrock idle
+    (26.60-26.71, D=4), farm-planning preview, Seeds page, Settings page,
+    help/about/update/gpu/more/lowY/validate overlays, dark theme, English done,
+    zh_TW done, activity tabs (progress / feedback / log / command terminal),
+    update check against GitHub (404 -> noRelease), dark completed, 1000x650
+    minimum size, runtime locale switches, Bedrock coverage results (D=8:
+    r=30000 -> 99 huts; default r=262144 -> 8110 huts / coverage 2),
+    Bedrock 1.16 / 1.14 version hints, Java 26.3 / 1.21.5 version groups,
+    custom centre/radius single-region search, and an over-limit radius error.
 
-    QSettings side effects (ui/theme, ui/language, preview/gpuEnabled) are
-    snapshotted before and restored after the run. The script refuses to start
-    while another WitchFinder process is running (e.g. Lead's screenshot round)
-    and waits up to -WaitForNoGuiSeconds for it to exit.
+    Every scenario sets WITCHFINDER_RESET_SETTINGS=1 (factory defaults first) so
+    older/dirty QSettings keys cannot leak between scenarios. The whole
+    HKCU\Software\PillerBean\WitchFinder registry tree is exported to a .reg
+    backup before the run and restored afterwards (or removed if it did not
+    exist). The script refuses to start while another WitchFinder process is
+    running and waits up to -WaitForNoGuiSeconds for it to exit.
 
     -SkipSlow skips scenarios with a WITCHFINDER_AUTOSTART search (which wait
     ~9.5 s for the ~5 s default search to finish). -Filter <regex> selects a
@@ -79,36 +86,34 @@ if (-not $AllowOtherGui) {
     }
 }
 
-# ---- QSettings snapshot -----------------------------------------------------
+# ---- QSettings snapshot: export the whole WitchFinder registry tree ----------
+# Every scenario runs with WITCHFINDER_RESET_SETTINGS=1, so the bridge clears
+# QSettings before reading. We back up all values (v0.2 keys + v0.3 platform/
+# version/centre/radius/sim keys) with reg.exe and restore the tree afterwards.
 $regRoot = "HKCU:\Software\PillerBean\WitchFinder"
-function Get-RegValue {
-    param([string]$SubKey, [string]$Name)
-    $keyPath = Join-Path $regRoot $SubKey
-    if (-not (Test-Path -LiteralPath $keyPath)) { return $null }
-    $item = Get-Item -LiteralPath $keyPath
-    if ($item.GetValueNames() -notcontains $Name) { return $null }
-    return $item.GetValue($Name)
-}
-function Set-RegValue {
-    param([string]$SubKey, [string]$Name, $Value)
-    $keyPath = Join-Path $regRoot $SubKey
-    if ($null -eq $Value) {
-        if (Test-Path -LiteralPath $keyPath) { Remove-ItemProperty -LiteralPath $keyPath -Name $Name -ErrorAction SilentlyContinue }
-        return
+$regNative = "HKCU\Software\PillerBean\WitchFinder"
+$regBackup = Join-Path $OutDir "_qsettings-prev.reg"
+if (Test-Path -LiteralPath $regBackup) { Remove-Item -LiteralPath $regBackup -Force }
+$hadReg = Test-Path -LiteralPath $regRoot
+if ($hadReg) {
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    & reg.exe export $regNative $regBackup /y 2>&1 | Out-Null
+    $exportRc = $LASTEXITCODE
+    $ErrorActionPreference = $prevEap
+    if ($exportRc -ne 0 -or -not (Test-Path -LiteralPath $regBackup)) {
+        throw "Failed to export existing WitchFinder QSettings registry tree to '$regBackup'"
     }
-    New-Item -Path $keyPath -Force | Out-Null
-    Set-ItemProperty -LiteralPath $keyPath -Name $Name -Value $Value
 }
-$prevTheme = Get-RegValue -SubKey "ui" -Name "theme"
-$prevLanguage = Get-RegValue -SubKey "ui" -Name "language"
-$prevGpu = Get-RegValue -SubKey "preview" -Name "gpuEnabled"
 
 $hookNames = @(
     "WITCHFINDER_SEED", "WITCHFINDER_AUTOSTART", "WITCHFINDER_SHOT", "WITCHFINDER_SHOT_DELAY",
     "WITCHFINDER_PAGE", "WITCHFINDER_OVERLAY", "WITCHFINDER_DARK", "WITCHFINDER_LOCALE",
     "WITCHFINDER_MODE", "WITCHFINDER_PLATFORM", "WITCHFINDER_ACTIVITY", "WITCHFINDER_ACTIVITY_TAB",
     "WITCHFINDER_CHECK_UPDATES", "WITCHFINDER_WIDTH", "WITCHFINDER_HEIGHT",
-    "WITCHFINDER_LOCALE_AFTER", "WITCHFINDER_LOCALE_AFTER_MS"
+    "WITCHFINDER_LOCALE_AFTER", "WITCHFINDER_LOCALE_AFTER_MS",
+    "WITCHFINDER_VERSION", "WITCHFINDER_CENTER_X", "WITCHFINDER_CENTER_Z",
+    "WITCHFINDER_RADIUS", "WITCHFINDER_SIM_DISTANCE", "WITCHFINDER_RESET_SETTINGS"
 )
 function Clear-Hooks {
     foreach ($h in $hookNames) { Remove-Item -Path "env:$h" -ErrorAction SilentlyContinue }
@@ -118,11 +123,11 @@ function Clear-Hooks {
 $knownSeed = "-143551518615525778"
 $scenarios = @(
     @{ Name = "smoke-01-initial"; Delay = 1800; Env = @{} },
-    @{ Name = "smoke-02-running"; Delay = 3000; Timeout = 35000; Slow = $true; Env = @{ WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1" } },
+    @{ Name = "smoke-02-running"; Delay = 3000; Timeout = 35000; Slow = $true; Env = @{ WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1"; WITCHFINDER_RADIUS = "524288" } },
     @{ Name = "smoke-03-done-known"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1" } },
     @{ Name = "smoke-04-nohit-123456789"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_SEED = "123456789"; WITCHFINDER_AUTOSTART = "1" } },
     @{ Name = "smoke-05-invalid-seed-abc"; Delay = 2600; Timeout = 35000; Env = @{ WITCHFINDER_SEED = "abc"; WITCHFINDER_AUTOSTART = "1" } },
-    @{ Name = "smoke-06-bedrock"; Delay = 1800; Env = @{ WITCHFINDER_PLATFORM = "1" } },
+    @{ Name = "smoke-06-bedrock-idle-d4"; Delay = 1800; Env = @{ WITCHFINDER_PLATFORM = "1" } },
     @{ Name = "smoke-07-farm-mode"; Delay = 1800; Env = @{ WITCHFINDER_MODE = "1" } },
     @{ Name = "smoke-08-seeds-page"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "1" } },
     @{ Name = "smoke-09-settings-page"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "2" } },
@@ -150,12 +155,30 @@ $scenarios = @(
     @{ Name = "smoke-30-settings-en-min"; Delay = 1800; Width = 1000; Height = 650; Env = @{ WITCHFINDER_LOCALE = "en"; WITCHFINDER_PAGE = "2"; WITCHFINDER_WIDTH = "1000"; WITCHFINDER_HEIGHT = "650" } },
     @{ Name = "smoke-31-about-en"; Delay = 1800; Env = @{ WITCHFINDER_LOCALE = "en"; WITCHFINDER_OVERLAY = "about" } },
     @{ Name = "smoke-32-validate-en-min"; Delay = 1800; Width = 1000; Height = 650; Env = @{ WITCHFINDER_LOCALE = "en"; WITCHFINDER_OVERLAY = "validate"; WITCHFINDER_WIDTH = "1000"; WITCHFINDER_HEIGHT = "650" } },
-    @{ Name = "smoke-33-locale-switch-zh-tw"; Delay = 4200; Timeout = 35000; Env = @{ WITCHFINDER_LOCALE_AFTER = "zh_TW"; WITCHFINDER_LOCALE_AFTER_MS = "2000" } }
+    @{ Name = "smoke-33-locale-switch-zh-tw"; Delay = 4200; Timeout = 35000; Env = @{ WITCHFINDER_LOCALE_AFTER = "zh_TW"; WITCHFINDER_LOCALE_AFTER_MS = "2000" } },
+    # ---- v0.3 feature scenarios -------------------------------------------
+    # Bedrock coverage: D=8, seed 12345, radius 30000 -> 99 huts, count 1, AFK (-4896,-29888).
+    @{ Name = "smoke-34-bedrock-done-small"; Delay = 8000; Timeout = 40000; Slow = $true; Env = @{ WITCHFINDER_PLATFORM = "1"; WITCHFINDER_VERSION = "1.21.60"; WITCHFINDER_SIM_DISTANCE = "8"; WITCHFINDER_SEED = "12345"; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_AUTOSTART = "1" } },
+    # Bedrock default square, D=8: 8110 huts, coverage 2, AFK (-79984,-12000).
+    @{ Name = "smoke-35-bedrock-done-full"; Delay = 10000; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_PLATFORM = "1"; WITCHFINDER_VERSION = "26.60"; WITCHFINDER_SIM_DISTANCE = "8"; WITCHFINDER_SEED = "12345"; WITCHFINDER_AUTOSTART = "1" } },
+    # Version groups + spawn-model hints (1.16 modern but approximate; 1.14 legacy).
+    @{ Name = "smoke-36-bedrock-116"; Delay = 1800; Env = @{ WITCHFINDER_PLATFORM = "1"; WITCHFINDER_VERSION = "1.16"; WITCHFINDER_SIM_DISTANCE = "8" } },
+    @{ Name = "smoke-37-bedrock-114-legacy"; Delay = 1800; Env = @{ WITCHFINDER_PLATFORM = "1"; WITCHFINDER_VERSION = "1.14"; WITCHFINDER_SIM_DISTANCE = "8" } },
+    # Java version groups (26.4 is the default; 26.3 and 1.21.5 old groups).
+    @{ Name = "smoke-38-java-263-done"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_VERSION = "26.3"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1" } },
+    @{ Name = "smoke-39-java-1215-idle"; Delay = 1800; Env = @{ WITCHFINDER_VERSION = "1.21.5" } },
+    # Custom centre/radius: single block at the known hit -> 1 region, 1 hit.
+    @{ Name = "smoke-40-center-radius-known"; Delay = 8000; Timeout = 40000; Slow = $true; Env = @{ WITCHFINDER_CENTER_X = "15008"; WITCHFINDER_CENTER_Z = "-2784"; WITCHFINDER_RADIUS = "0"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1" } },
+    # Over-limit input: Java radius 30,000,001 must be rejected in the UI.
+    @{ Name = "smoke-41-invalid-radius"; Delay = 1800; Env = @{ WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "30000001" } },
+    # Bedrock dark coverage result (D=8 small square).
+    @{ Name = "smoke-42-dark-bedrock-done"; Delay = 8000; Timeout = 40000; Slow = $true; Env = @{ WITCHFINDER_DARK = "1"; WITCHFINDER_PLATFORM = "1"; WITCHFINDER_SIM_DISTANCE = "8"; WITCHFINDER_SEED = "12345"; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_AUTOSTART = "1" } }
 )
 foreach ($s in $scenarios) {
     if (-not $s.ContainsKey("Env")) { $s["Env"] = @{} }
     if (-not $s["Env"].ContainsKey("WITCHFINDER_DARK")) { $s["Env"]["WITCHFINDER_DARK"] = "0" }
     if (-not $s["Env"].ContainsKey("WITCHFINDER_LOCALE")) { $s["Env"]["WITCHFINDER_LOCALE"] = "zh_CN" }
+    if (-not $s["Env"].ContainsKey("WITCHFINDER_RESET_SETTINGS")) { $s["Env"]["WITCHFINDER_RESET_SETTINGS"] = "1" }
     if (-not $s.ContainsKey("Timeout")) { $s["Timeout"] = 30000 }
     if (-not $s.ContainsKey("Width")) { $s["Width"] = 1280 }
     if (-not $s.ContainsKey("Height")) { $s["Height"] = 860 }
@@ -179,7 +202,7 @@ function Get-PngInfo {
 }
 
 # ---- preconditions ----------------------------------------------------------
-Write-Host "== WitchFinder v0.2 env-driven UI smoke =="
+Write-Host "== WitchFinder v0.3 env-driven UI smoke =="
 Write-Host "[INFO] app=$exe"
 Write-Host "[INFO] out=$OutDir; scenarios=$($selected.Count); skipSlow=$SkipSlow"
 Check (Test-Path -LiteralPath (Join-Path $AppDir "WitchFinder\qmldir")) "runtime has WitchFinder/qmldir next to exe"
@@ -268,9 +291,16 @@ try {
     }
 } finally {
     Clear-Hooks
-    Set-RegValue -SubKey "ui" -Name "theme" -Value $prevTheme
-    Set-RegValue -SubKey "ui" -Name "language" -Value $prevLanguage
-    Set-RegValue -SubKey "preview" -Name "gpuEnabled" -Value $prevGpu
+    if (Test-Path -LiteralPath $regRoot) { Remove-Item -LiteralPath $regRoot -Recurse -Force }
+    if ($hadReg -and (Test-Path -LiteralPath $regBackup)) {
+        $prevEap = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
+        & reg.exe import $regBackup 2>&1 | Out-Null
+        $importRc = $LASTEXITCODE
+        $ErrorActionPreference = $prevEap
+        if ($importRc -ne 0) { Write-Host "[WARN] failed to restore QSettings backup $regBackup" -ForegroundColor Yellow }
+    }
+    if (Test-Path -LiteralPath $regBackup) { Remove-Item -LiteralPath $regBackup -Force }
 }
 
 # ---- cross-scenario checks --------------------------------------------------

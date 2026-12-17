@@ -20,12 +20,24 @@
       <translation>Stopping</translation>
     </message>
     <message>
+      <source>正在计算覆盖方案…</source>
+      <translation>Computing coverage plan…</translation>
+    </message>
+    <message>
       <source>正在搜索</source>
       <translation>Searching</translation>
     </message>
     <message>
       <source>完成</source>
       <translation>Done</translation>
+    </message>
+    <message>
+      <source>覆盖 %1 座</source>
+      <translation>Covered %1</translation>
+    </message>
+    <message>
+      <source>无覆盖方案</source>
+      <translation>No coverage plan</translation>
     </message>
     <message>
       <source> 个结果</source>
@@ -116,8 +128,8 @@
       <translation>Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版的离线桌面工具：在固定范围内筛选估算 Y 较低的女巫小屋候选，查看坐标并一键复制 /tp 命令。当前 v0.2 为预览版：估算 Y 是近似值，不是官方精确生成结果。</source>
-      <translation>An offline desktop tool for Minecraft Java: screen witch hut candidates with lower estimated Y within a fixed range, view their coordinates, and copy the /tp command with one click. The current v0.2 is a preview: estimated Y is an approximation, not the official exact generation result.</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选估算 Y 较低的女巫小屋候选；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.3 为预览版：估算 Y 与覆盖模型都是近似值，不是官方精确结果。</source>
+      <translation>An offline desktop tool for Minecraft Java Edition and Bedrock Edition: Java supports multiple version groups and screens witch hut candidates with lower estimated Y; Bedrock solves for the AFK center covering the most huts using spawn shell coverage. Supports an adjustable center and radius, a real biome-colored map, and one-click copying of the /tp command. The current v0.3 is a preview: estimated Y and the coverage model are approximations, not official exact results.</translation>
     </message>
     <message>
       <source>版本</source>
@@ -136,8 +148,16 @@
       <translation>Algorithm reference</translation>
     </message>
     <message>
-      <source>cubiomes（MIT，独立移植；不包含 Mojang 代码）</source>
-      <translation>cubiomes (MIT, independent port; no Mojang code)</translation>
+      <source>cubiomes 与 cubiomes-bedrock（MIT，独立移植；不包含 Mojang 代码）</source>
+      <translation>cubiomes and cubiomes-bedrock (MIT, independent port; does not include Mojang code)</translation>
+    </message>
+    <message>
+      <source>版本与地图</source>
+      <translation>Versions and map</translation>
+    </message>
+    <message>
+      <source>Java / Bedrock 多版本组；群系地图按 y=63 真实群系采样（0.14–0.16 为近似）</source>
+      <translation>Java / Bedrock multi-version groups; biome map samples real biomes at y=63 (0.14–0.16 approximate)</translation>
     </message>
     <message>
       <source>界面来源</source>
@@ -152,8 +172,8 @@
       <translation>Project repository</translation>
     </message>
     <message>
-      <source>致谢：cubiomes（Cubitect，MIT）；SlimeFinder 界面与图标（同一作者）。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。</source>
-      <translation>Credits: cubiomes (Cubitect, MIT); SlimeFinder UI and icons (same author). This tool is not affiliated with Mojang / Microsoft; Minecraft is a trademark of Mojang Studios. Checking for updates only accesses GitHub Releases; all other features run offline.</translation>
+      <source>致谢：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；SlimeFinder 界面与图标（同一作者）。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。</source>
+      <translation>Credits: cubiomes / cubiomes-bedrock (Cubitect and other upstream authors, MIT); SlimeFinder UI and icons (same author). This tool is not affiliated with Mojang / Microsoft; Minecraft is a trademark of Mojang Studios. Checking for updates only accesses GitHub Releases; all other features run offline.</translation>
     </message>
     <message>
       <source>进度</source>
@@ -174,6 +194,14 @@
     <message>
       <source>收起（Ctrl+`）</source>
       <translation>Collapse (Ctrl+`)</translation>
+    </message>
+    <message>
+      <source>正在计算最佳覆盖方案…</source>
+      <translation>Computing best coverage plan…</translation>
+    </message>
+    <message>
+      <source>已找到 %1 座小屋</source>
+      <translation>Found %1 hut(s)</translation>
     </message>
     <message>
       <source>已扫描</source>
@@ -252,8 +280,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Only saves the UI preview state; search always uses CPU, so results and speed are unaffected</translation>
     </message>
     <message>
-      <source>v0.2 使用 CPU 多线程搜索；OpenCL 后端尚未移植，GPU 开关不会启用任何 GPU 计算。待准确性里程碑完成后再评估 GPU 加速。</source>
-      <translation>v0.2 uses multi-threaded CPU search; the OpenCL backend has not been ported yet, so the GPU switch does not enable any GPU compute. GPU acceleration will be evaluated after the accuracy milestone is complete.</translation>
+      <source>v0.3 的 Java 与 Bedrock 搜索都使用 CPU 多线程；OpenCL 后端尚未移植，GPU 开关不会启用任何 GPU 计算。待准确性里程碑完成后再评估 GPU 加速。</source>
+      <translation>Both Java and Bedrock searches in v0.3 use multi-threaded CPU; the OpenCL backend has not been ported yet, so the GPU switch will not enable any GPU compute. GPU acceleration will be evaluated after the accuracy milestone is complete.</translation>
     </message>
     <message>
       <source>逻辑核心</source>
@@ -336,8 +364,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Help and quick start</translation>
     </message>
     <message>
-      <source>第一次使用 WitchFinder？三步找到低 Y 女巫小屋候选</source>
-      <translation>First time using WitchFinder? Find low-Y witch hut candidates in three steps</translation>
+      <source>第一次使用 WitchFinder？三步找到女巫小屋候选或 Bedrock 覆盖方案</source>
+      <translation>First time using WitchFinder? Find witch hut candidates or a Bedrock coverage plan in four steps</translation>
     </message>
     <message>
       <source>Esc / 点击遮罩关闭</source>
@@ -348,48 +376,60 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Quick start</translation>
     </message>
     <message>
-      <source>① 在「搜索工作台」填写世界种子（例如 -143551518615525778），然后点击「开始搜索」。</source>
-      <translation>① Enter the world seed in “Search workbench” (e.g. -143551518615525778), then click “Start search”.</translation>
+      <source>① 在「搜索设置」选择平台（Java / 基岩版）与游戏版本；平台切换后版本列表与默认版本会自动切换。</source>
+      <translation>① In “Search settings”, choose the platform (Java / Bedrock Edition) and game version; switching platforms automatically switches the version list and default version.</translation>
     </message>
     <message>
-      <source>② 等待进度到 100%；运行中可以点击「取消」，已经找到的结果会保留。</source>
-      <translation>② Wait for progress to reach 100%; you can click “Cancel” while it runs, and results already found will be kept.</translation>
+      <source>② 填写世界种子（例如 -143551518615525778），在「搜索范围」设置中心 X / Z 与半径 R；超出世界边界 ±29,999,984 的部分会自动裁剪。</source>
+      <translation>② Enter the world seed (e.g. -143551518615525778), then set center X / Z and radius R in “Search range”; parts beyond the world border ±29,999,984 are clipped automatically.</translation>
     </message>
     <message>
-      <source>③ 在「结果」中点击任意一行即可复制 /tp 命令；选中行后，地图会高亮对应的命中点。</source>
-      <translation>③ Click any row in “Results” to copy the /tp command; selecting a row highlights the matching hit on the map.</translation>
+      <source>③ 点击「开始搜索」：Java 按估算 Y 筛选低 Y 候选；Bedrock 在「Bedrock 覆盖搜索」中设置模拟距离，求解覆盖最多小屋的 AFK 中心。</source>
+      <translation>③ Click “Start search”: Java screens low-Y candidates by estimated Y; for Bedrock, set the simulation distance in “Bedrock coverage” to solve for the AFK center covering the most huts.</translation>
     </message>
     <message>
-      <source>当前版本（v0.2）提供什么</source>
-      <translation>What the current version (v0.2) offers</translation>
+      <source>④ 结果中点击任意一行可复制 /tp（Bedrock 的 Y 使用 ~）；选中行后地图会高亮命中 / 覆盖小屋，也可用「验证候选」查看验证入口（规划中）。</source>
+      <translation>④ Click any row in the results to copy /tp (Bedrock uses ~ for Y); selecting a row highlights the hit / covered huts on the map, and “Verify candidate” opens the verification entry (planned).</translation>
     </message>
     <message>
-      <source>Minecraft Java 26.3 · 普通世界；搜索范围固定为区域 −512…511（1,048,576 个区域，约 ±262,144 方块）。</source>
-      <translation>Minecraft Java 26.3 · Normal world; the search range is fixed to regions −512…511 (1,048,576 regions, approx. ±262,144 blocks).</translation>
+      <source>当前版本（v0.3）提供什么</source>
+      <translation>What the current version (v0.3) offers</translation>
     </message>
     <message>
-      <source>仅保留估算 Y ≤ −40 的候选，并按「估算 Y 升序 → X 升序 → Z 升序」排列。</source>
-      <translation>Only candidates with estimated Y ≤ −40 are kept and sorted by “estimated Y ascending → X ascending → Z ascending”.</translation>
+      <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组）；仅保留估算 Y ≤ −40 的候选，按「估算 Y 升序 → X 升序 → Z 升序」排列。</source>
+      <translation>Java: multiple official versions grouped by biome-algorithm changes (see the “Search settings” dropdown for the full list and current selection, newest → oldest, defaulting to the newest group); only candidates with estimated Y ≤ −40 are kept, sorted by “estimated Y ascending → X ascending → Z ascending”.</translation>
     </message>
     <message>
-      <source>基岩版、种子列表、农场规划、真实生成验证与 OpenCL 加速目前都是预览/规划中，不会产生结果。</source>
-      <translation>Bedrock, the seed list, farm planning, real generation verification, and OpenCL acceleration are all preview/planned for now and will not produce results.</translation>
+      <source>Bedrock：按群系算法变化分组的多个正式版本（完整列表与当前选择见下拉；0.14–0.16 会标注「近似」）；按 24 格内径的刷怪球壳与模拟距离 D（4–12，默认取游戏默认值 4，可在「Bedrock 覆盖搜索」调整）求解覆盖数量最多的单方案。</source>
+      <translation>Bedrock: multiple official versions grouped by biome-algorithm changes (see the dropdown for the full list and current selection; 0.14–0.16 is marked “Approx.”); uses a spawn shell with a 24-block inner radius and simulation distance D (4–12, defaulting to the game default of 4, adjustable in “Bedrock coverage”) to find the single plan covering the most huts.</translation>
+    </message>
+    <message>
+      <source>搜索范围：中心 X / Z 可调，半径为正方形半边长；Java 上限 30,000,000 格，Bedrock 上限 2,097,152 格，并按世界边界裁剪。有效范围、区域数与区域边界会实时显示。</source>
+      <translation>Search range: center X / Z is adjustable and the radius is half the square's side length; Java's limit is 30,000,000 blocks, Bedrock's limit is 2,097,152 blocks, and the range is clipped to the world border. The effective range, region count, and region bounds update live.</translation>
+    </message>
+    <message>
+      <source>地图：按当前版本、种子与可视范围绘制真实群系颜色（y=63 采样），并显示有效搜索框、区域网格、命中点 / 覆盖球壳、覆盖小屋与群系图例；无种子或群系不可用时保留紫色底图。</source>
+      <translation>Map: draws real biome colors for the current version, seed, and visible range (y=63 sampling), showing the effective search box, region grid, hit points / coverage shell, covered huts, and biome legend; without a seed or when biomes are unavailable, the purple base map remains.</translation>
+    </message>
+    <message>
+      <source>种子列表（批量筛选）、农场规划、真实生成验证、OpenCL 加速与范围预设档位目前仍是预览 / 规划中，不会产生结果。</source>
+      <translation>The seed list (batch filtering), farm planning, real generation verification, OpenCL acceleration, and range presets are still preview / planned and will not produce results.</translation>
     </message>
     <message>
       <source>结果可信度</source>
       <translation>Result reliability</translation>
     </message>
     <message>
-      <source>估算 Y 是按实际朝向的 7×9 或 9×7 footprint，在 cubiomes 等效 26.3 地形噪声下取地表高度并平均（整数截断）。它不是游戏内精确高度，也不含雕刻层、含水层与真实结构生成。</source>
-      <translation>Estimated Y takes the surface height over the 7×9 or 9×7 footprint for the actual orientation under cubiomes-equivalent 26.3 terrain noise and averages it (integer truncation). It is not the exact in-game height, and it does not include carvers, aquifers, or real structure generation.</translation>
+      <source>Java 估算 Y：按实际朝向的 7×9 或 9×7 footprint，在所选版本的 cubiomes 等效地形噪声下取地表高度并平均（整数截断）。它不是游戏内精确高度，也不含雕刻层、含水层与真实结构生成。误差参考（26.4 · 11 个参考点，26.3 旧参考一致）：8 个完全一致、10 个误差 ≤1 格、11 个误差 ≤10 格，最大偏差 −9 格；其他版本组的实际精度请以游戏内验证为准。</source>
+      <translation>Java estimated Y: averages the surface height over the actual orientation's 7×9 or 9×7 footprint under the selected version's cubiomes-equivalent terrain noise (integer truncation). It is not the exact in-game height and does not include carvers, aquifers, or real structure generation. Error reference (26.4 · 11 reference points; consistent with the old 26.3 reference): 8 match exactly, 10 are within ≤1 block, 11 are within ≤10 blocks, and the largest deviation is −9 blocks; for the actual accuracy of other version groups, verify in-game.</translation>
     </message>
     <message>
-      <source>11 个参考点中 8 个完全一致、10 个误差 ≤1 格、11 个误差 ≤10 格；第 11 点偏差 −9 格。已知种子 -143551518615525778 的估算 Y 为 −55，公开参考约 −54。</source>
-      <translation>Of 11 reference points, 8 match exactly, 10 are within ≤1 block, and 11 are within ≤10 blocks; point 11 deviates by −9 blocks. Known seed -143551518615525778 has estimated Y of −55, versus a public reference of about −54.</translation>
+      <source>Bedrock 覆盖：按水平欧氏距离的球壳几何模型估算（内半径 24 格）。现代模型（1.16–1.17.41 起，1.16 早期为近似）：D = 4 时 24–44 格、D &gt; 4 时 24–128 格并附加区块 taxicab ≤ D−1；旧版模型（0.14–1.14 组）：约 24–54 格并忽略模拟距离。不模拟真实刷怪，也未建模 1.20.50 之前的 96 格边界行为，不估算 Y。</source>
+      <translation>Bedrock coverage: estimated with a geometric shell model using horizontal Euclidean distance (inner radius 24 blocks). Modern model (1.16–1.17.41 onward; early 1.16 approximate): at D = 4, 24–44 blocks; at D &gt; 4, 24–128 blocks plus chunk taxicab ≤ D−1; legacy model (0.14–1.14 groups): about 24–54 blocks, ignoring simulation distance. Does not simulate actual spawning, does not model the pre-1.20.50 96-block boundary behavior, and does not estimate Y.</translation>
     </message>
     <message>
-      <source>结果仅用于筛选候选，不保证进游戏一定生成；建议进游戏确认。</source>
-      <translation>Results are for candidate screening only and do not guarantee in-game generation; verify in-game.</translation>
+      <source>0.14–0.16 版本组的群系上色与生成按上游 1.0 近似；Bedrock 的覆盖结果与 Java 的估算 Y 都只是筛选依据，建议进游戏验证。</source>
+      <translation>The 0.14–0.16 version groups use an upstream 1.0 approximation for biome colors and generation; Bedrock coverage results and Java estimated Y are only screening aids; verify in-game.</translation>
     </message>
     <message>
       <source>离线与隐私</source>
@@ -400,20 +440,36 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>No telemetry is collected and no network search is performed. GitHub Releases is accessed only when you click “Check for updates”.</translation>
     </message>
     <message>
-      <source>更完整的公式与误差说明见「低 Y 筛选 → 条件说明」；快捷键：F11 全屏、Ctrl+` 活动栏、Esc 关闭弹层。</source>
-      <translation>For the full formula and error notes, see “Low-Y filter → Condition details”. Shortcuts: F11 fullscreen, Ctrl+` activity dock, Esc close overlays.</translation>
+      <source>更完整的公式与规则说明见「条件说明 / 规则说明」；快捷键：F11 全屏、Ctrl+` 活动栏、Esc 关闭弹层。</source>
+      <translation>For complete formulas and rules, see “Condition details / Rule details”. Shortcuts: F11 fullscreen, Ctrl+` activity dock, Esc close overlays.</translation>
+    </message>
+    <message>
+      <source>Bedrock 覆盖规则</source>
+      <translation>Bedrock coverage rules</translation>
     </message>
     <message>
       <source>低 Y 条件说明</source>
       <translation>Low-Y condition details</translation>
     </message>
     <message>
-      <source>v0.2 的全部筛选条件与「估算 Y」的含义</source>
-      <translation>All v0.2 filter conditions and what “estimated Y” means</translation>
+      <source>刷怪球壳覆盖模型、模拟距离与版本差异</source>
+      <translation>Spawn shell coverage model, simulation distance, and version differences</translation>
+    </message>
+    <message>
+      <source>Java 低 Y 筛选条件与「估算 Y」的含义</source>
+      <translation>Java low-Y filter conditions and what “estimated Y” means</translation>
+    </message>
+    <message>
+      <source>覆盖结果基于几何模型，请进游戏验证</source>
+      <translation>Coverage results use a geometric model; verify in-game</translation>
     </message>
     <message>
       <source>估算结果仅供筛选参考，请进游戏确认</source>
       <translation>Estimates are for screening only; verify in-game</translation>
+    </message>
+    <message>
+      <source>当前球壳</source>
+      <translation>Current shell</translation>
     </message>
     <message>
       <source>当前门槛</source>
@@ -424,28 +480,32 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Estimated Y ≤ </translation>
     </message>
     <message>
-      <source>固定条件</source>
-      <translation>Fixed condition</translation>
+      <source>当前有效范围：</source>
+      <translation>Current effective range: </translation>
+    </message>
+    <message>
+      <source>（单位：格；超出世界边界 ±29,999,984 的部分会裁剪）</source>
+      <translation> (blocks; parts beyond the world border ±29,999,984 are clipped)</translation>
     </message>
     <message>
       <source>当前公式（近似）</source>
       <translation>Current formula (approximate)</translation>
     </message>
     <message>
-      <source>先用 cubiomes 26.3 等效算法求每个区域的女巫小屋候选原点，并检查群系是否为沼泽（群系门）。</source>
-      <translation>First, use the cubiomes-equivalent 26.3 algorithm to find the witch hut candidate origin for each region, and check whether the biome is swamp (biome gate).</translation>
+      <source>先用所选版本的 cubiomes 等效算法求每个区域的女巫小屋候选原点，并检查群系是否为沼泽（群系门）。不同版本组对应各自的群系 / 群系算法。</source>
+      <translation>First, use the selected version's cubiomes-equivalent algorithm to find the witch hut candidate origin for each region and check whether the biome is swamp (biome gate). Different version groups have their own biomes / biome algorithms.</translation>
     </message>
     <message>
       <source>按朝向取 footprint：南 / 北 → 7×9，东 / 西 → 9×7（X×Z，共 63 列）。</source>
       <translation>Take the footprint by orientation: south / north → 7×9, east / west → 9×7 (X×Z, 63 columns total).</translation>
     </message>
     <message>
-      <source>对 footprint 的 63 列取 cubiomes 等效 26.3 地形噪声的地表高度，求和后整数除以 63（向零取整），得到「估算 Y」。</source>
-      <translation>Sample the surface height for all 63 footprint columns from cubiomes-equivalent 26.3 terrain noise, sum them, then integer-divide by 63 (truncating toward zero) to get “estimated Y”.</translation>
+      <source>对 footprint 的 63 列取所选版本 cubiomes 等效地形噪声的地表高度，求和后整数除以 63（向零取整），得到「估算 Y」。</source>
+      <translation>For the footprint's 63 columns, sample the surface height from the selected version's cubiomes-equivalent terrain noise, sum them, then integer-divide by 63 (truncating toward zero) to get “estimated Y”.</translation>
     </message>
     <message>
-      <source>只保留估算 Y ≤ −40 的候选，并按估算 Y 升序、再按 X 与 Z 升序输出。</source>
-      <translation>Keep only candidates with estimated Y ≤ −40, and output them by estimated Y ascending, then X and Z ascending.</translation>
+      <source>只保留估算 Y ≤ −40 的候选，并按估算 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。</source>
+      <translation>Keep only candidates with estimated Y ≤ −40 and output them by estimated Y ascending, then X and Z ascending. “Center dist” is the horizontal distance from the hut to the search center (center X, center Z).</translation>
     </message>
     <message>
       <source>不包含什么</source>
@@ -460,44 +520,108 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Candidates are not guaranteed to generate in-game, and not all possible huts are guaranteed to be found. Treat this as a candidate screening tool and verify in-game.</translation>
     </message>
     <message>
-      <source>误差实测（11 个参考点）</source>
-      <translation>Measured error (11 reference points)</translation>
+      <source>误差参考（26.4 · 11 个参考点）</source>
+      <translation>Error reference (26.4 · 11 reference points)</translation>
     </message>
     <message>
-      <source>8/11 完全一致 · 10/11 误差 ≤1 格 · 11/11 误差 ≤10 格；平均绝对偏差 1.0 格，最大偏差为第 11 点的 −9 格。</source>
-      <translation>8/11 exact · 10/11 within ≤1 block · 11/11 within ≤10 blocks; mean absolute deviation 1.0 block, largest deviation −9 blocks at point 11.</translation>
+      <source>26.4 复测：8/11 完全一致 · 10/11 误差 ≤1 格 · 11/11 误差 ≤10 格；平均绝对偏差 1.0 格，最大偏差为第 11 点的 −9 格（与 26.3 旧参考结果一致）。</source>
+      <translation>26.4 re-test: 8/11 exact · 10/11 within ≤1 block · 11/11 within ≤10 blocks; mean absolute deviation 1.0 block, largest deviation −9 blocks at point 11 (consistent with the old 26.3 reference results).</translation>
     </message>
     <message>
       <source>已知种子 -143551518615525778 的 (15008, -2784)：估算 Y −55，公开参考约 −54（偏差 −1）。</source>
       <translation>Known seed -143551518615525778 at (15008, -2784): estimated Y −55, public reference about −54 (deviation −1).</translation>
     </message>
     <message>
-      <source>11 个参考点分布在全图；当前固定范围约 ±262,144 格，只覆盖其中的第 2 点。</source>
-      <translation>The 11 reference points span the full map; the current fixed range of about ±262,144 blocks covers only point 2.</translation>
+      <source>参考点分布在全图；搜索范围已可调，默认中心 (0, 0)、半径 262,144 格，只覆盖其中的第 2 点。其他版本组沿用同一套 footprint 估算方法，精度可能不同，请进游戏确认。</source>
+      <translation>The reference points span the full map; the search range is now adjustable, and the default center (0, 0) with radius 262,144 blocks covers only point 2. Other version groups use the same footprint estimation method; accuracy may differ, so verify in-game.</translation>
     </message>
     <message>
       <source>规划中（当前不参与筛选）</source>
       <translation>Planned (not currently used for filtering)</translation>
     </message>
     <message>
-      <source>真实生成验证（官方 26.3 oracle）：规划中，结果表中的「验证」目前只标记为「估算」。</source>
-      <translation>Real generation verification (official 26.3 oracle): planned; the “Verify” column in the results table currently shows only “Estimated”.</translation>
+      <source>真实生成验证（官方 oracle）：规划中，结果表中的「验证」目前只标记为「估算」。</source>
+      <translation>Real generation verification (official oracle): planned; the “Verify” column in the results table currently shows only “Estimated”.</translation>
     </message>
     <message>
       <source>可建农场评分、覆盖率与 AFK 挂机点：规划中，结果表中的「农场」列目前显示为「—」。</source>
       <translation>Farm feasibility score, coverage, and AFK spots: planned; the “Farm” column in the results table currently shows “—”.</translation>
     </message>
     <message>
-      <source>估算 Y</source>
-      <translation>Estimated Y</translation>
+      <source>覆盖模型（几何近似）</source>
+      <translation>Coverage model (geometric approximation)</translation>
+    </message>
+    <message>
+      <source>以建议 AFK 中心为原点，统计水平欧氏距离 d 满足「内半径 24 格 &lt; d ≤ 外半径」且通过区块限制的沼泽小屋结构原点数量；只输出覆盖数量最多的一个 AFK 中心方案。</source>
+      <translation>Using the suggested AFK center as the origin, count swamp hut structure origins whose horizontal Euclidean distance d satisfies “inner radius 24 blocks &lt; d ≤ outer radius” and that pass the chunk limit; output only the single AFK center plan covering the most huts.</translation>
+    </message>
+    <message>
+      <source>现代模型（1.16–1.17.41 起，1.16 早期按近似处理）：模拟距离 D = 4 时外半径为 44 格、无额外区块限制；D &gt; 4 时外半径为 128 格，并要求玩家与小屋所在区块的 taxicab 距离 ≤ D−1。</source>
+      <translation>Modern model (1.16–1.17.41 onward; early 1.16 treated as approximate): at simulation distance D = 4, the outer radius is 44 blocks with no extra chunk limit; at D &gt; 4, the outer radius is 128 blocks, and the taxicab distance between the player's chunk and the hut's chunk must be ≤ D−1.</translation>
+    </message>
+    <message>
+      <source>旧版模型（0.14–1.14 等早期版本组）：球壳约 24–54 格、忽略模拟距离；1.16–1.17.41 组起已随模拟距离变化（1.16.100 起），1.16 早期为近似。</source>
+      <translation>Legacy model (early version groups such as 0.14–1.14): a shell of about 24–54 blocks, ignoring simulation distance; from the 1.16–1.17.41 group onward it varies with simulation distance (from 1.16.100), while early 1.16 is approximate.</translation>
+    </message>
+    <message>
+      <source>结果给出覆盖数、建议 AFK 中心、覆盖小屋列表（按距离升序）、扫到的沼泽小屋总数与球壳参数；不估算 Y，/tp 命令的 Y 使用 ~ 以保持当前高度。</source>
+      <translation>Results give the coverage count, suggested AFK center, covered hut list (in ascending distance order), total swamp huts scanned, and shell parameters; Y is not estimated, and the /tp command uses ~ for Y to keep the current height.</translation>
+    </message>
+    <message>
+      <source>版本与近似</source>
+      <translation>Versions and approximations</translation>
+    </message>
+    <message>
+      <source>版本按群系算法变化分组；模拟距离 D 的取值范围为 4–12（默认取游戏默认值 4），修改 D 或版本会清空当前结果。</source>
+      <translation>Versions are grouped by biome algorithm changes; simulation distance D spans 4–12 (defaults to the game's default of 4); changing D or the version clears current results.</translation>
+    </message>
+    <message>
+      <source>0.14–0.16 版本组的群系上色与生成按上游 1.0 近似（界面会标注「近似」）；旧版球壳（0.14–1.14 等早期组）仅以 24–54 格近似，忽略模拟距离。</source>
+      <translation>The 0.14–0.16 version groups use an upstream 1.0 approximation for biome colors and generation (the UI marks them “Approx.”); legacy shells (early groups such as 0.14–1.14) are only approximated as 24–54 blocks and ignore simulation distance.</translation>
+    </message>
+    <message>
+      <source>不包含什么 / 规划中</source>
+      <translation>Not included / Planned</translation>
+    </message>
+    <message>
+      <source>不模拟真实刷怪、生物上限、洞穴层、基岩层或玩家可达性，也未建模 1.20.50 之前的 96 格边界行为与结构碰撞；不是官方精确结果。</source>
+      <translation>Does not simulate actual spawning, mob caps, cave layers, bedrock layers, or player reachability; it also does not model the pre-1.20.50 96-block boundary behavior or structure collision. Not an official exact result.</translation>
+    </message>
+    <message>
+      <source>真实生成验证、可建农场评分与覆盖率（含平台 / 挂机安全点）仍为规划中；覆盖方案仅用于筛选 AFK 中心候选，建议进游戏验证。</source>
+      <translation>Real generation verification, farm feasibility score, and coverage rate (including platform / AFK safe spots) remain planned; coverage plans are only for screening AFK center candidates; verify in-game.</translation>
+    </message>
+    <message>
+      <source>距 AFK</source>
+      <translation>AFK dist</translation>
+    </message>
+    <message>
+      <source> 格</source>
+      <translation> blocks</translation>
+    </message>
+    <message>
+      <source>AFK 中心</source>
+      <translation>AFK center</translation>
+    </message>
+    <message>
+      <source>覆盖</source>
+      <translation>Covered</translation>
+    </message>
+    <message>
+      <source> 座</source>
+      <translation> hut(s)</translation>
+    </message>
+    <message>
+      <source>缩放</source>
+      <translation>Zoom</translation>
     </message>
     <message>
       <source>区域</source>
       <translation>Region</translation>
     </message>
     <message>
-      <source>缩放</source>
-      <translation>Zoom</translation>
+      <source>估算 Y</source>
+      <translation>Estimated Y</translation>
     </message>
     <message>
       <source>农场规划模式 · 不显示低 Y 命中</source>
@@ -508,16 +632,20 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Scanning…</translation>
     </message>
     <message>
-      <source>开始搜索后，命中点会显示在这里</source>
-      <translation>Hits will appear here after you start a search</translation>
+      <source>开始搜索后，标记会显示在这里</source>
+      <translation>Markers will appear here after you start a search</translation>
     </message>
     <message>
       <source>请先填写世界种子，再显示地图</source>
       <translation>Enter the world seed first to show the map</translation>
     </message>
     <message>
-      <source>地图会显示固定搜索范围、区域网格与命中的小屋候选；填写种子后即可预览。</source>
-      <translation>The map shows the fixed search range, region grid, and matching hut candidates; enter a seed to preview.</translation>
+      <source>地图会按当前版本绘制真实群系颜色，并显示有效搜索范围、区域网格与命中 / 覆盖标记。</source>
+      <translation>The map draws real biome colors for the current version and shows the effective search range, region grid, and hit / coverage markers.</translation>
+    </message>
+    <message>
+      <source>聚焦覆盖方案</source>
+      <translation>Focus coverage plan</translation>
     </message>
     <message>
       <source>聚焦命中</source>
@@ -536,24 +664,60 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>More options</translation>
     </message>
     <message>
-      <source>更多版本、世界类型与精度设置（规划中）</source>
-      <translation>More versions, world types, and precision settings (planned)</translation>
+      <source>平台、版本与搜索范围之外的设置（其余规划中）</source>
+      <translation>Settings beyond platform, version, and search range (all others planned)</translation>
     </message>
     <message>
-      <source>当前实际搜索：Java 26.3 · 普通世界 · 区域 −512…511 · 估算 Y ≤ −40</source>
-      <translation>Current search: Java 26.3 · Normal world · regions −512…511 · estimated Y ≤ −40</translation>
+      <source>当前实际搜索：</source>
+      <translation>Current search: </translation>
     </message>
     <message>
-      <source>以下选项在当前版本固定或尚未接入，修改它们不会改变实际搜索行为。</source>
-      <translation>The following options are fixed or not yet integrated in this version; changing them will not affect actual search behavior.</translation>
+      <source>球壳覆盖搜索</source>
+      <translation>Shell search</translation>
+    </message>
+    <message>
+      <source>平台、游戏版本与搜索范围已在「搜索设置 / 搜索范围」中开放；下列其余选项仍固定或尚未接入，修改它们不会改变实际搜索行为。</source>
+      <translation>Platform, game version, and search range are now available in “Search settings / Search range”; the remaining options below are still fixed or not integrated, and changing them will not affect actual search behavior.</translation>
     </message>
     <message>
       <source>游戏版本</source>
       <translation>Game version</translation>
     </message>
     <message>
-      <source>仅支持 Java 26.3；1.18.x / 1.19.x–26.2 等更多版本规划中</source>
-      <translation>Java 26.3 only; more versions such as 1.18.x / 1.19.x–26.2 are planned</translation>
+      <source>已在「搜索设置」按平台分组可选；更多版本随上游更新补充</source>
+      <translation>Selectable by platform in “Search settings”; more versions will be added with upstream updates</translation>
+    </message>
+    <message>
+      <source>可选</source>
+      <translation>Selectable</translation>
+    </message>
+    <message>
+      <source>平台</source>
+      <translation>Platform</translation>
+    </message>
+    <message>
+      <source>基岩版</source>
+      <translation>Bedrock Edition</translation>
+    </message>
+    <message>
+      <source>Java 低 Y 估算与 Bedrock 球壳覆盖均可搜索</source>
+      <translation>Java low-Y estimates and Bedrock shell coverage are both searchable</translation>
+    </message>
+    <message>
+      <source>搜索范围</source>
+      <translation>Search range</translation>
+    </message>
+    <message>
+      <source>自定义中心 + 半径</source>
+      <translation>Custom center + radius</translation>
+    </message>
+    <message>
+      <source>中心 X/Z 与半径 R 可调（已按世界边界裁剪）；快捷范围预设规划中</source>
+      <translation>Center X/Z and radius R are adjustable (clipped to the world border); quick range presets are planned</translation>
+    </message>
+    <message>
+      <source>可调</source>
+      <translation>Adjustable</translation>
     </message>
     <message>
       <source>世界类型</source>
@@ -568,16 +732,32 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Large biomes and single-swamp-biome worlds are planned</translation>
     </message>
     <message>
+      <source>规划中</source>
+      <translation>Planned</translation>
+    </message>
+    <message>
       <source>精度模式</source>
       <translation>Precision mode</translation>
+    </message>
+    <message>
+      <source>球壳覆盖模型</source>
+      <translation>Shell coverage model</translation>
     </message>
     <message>
       <source>地形估算</source>
       <translation>Terrain estimate</translation>
     </message>
     <message>
-      <source>真实生成精确验证规划中；当前全部结果为估算</source>
-      <translation>Exact real generation verification is planned; all current results are estimates</translation>
+      <source>真实生成验证规划中；当前结果均为估算 / 几何近似</source>
+      <translation>Real generation verification is planned; all current results are estimates / geometric approximations</translation>
+    </message>
+    <message>
+      <source>模型</source>
+      <translation>Model</translation>
+    </message>
+    <message>
+      <source>估算</source>
+      <translation>Estimated</translation>
     </message>
     <message>
       <source>线程数</source>
@@ -596,40 +776,24 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>; custom thread count is planned</translation>
     </message>
     <message>
-      <source>范围预设</source>
-      <translation>Range preset</translation>
-    </message>
-    <message>
-      <source>区域 −512…511</source>
-      <translation>Regions −512…511</translation>
-    </message>
-    <message>
-      <source>附近 / 局部 / 全局 / 世界预设规划中；v0.2 固定为当前范围</source>
-      <translation>Nearby / Local / Global / World presets are planned; v0.2 is fixed to the current range</translation>
+      <source>自动</source>
+      <translation>Auto</translation>
     </message>
     <message>
       <source>最大结果数</source>
       <translation>Max results</translation>
     </message>
     <message>
+      <source>最佳单方案</source>
+      <translation>Best single plan</translation>
+    </message>
+    <message>
       <source>全部</source>
       <translation>All</translation>
     </message>
     <message>
-      <source>限制返回数量规划中</source>
-      <translation>Limiting the number of returned results is planned</translation>
-    </message>
-    <message>
-      <source>平台</source>
-      <translation>Platform</translation>
-    </message>
-    <message>
-      <source>基岩版搜索将在后续版本接入（界面预览）</source>
-      <translation>Bedrock search will be added in a later version (UI preview)</translation>
-    </message>
-    <message>
-      <source>规划中</source>
-      <translation>Planned</translation>
+      <source>限制返回数量规划中；Bedrock 始终只输出覆盖最多的一座方案</source>
+      <translation>Result limit is planned; Bedrock always outputs only the single plan covering the most huts</translation>
     </message>
     <message>
       <source>仅从 GitHub Releases 获取更新</source>
@@ -724,8 +888,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Verify candidate</translation>
     </message>
     <message>
-      <source>真实生成验证 · 规划中</source>
-      <translation>Real generation verification · Planned</translation>
+      <source>Java 低 Y 候选 · 真实生成验证 · 规划中</source>
+      <translation>Java low-Y candidates · Real generation verification · Planned</translation>
     </message>
     <message>
       <source>开始验证（规划中）</source>
@@ -768,8 +932,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Verification is not integrated yet (planned)</translation>
     </message>
     <message>
-      <source>v0.2 只提供估算 Y 与群系门 / 地形估算；官方 26.3 oracle 真实生成验证尚未接入。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。</source>
-      <translation>v0.2 provides only estimated Y and biome gate / terrain estimates; real generation verification with the official 26.3 oracle is not integrated yet. This form is a UI preview only; “Start verification” will not run any computations or change results.</translation>
+      <source>v0.3 的 Java 结果仍只提供估算 Y 与群系门 / 地形估算；官方生成 oracle 的真实生成验证尚未接入（Bedrock 的覆盖结果同样是几何模型，不估算 Y）。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。</source>
+      <translation>v0.3 Java results still provide only estimated Y and biome gate / terrain estimates; real generation verification with the official generation oracle is not integrated yet (Bedrock coverage results are also a geometric model and do not estimate Y). This form is a UI preview only; “Start verification” will not run calculations or modify results.</translation>
     </message>
     <message>
       <source>接入后将检查</source>
@@ -780,20 +944,44 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Whether the candidate origin belongs to the region, whether the biome gate passes, the real footprint height after carvers and aquifers, and whether the structure pieces can actually generate.</translation>
     </message>
     <message>
-      <source>验证结果会与本页的估算 Y 并列展示；在此之前，结果表中的「验证」列仅表示「估算」。</source>
-      <translation>Verification results will be shown alongside the estimated Y on this page; until then, the “Verify” column in the results table only indicates “Estimated”.</translation>
+      <source>验证会按当前所选版本组进行；验证结果将与本页的估算 Y 并列展示；在此之前，结果表中的「验证」列仅表示「估算」。</source>
+      <translation>Verification will use the currently selected version group; verification results will be shown alongside the estimated Y on this page; until then, the “Verify” column in the results table only indicates “Estimated”.</translation>
+    </message>
+    <message>
+      <source>近似</source>
+      <translation>Approx.</translation>
     </message>
     <message>
       <source>已复制 /tp</source>
       <translation>Copied /tp</translation>
     </message>
     <message>
-      <source>范围预设规划中</source>
-      <translation>Range presets are planned</translation>
+      <source>已复制 AFK 中心 /tp</source>
+      <translation>Copied AFK center /tp</translation>
     </message>
     <message>
-      <source>v0.2 固定为区域 −512…511</source>
-      <translation>v0.2 is fixed to regions −512…511</translation>
+      <source>中心坐标无效：请输入整数方块坐标（X / Z）。</source>
+      <translation>Invalid center: enter integer block coordinates (X / Z).</translation>
+    </message>
+    <message>
+      <source>中心超出世界边界：X、Z 必须在 ±29,999,984 以内。</source>
+      <translation>Center outside the world border: X and Z must be within ±29,999,984.</translation>
+    </message>
+    <message>
+      <source>半径无效：请输入非负整数（单位：格）。</source>
+      <translation>Invalid radius: enter a non-negative integer (blocks).</translation>
+    </message>
+    <message>
+      <source>半径超出当前平台上限：</source>
+      <translation>Radius exceeds the current platform limit: </translation>
+    </message>
+    <message>
+      <source> 格。</source>
+      <translation> blocks.</translation>
+    </message>
+    <message>
+      <source>有效搜索范围为空：请检查中心与半径。</source>
+      <translation>Effective search range is empty: check center and radius.</translation>
     </message>
     <message>
       <source>种子无效：请输入 −2^63 到 2^63−1 之间的整数。</source>
@@ -812,26 +1000,6 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>An error occurred; please try again.</translation>
     </message>
     <message>
-      <source>缺少必要信息</source>
-      <translation>Missing required info</translation>
-    </message>
-    <message>
-      <source>种子无效</source>
-      <translation>Invalid seed</translation>
-    </message>
-    <message>
-      <source>基岩版暂未接入</source>
-      <translation>Bedrock is not available yet</translation>
-    </message>
-    <message>
-      <source>农场规划暂未接入</source>
-      <translation>Farm planning is not available yet</translation>
-    </message>
-    <message>
-      <source>正在搜索…</source>
-      <translation>Searching…</translation>
-    </message>
-    <message>
       <source>正在停止搜索，请稍候…</source>
       <translation>Stopping the search, please wait…</translation>
     </message>
@@ -840,48 +1008,100 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Search in progress · Click “Cancel” to stop early and keep results found so far</translation>
     </message>
     <message>
+      <source>缺少必要信息</source>
+      <translation>Missing required info</translation>
+    </message>
+    <message>
       <source>请先填写世界种子</source>
       <translation>Enter the world seed first</translation>
+    </message>
+    <message>
+      <source>种子无效</source>
+      <translation>Invalid seed</translation>
     </message>
     <message>
       <source>请输入 −2^63 到 2^63−1 之间的整数</source>
       <translation>Enter an integer between −2^63 and 2^63−1</translation>
     </message>
     <message>
-      <source>当前仅支持 Java 26.3</source>
-      <translation>Currently only Java 26.3 is supported</translation>
+      <source>中心无效</source>
+      <translation>Invalid center</translation>
+    </message>
+    <message>
+      <source>请输入整数方块坐标</source>
+      <translation>Enter integer block coordinates</translation>
+    </message>
+    <message>
+      <source>中心超出世界边界</source>
+      <translation>Center outside world border</translation>
+    </message>
+    <message>
+      <source>X、Z 必须在 ±29,999,984 以内</source>
+      <translation>X and Z must be within ±29,999,984</translation>
+    </message>
+    <message>
+      <source>半径无效</source>
+      <translation>Invalid radius</translation>
+    </message>
+    <message>
+      <source>请输入非负整数（格）</source>
+      <translation>Enter a non-negative integer (blocks)</translation>
+    </message>
+    <message>
+      <source>半径超出上限</source>
+      <translation>Radius exceeds limit</translation>
+    </message>
+    <message>
+      <source>当前上限 </source>
+      <translation>Current limit </translation>
+    </message>
+    <message>
+      <source>有效范围为空</source>
+      <translation>Empty effective range</translation>
+    </message>
+    <message>
+      <source>请检查中心与半径</source>
+      <translation>Check center and radius</translation>
+    </message>
+    <message>
+      <source>版本无效</source>
+      <translation>Invalid version</translation>
+    </message>
+    <message>
+      <source>请重新选择版本</source>
+      <translation>Select a version again</translation>
+    </message>
+    <message>
+      <source>农场规划暂未接入</source>
+      <translation>Farm planning is not available yet</translation>
     </message>
     <message>
       <source>点击「低 Y 查找」可返回</source>
       <translation>Click “Low-Y search” to go back</translation>
     </message>
     <message>
-      <source>搜索完成 · 命中 </source>
-      <translation>Search complete · hits: </translation>
+      <source>搜索完成 · 覆盖 %1 座小屋 · 用时 %2</source>
+      <translation>Search complete · covered %1 hut(s) · time %2</translation>
     </message>
     <message>
-      <source> 条 · 用时 </source>
-      <translation> · time </translation>
+      <source>搜索完成 · 未找到可覆盖方案 · 用时 %1</source>
+      <translation>Search complete · no coverage plan found · time %1</translation>
     </message>
     <message>
-      <source>已停止 · 保留 </source>
-      <translation>Stopped · kept </translation>
+      <source>搜索完成 · 命中 %1 条 · 用时 %2</source>
+      <translation>Search complete · hits %1 · time %2</translation>
     </message>
     <message>
-      <source> 条结果</source>
-      <translation> result(s)</translation>
+      <source>已停止 · 未生成覆盖方案</source>
+      <translation>Stopped · no coverage plan generated</translation>
+    </message>
+    <message>
+      <source>已停止 · 保留 %1 条结果</source>
+      <translation>Stopped · kept %1 result(s)</translation>
     </message>
     <message>
       <source>搜索失败 · 请查看错误提示后重试</source>
       <translation>Search failed · check the error message and try again</translation>
-    </message>
-    <message>
-      <source>就绪 · 将扫描 </source>
-      <translation>Ready · will scan </translation>
-    </message>
-    <message>
-      <source> 个区域 · 约 ±262,144 方块</source>
-      <translation> regions · approx. ±262,144 blocks</translation>
     </message>
     <message>
       <source>正在搜索 </source>
@@ -892,6 +1112,22 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>scanned </translation>
     </message>
     <message>
+      <source>点击行复制 /tp（Y 用 ~）</source>
+      <translation>Click a row to copy /tp (Y uses ~)</translation>
+    </message>
+    <message>
+      <source>正在求解最佳覆盖…</source>
+      <translation>Solving best coverage…</translation>
+    </message>
+    <message>
+      <source>查找中…</source>
+      <translation>Finding…</translation>
+    </message>
+    <message>
+      <source>还没有结果</source>
+      <translation>No results yet</translation>
+    </message>
+    <message>
       <source>农场规划 · 预览</source>
       <translation>Farm planning · Preview</translation>
     </message>
@@ -900,44 +1136,72 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Click a row to copy the /tp command</translation>
     </message>
     <message>
-      <source>还没有结果</source>
-      <translation>No results yet</translation>
+      <source>求解中…</source>
+      <translation>Solving…</translation>
     </message>
     <message>
-      <source>基岩版搜索尚未接入（界面预览）</source>
-      <translation>Bedrock search is not integrated yet (UI preview)</translation>
+      <source>小屋 %1 座</source>
+      <translation>Huts: %1</translation>
     </message>
     <message>
-      <source>没有找到估算 Y ≤ -40 的候选</source>
-      <translation>No candidates found with estimated Y ≤ -40</translation>
+      <source>0 座</source>
+      <translation>0 huts</translation>
     </message>
     <message>
-      <source>已停止 · 尚无命中</source>
-      <translation>Stopped · no hits yet</translation>
+      <source> 个</source>
+      <translation> item(s)</translation>
+    </message>
+    <message>
+      <source>范围内没有找到沼泽小屋</source>
+      <translation>No swamp huts in range</translation>
+    </message>
+    <message>
+      <source>没有找到可覆盖的沼泽小屋</source>
+      <translation>No coverable swamp huts</translation>
     </message>
     <message>
       <source>搜索失败</source>
       <translation>Search failed</translation>
     </message>
     <message>
+      <source>开始搜索后，覆盖方案会显示在这里</source>
+      <translation>Start a search to see coverage</translation>
+    </message>
+    <message>
+      <source>没有找到估算 Y ≤ %1 的候选</source>
+      <translation>No hits with est. Y ≤ %1</translation>
+    </message>
+    <message>
+      <source>已停止 · 尚无命中</source>
+      <translation>Stopped · no hits yet</translation>
+    </message>
+    <message>
+      <source>开始搜索后，命中点会显示在这里</source>
+      <translation>Start a search to see hits</translation>
+    </message>
+    <message>
       <source>农场规划尚未接入</source>
       <translation>Farm planning is not integrated yet</translation>
     </message>
     <message>
-      <source>基岩版搜索尚未接入</source>
-      <translation>Bedrock search is not integrated yet</translation>
+      <source>正在搜索…</source>
+      <translation>Searching…</translation>
     </message>
     <message>
       <source>已停止 · 保留 0 条结果</source>
       <translation>Stopped · kept 0 results</translation>
     </message>
     <message>
-      <source>没有找到估算 Y ≤ </source>
-      <translation>No candidates found with estimated Y ≤ </translation>
+      <source>范围内没有找到沼泽小屋。</source>
+      <translation>No swamp huts were found in range.</translation>
     </message>
     <message>
-      <source> 的候选。</source>
-      <translation> in this range.</translation>
+      <source>没有找到可覆盖的沼泽小屋。</source>
+      <translation>No swamp huts available to cover.</translation>
+    </message>
+    <message>
+      <source>没有找到估算 Y ≤ %1 的候选。</source>
+      <translation>No candidates found with estimated Y ≤ %1.</translation>
     </message>
     <message>
       <source>填写种子并开始搜索后，结果会显示在这里。</source>
@@ -948,56 +1212,120 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Farm feasibility score, coverage, and AFK spots are planned; click “Back to Low-Y search” on the left to return to the currently available mode.</translation>
     </message>
     <message>
-      <source>基岩版搜索将在后续版本接入（界面预览）；当前仅支持 Java 26.3。</source>
-      <translation>Bedrock search will be added in a later version (UI preview); currently only Java 26.3 is supported.</translation>
+      <source>已找到 %1 座沼泽小屋，正在求解最佳 AFK 覆盖中心…</source>
+      <translation>Found %1 swamp hut(s); solving for the best AFK coverage center…</translation>
     </message>
     <message>
       <source>正在停止搜索，已找到的结果会保留。</source>
       <translation>Stopping the search; results already found will be kept.</translation>
     </message>
     <message>
-      <source> 个区域 · 完成后一次性显示结果</source>
-      <translation> regions · results appear when finished</translation>
+      <source>已扫描 %1 / %2 个区域 · 完成后给出最佳覆盖方案</source>
+      <translation>Scanned %1 / %2 regions · best coverage plan on completion</translation>
+    </message>
+    <message>
+      <source>已扫描 %1 / %2 个区域 · 完成后一次性显示结果</source>
+      <translation>Scanned %1 / %2 regions · results appear when finished</translation>
     </message>
     <message>
       <source>搜索过程出现内部错误；请查看左侧错误提示后重试，详情可在活动栏查看。</source>
       <translation>An internal error occurred during the search; check the error message on the left and try again. Details are available in the activity dock.</translation>
     </message>
     <message>
+      <source>已停止 · 覆盖方案只在搜索完成后生成；可以重新开始搜索。</source>
+      <translation>Stopped · coverage plans are only generated after the search completes; you can start a new search.</translation>
+    </message>
+    <message>
       <source>已停止 · 当前没有命中的候选；可以重新开始搜索。</source>
       <translation>Stopped · no matching candidates so far; you can start a new search.</translation>
     </message>
     <message>
-      <source>可以尝试更换种子；v0.2 的搜索范围固定为区域 −512…511，暂不支持扩大范围。</source>
-      <translation>Try a different seed; the v0.2 search range is fixed to regions −512…511, and expanding it is not supported yet.</translation>
+      <source>可以尝试扩大范围、调整中心，或更换种子 / 版本。</source>
+      <translation>Try expanding the range, adjusting the center, or changing the seed / version.</translation>
+    </message>
+    <message>
+      <source>范围内共扫到 %1 座沼泽小屋，但没有找到可用的覆盖方案；可以尝试调整中心或扩大范围。</source>
+      <translation>Scanned %1 swamp hut(s) in range but found no usable coverage plan; try adjusting the center or expanding the range.</translation>
+    </message>
+    <message>
+      <source>可以尝试更换种子、扩大范围或更换版本。</source>
+      <translation>Try a different seed, a larger range, or a different version.</translation>
     </message>
     <message>
       <source>请填写有效的世界种子：−2^63 到 2^63−1 之间的整数。</source>
       <translation>Enter a valid world seed: an integer from −2^63 to 2^63−1.</translation>
     </message>
     <message>
+      <source>填写世界种子并设置中心与半径后，点击左侧「开始搜索」；Bedrock 会求解覆盖最多小屋的 AFK 中心。</source>
+      <translation>Enter the world seed and set the center and radius, then click “Start search” on the left; Bedrock will solve for the AFK center covering the most huts.</translation>
+    </message>
+    <message>
       <source>填写世界种子后，点击左侧「开始搜索」；也可以先用示例种子 -143551518615525778 体验。</source>
       <translation>After entering the world seed, click “Start search” on the left; you can also try the sample seed -143551518615525778 first.</translation>
+    </message>
+    <message>
+      <source>设置种子与搜索范围后点击左侧「开始搜索」，Bedrock 结果会给出覆盖最多小屋的 AFK 中心。</source>
+      <translation>Set the seed and search range, then click “Start search” on the left; Bedrock results will give the AFK center covering the most huts.</translation>
     </message>
     <message>
       <source>点击左侧「开始搜索」，结果会按估算 Y 升序显示。</source>
       <translation>Click “Start search” on the left; results will be listed by estimated Y ascending.</translation>
     </message>
     <message>
-      <source> · 保留 </source>
-      <translation> · kept </translation>
+      <source>搜索失败 · 保留 %1 条结果</source>
+      <translation>Search failed · kept %1 result(s)</translation>
     </message>
     <message>
-      <source> · 请查看错误提示后重试</source>
-      <translation> · check the error message and try again</translation>
+      <source>选择一行以查看覆盖小屋详情</source>
+      <translation>Select a row to view covered hut details</translation>
     </message>
     <message>
-      <source>输入世界种子，在固定范围内找出估算高度较低的沼泽女巫小屋候选。</source>
-      <translation>Enter a world seed to find swamp witch hut candidates with lower estimated height within the fixed range.</translation>
+      <source>已选 #%1 · X %2 · Z %3 · 距 AFK 中心 %4 格 · 球壳 %5–%6 格</source>
+      <translation>Selected #%1 · X %2 · Z %3 · AFK dist %4 blocks · shell %5–%6 blocks</translation>
+    </message>
+    <message>
+      <source>选择一行以查看候选详情与验证入口</source>
+      <translation>Select a row to view candidate details and open verification</translation>
+    </message>
+    <message>
+      <source>已选 #%1 · 估算 Y %2 · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中） · 农场评分：未接入</source>
+      <translation>Selected #%1 · est. Y %2 · Biome: Swamp · Real gen: unverified (planned) · Farm: n/a</translation>
+    </message>
+    <message>
+      <source>球壳 %1–%2 格</source>
+      <translation>Shell %1–%2 blocks</translation>
+    </message>
+    <message>
+      <source>旧版球壳模型（忽略模拟距离）</source>
+      <translation>Legacy shell model (ignores simulation distance)</translation>
+    </message>
+    <message>
+      <source>模拟距离 D=%1</source>
+      <translation>Simulation distance D=%1</translation>
+    </message>
+    <message>
+      <source>区块 taxicab ≤ %1</source>
+      <translation>Chunk taxicab ≤ %1</translation>
+    </message>
+    <message>
+      <source>设置版本、种子与搜索范围；求解刷怪球壳内覆盖最多小屋的 AFK 中心。</source>
+      <translation>Set version, seed, and search range; solve for the AFK center covering the most huts inside the spawn shell.</translation>
+    </message>
+    <message>
+      <source>设置版本、种子与搜索范围；找出估算高度较低的沼泽女巫小屋候选。</source>
+      <translation>Set version, seed, and search range; find swamp witch hut candidates with lower estimated height.</translation>
+    </message>
+    <message>
+      <source>覆盖模型</source>
+      <translation>Coverage model</translation>
     </message>
     <message>
       <source>近似估算</source>
       <translation>Approximate estimate</translation>
+    </message>
+    <message>
+      <source>建议进游戏验证</source>
+      <translation>Verify in-game</translation>
     </message>
     <message>
       <source>建议进游戏确认</source>
@@ -1008,24 +1336,24 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Search settings</translation>
     </message>
     <message>
-      <source>基岩版</source>
-      <translation>Bedrock Edition</translation>
-    </message>
-    <message>
       <source>平台、版本与种子</source>
-      <translation>Platform, version and seed</translation>
+      <translation>Platform, version, seed</translation>
     </message>
     <message>
-      <source>v0.2 仅支持 Minecraft 26.3；更多版本见「更多选项」</source>
-      <translation>v0.2 supports Minecraft 26.3 only; see “More options” for more versions</translation>
+      <source>按群系算法变化分组的正式版本；切换平台后列表与默认值会自动切换</source>
+      <translation>Official versions grouped by biome algorithm changes; switching platforms automatically switches the list and default</translation>
+    </message>
+    <message>
+      <source>该早期版本组的群系上色与生成按上游 1.0 近似（上游群系表自 1.0 起），刷怪球壳按旧版模型处理。</source>
+      <translation>This early version group uses an upstream 1.0 approximation for biome colors and generation (upstream biome tables start at 1.0); the spawn shell uses the legacy model.</translation>
     </message>
     <message>
       <source>填入示例</source>
       <translation>Use sample</translation>
     </message>
     <message>
-      <source>示例种子 -143551518615525778（固定范围内命中 15008, -2784）</source>
-      <translation>Sample seed -143551518615525778 (hit at 15008, -2784 within the fixed range)</translation>
+      <source>示例种子 -143551518615525778（来自公开参考点；命中与覆盖结果随平台、版本与范围而变化）</source>
+      <translation>Sample seed -143551518615525778 (from a public reference point; hits and coverage vary by platform, version, and range)</translation>
     </message>
     <message>
       <source>填写种子，例如 -143551518615525778</source>
@@ -1033,19 +1361,99 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     </message>
     <message>
       <source>低 Y 查找</source>
-      <translation>Low-Y search</translation>
+      <translation>Low-Y</translation>
     </message>
     <message>
       <source>农场规划</source>
-      <translation>Farm planning</translation>
+      <translation>Farm plan</translation>
     </message>
     <message>
-      <source>基岩版搜索将在后续版本接入（界面预览）。当前仅 Java 26.3 可以开始搜索。</source>
-      <translation>Bedrock search will be added in a later version (UI preview). Currently only Java 26.3 can start a search.</translation>
+      <source>球壳覆盖</source>
+      <translation>Shell coverage</translation>
+    </message>
+    <message>
+      <source>规则</source>
+      <translation>Rules</translation>
+    </message>
+    <message>
+      <source>模拟距离 D</source>
+      <translation>Simulation distance</translation>
+    </message>
+    <message>
+      <source>范围 4–12</source>
+      <translation>Range 4–12</translation>
+    </message>
+    <message>
+      <source>旧版忽略 D</source>
+      <translation>Legacy ignores D</translation>
+    </message>
+    <message>
+      <source>中心 + 半径</source>
+      <translation>Center + radius</translation>
+    </message>
+    <message>
+      <source>中心与半径</source>
+      <translation>Center and radius</translation>
+    </message>
+    <message>
+      <source>上限 </source>
+      <translation>Max </translation>
+    </message>
+    <message>
+      <source>恢复默认</source>
+      <translation>Reset</translation>
+    </message>
+    <message>
+      <source>重置为中心 (0, 0)、半径 262,144 格</source>
+      <translation>Reset to center (0, 0), radius 262,144 blocks</translation>
+    </message>
+    <message>
+      <source>中心 X</source>
+      <translation>Center X</translation>
+    </message>
+    <message>
+      <source>中心 Z</source>
+      <translation>Center Z</translation>
+    </message>
+    <message>
+      <source>半径 R</source>
+      <translation>Radius R</translation>
+    </message>
+    <message>
+      <source>格</source>
+      <translation>blocks</translation>
+    </message>
+    <message>
+      <source>范围超出世界边界 ±29,999,984 格，已自动裁剪为有效范围（见下方）。</source>
+      <translation>Range extends beyond the world border ±29,999,984 blocks and has been clipped to the effective range (see below).</translation>
+    </message>
+    <message>
+      <source>搜索范围参数无效；修正后将显示有效范围。</source>
+      <translation>Invalid search range parameters; the effective range will appear after they are fixed.</translation>
+    </message>
+    <message>
+      <source>方块范围  X [%1, %2]  ×  Z [%3, %4]</source>
+      <translation>Block range  X [%1, %2]  ×  Z [%3, %4]</translation>
+    </message>
+    <message>
+      <source>大小 %1 × %2 格 · %3 个区域</source>
+      <translation>Size %1 × %2 blocks · %3 regions</translation>
+    </message>
+    <message>
+      <source>区域 X[%1, %2] × Z[%3, %4]</source>
+      <translation>Regions X[%1, %2] × Z[%3, %4]</translation>
+    </message>
+    <message>
+      <source>定义：以（中心 X, 中心 Z）为中心、半径 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出世界边界 ±29,999,984 的部分会被裁剪；候选按裁剪后的有效范围枚举。</source>
+      <translation>Definition: a square centered on (center X, center Z) with radius R blocks (|x−centerX| ≤ R and |z−centerZ| ≤ R); parts beyond the world border ±29,999,984 are clipped, and candidates are enumerated within the clipped effective range.</translation>
     </message>
     <message>
       <source>低 Y 筛选</source>
       <translation>Low-Y filter</translation>
+    </message>
+    <message>
+      <source>Java</source>
+      <translation>Java</translation>
     </message>
     <message>
       <source>估算 Y 门槛</source>
@@ -1113,79 +1521,39 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     </message>
     <message>
       <source>返回低 Y 查找</source>
-      <translation>Back to Low-Y search</translation>
+      <translation>Back to Low-Y</translation>
     </message>
     <message>
-      <source>搜索范围</source>
-      <translation>Search range</translation>
+      <source>Bedrock 覆盖搜索</source>
+      <translation>Bedrock coverage</translation>
     </message>
     <message>
-      <source>固定</source>
-      <translation>Fixed</translation>
+      <source>球壳模型</source>
+      <translation>Shell model</translation>
     </message>
     <message>
-      <source>v0.2 只读</source>
-      <translation>Read-only in v0.2</translation>
+      <source>最多覆盖优先</source>
+      <translation>Max coverage first</translation>
     </message>
     <message>
-      <source>区域 X/Z  </source>
-      <translation>Region X/Z  </translation>
+      <source>刷怪球壳</source>
+      <translation>Spawn shell</translation>
     </message>
     <message>
-      <source> 个区域 · 约 ±262,144 方块（边长 524,288 格）</source>
-      <translation> regions · approx. ±262,144 blocks (524,288 blocks per side)</translation>
+      <source>旧版模型</source>
+      <translation>Legacy model</translation>
     </message>
     <message>
-      <source>附近</source>
-      <translation>Nearby</translation>
+      <source>现代模型</source>
+      <translation>Modern model</translation>
     </message>
     <message>
-      <source>局部</source>
-      <translation>Local</translation>
+      <source>内半径固定 24 格；只统计水平欧氏距离在球壳内、且满足区块限制的沼泽小屋结构原点；只输出覆盖数量最多的一个 AFK 中心方案。</source>
+      <translation>Inner radius fixed at 24 blocks; counts only swamp hut structure origins whose horizontal Euclidean distance lies inside the shell and that satisfy the chunk limit; outputs only the single AFK center plan covering the most huts.</translation>
     </message>
     <message>
-      <source>全局</source>
-      <translation>Global</translation>
-    </message>
-    <message>
-      <source>世界</source>
-      <translation>World</translation>
-    </message>
-    <message>
-      <source>v0.2 范围固定为全局（区域 −512…511）；预设切换规划中</source>
-      <translation>v0.2 range is fixed to global (regions −512…511); switching presets is planned</translation>
-    </message>
-    <message>
-      <source>中心 X</source>
-      <translation>Center X</translation>
-    </message>
-    <message>
-      <source>中心 Z</source>
-      <translation>Center Z</translation>
-    </message>
-    <message>
-      <source>最多找几个</source>
-      <translation>Max results to find</translation>
-    </message>
-    <message>
-      <source>耗时预测</source>
-      <translation>Time estimate</translation>
-    </message>
-    <message>
-      <source>查看耗时预测的占位说明</source>
-      <translation>View placeholder note about time estimates</translation>
-    </message>
-    <message>
-      <source>固定范围 · 只读</source>
-      <translation>Fixed range · Read-only</translation>
-    </message>
-    <message>
-      <source>耗时预测 · 规划中：实际耗时取决于 CPU 与命中密度；v0.2 暂不提供预估，请以搜索中的进度与用时为准。</source>
-      <translation>Time estimate · Planned: actual time depends on CPU and hit density; v0.2 does not provide an estimate yet, so use the progress and elapsed time shown during the search.</translation>
-    </message>
-    <message>
-      <source>v0.2 固定为以原点为中心；自定义矩形与范围预设将在后续版本开放。</source>
-      <translation>v0.2 is fixed to an origin-centered range; custom rectangles and range presets will be available in a later version.</translation>
+      <source>规则说明</source>
+      <translation>Rule details</translation>
     </message>
     <message>
       <source>关闭错误提示</source>
@@ -1208,28 +1576,48 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Map</translation>
     </message>
     <message>
-      <source>基岩版 · 预览</source>
-      <translation>Bedrock · Preview</translation>
+      <source>覆盖小屋</source>
+      <translation>Covered huts</translation>
     </message>
     <message>
       <source>命中小屋</source>
       <translation>Hut hits</translation>
     </message>
     <message>
+      <source>覆盖球壳</source>
+      <translation>Coverage shell</translation>
+    </message>
+    <message>
       <source>适配</source>
       <translation>Fit</translation>
     </message>
     <message>
-      <source>重置缩放，显示完整搜索范围</source>
-      <translation>Reset zoom to show the full search range</translation>
+      <source>重置缩放，显示完整有效搜索范围</source>
+      <translation>Reset zoom to show the full effective search range</translation>
     </message>
     <message>
       <source>结果</source>
       <translation>Results</translation>
     </message>
     <message>
-      <source> 个</source>
-      <translation> item(s)</translation>
+      <source>座小屋</source>
+      <translation> hut(s)</translation>
+    </message>
+    <message>
+      <source>范围内共扫到 %1 座沼泽小屋</source>
+      <translation>Swamp huts in range: %1</translation>
+    </message>
+    <message>
+      <source>建议 AFK 中心</source>
+      <translation>Suggested AFK center</translation>
+    </message>
+    <message>
+      <source>复制 /tp</source>
+      <translation>Copy /tp</translation>
+    </message>
+    <message>
+      <source> · Y 使用 ~（保持当前高度）</source>
+      <translation> · Y uses ~ (keeps current height)</translation>
     </message>
     <message>
       <source>排名</source>
@@ -1240,8 +1628,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Hut coords (X / estimated Y / Z)</translation>
     </message>
     <message>
-      <source>距离</source>
-      <translation>Distance</translation>
+      <source>距中心</source>
+      <translation>Center dist</translation>
     </message>
     <message>
       <source>验证</source>
@@ -1252,40 +1640,24 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Farm</translation>
     </message>
     <message>
-      <source> 格</source>
-      <translation> blocks</translation>
-    </message>
-    <message>
-      <source>估算</source>
-      <translation>Estimated</translation>
+      <source>覆盖小屋坐标 (X / Z)</source>
+      <translation>Covered hut coords (X / Z)</translation>
     </message>
     <message>
       <source>复制</source>
       <translation>Copy</translation>
     </message>
     <message>
-      <source>复制 /tp</source>
-      <translation>Copy /tp</translation>
-    </message>
-    <message>
       <source> · 点击复制</source>
       <translation> · click to copy</translation>
     </message>
     <message>
-      <source>范围固定 · 区域 −512…511 · 估算 Y ≤ −40</source>
-      <translation>Fixed range · regions −512…511 · estimated Y ≤ −40</translation>
+      <source>球壳覆盖 · 最多覆盖优先</source>
+      <translation>Shell coverage · Max coverage first</translation>
     </message>
     <message>
-      <source>已选 #</source>
-      <translation>Selected #</translation>
-    </message>
-    <message>
-      <source> · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中） · 农场评分：未接入</source>
-      <translation> · Biome: Swamp (gate) · Real-gen: unverified · Farm: —</translation>
-    </message>
-    <message>
-      <source>选择一行以查看候选详情与验证入口</source>
-      <translation>Select a row to view candidate details and open verification</translation>
+      <source>估算 Y ≤ %1</source>
+      <translation>Estimated Y ≤ %1</translation>
     </message>
     <message>
       <source>打开候选验证（规划中）</source>
@@ -1324,8 +1696,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Preview: batch filtering will not start</translation>
     </message>
     <message>
-      <source>一次筛选多个种子，找出拥有低 Y 女巫小屋的种子（批量筛选规划中）。</source>
-      <translation>Filter multiple seeds at once to find seeds with low-Y witch huts (batch filtering is planned).</translation>
+      <source>一次批量筛选多个种子，汇总各版本的低 Y 命中与覆盖结果（批量筛选规划中）。</source>
+      <translation>Filter multiple seeds at once and summarize low-Y hits and coverage results across versions (batch filtering is planned).</translation>
     </message>
     <message>
       <source>不会生成结果</source>
@@ -1336,8 +1708,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Preview · Batch filtering is not integrated yet</translation>
     </message>
     <message>
-      <source>以下为界面预览：可以编辑或粘贴种子列表，但不会启动批量搜索，也不会生成任何结果。当前可用的真实功能仍为「搜索工作台」的单种子搜索。</source>
-      <translation>This is a UI preview: you can edit or paste a seed list, but batch search will not start and no results will be generated. The only working feature remains single-seed search in “Search workbench”.</translation>
+      <source>以下为界面预览：可以编辑或粘贴种子列表，但不会启动批量搜索，也不会生成任何结果。当前可用的真实功能是「搜索工作台」的单种子搜索（Java 多版本低 Y、Bedrock 球壳覆盖与可调范围）。</source>
+      <translation>This is a UI preview: you can edit or paste a seed list, but batch search will not start and no results will be generated. The currently available real feature is single-seed search in “Search workbench” (Java multi-version low-Y, Bedrock shell coverage, and adjustable range).</translation>
     </message>
     <message>
       <source>每行一个种子</source>
@@ -1382,12 +1754,44 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Filter conditions</translation>
     </message>
     <message>
-      <source>与单种子一致</source>
-      <translation>Same as single-seed search</translation>
+      <source>跟随工作台</source>
+      <translation>Workbench</translation>
     </message>
     <message>
-      <source>基岩版批量筛选暂未接入（界面预览）</source>
-      <translation>Bedrock batch filtering is not available yet (UI preview)</translation>
+      <source>与单种子一致</source>
+      <translation>Same rules</translation>
+    </message>
+    <message>
+      <source>跟随当前平台</source>
+      <translation>Workbench</translation>
+    </message>
+    <message>
+      <source>Bedrock 批量筛选尚未接入（界面预览）；单种子 Bedrock 覆盖搜索已可用</source>
+      <translation>Bedrock batch filtering is not integrated yet (UI preview); single-seed Bedrock coverage search is available</translation>
+    </message>
+    <message>
+      <source>跟随工作台（按平台分组）</source>
+      <translation>Workbench · platform</translation>
+    </message>
+    <message>
+      <source>跟随工作台（自定义中心 / 半径）</source>
+      <translation>Workbench · custom range</translation>
+    </message>
+    <message>
+      <source>球壳 24 格内径 · 模拟距离跟随工作台</source>
+      <translation>Shell 24 · sim distance: workbench</translation>
+    </message>
+    <message>
+      <source>排序</source>
+      <translation>Sort</translation>
+    </message>
+    <message>
+      <source>覆盖数量优先（单方案）</source>
+      <translation>Coverage count first</translation>
+    </message>
+    <message>
+      <source>线程</source>
+      <translation>Threads</translation>
     </message>
     <message>
       <source>Y 门槛</source>
@@ -1398,20 +1802,12 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Estimated Y ≤ −40</translation>
     </message>
     <message>
-      <source>排序</source>
-      <translation>Sort</translation>
-    </message>
-    <message>
       <source>估算 Y 升序</source>
-      <translation>Estimated Y ascending</translation>
+      <translation>Y ascending</translation>
     </message>
     <message>
-      <source>线程</source>
-      <translation>Threads</translation>
-    </message>
-    <message>
-      <source>批量筛选将复用与单种子搜索相同的近似估算与固定范围；每个种子独立按估算 Y 升序输出。</source>
-      <translation>Batch filtering will reuse the same approximate estimation method and fixed range as single-seed search; each seed is output independently by estimated Y ascending.</translation>
+      <source>批量筛选将复用与单种子搜索相同的平台 / 版本 / 范围与估算或覆盖规则；每个种子独立输出。</source>
+      <translation>Batch filtering will reuse the same platform / version / range and estimate or coverage rules as single-seed search; each seed is output independently.</translation>
     </message>
     <message>
       <source>开始筛选</source>
@@ -1454,8 +1850,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Batch filtering is not integrated yet</translation>
     </message>
     <message>
-      <source>接入后，这里会显示每个种子的状态、命中数量与最低估算 Y。</source>
-      <translation>Once integrated, this area will show each seed's status, hit count, and lowest estimated Y.</translation>
+      <source>接入后，这里会显示每个种子的状态与命中 / 覆盖摘要。</source>
+      <translation>Once integrated, each seed's status and hit / coverage summary will appear here.</translation>
     </message>
     <message>
       <source>当前页面仅用于展示布局与交互预览，不会生成结果。</source>
@@ -1466,8 +1862,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Planned flow: Import seeds → Parallel filtering → Export seeds with hits / CSV</translation>
     </message>
     <message>
-      <source>导出命中种子（每行一个至少命中一次的种子）与结果 CSV 均为规划中；v0.2 暂不提供批量导出。</source>
-      <translation>Exporting seeds with hits (one per line for each seed with at least one hit) and a results CSV are both planned; v0.2 does not offer batch export.</translation>
+      <source>导出命中种子（每行一个至少命中一次的种子）与结果 CSV 均为规划中；当前版本暂不提供批量导出。</source>
+      <translation>Exporting seeds with hits (one per line for each seed with at least one hit) and a results CSV are both planned; this version does not offer batch export.</translation>
     </message>
     <message>
       <source>通用</source>
@@ -1542,8 +1938,16 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Result notes</translation>
     </message>
     <message>
+      <source>刷怪球壳覆盖为几何模型；真实生成验证与农场评分规划中</source>
+      <translation>Spawn shell coverage is a geometric model; real generation verification and farm scoring are planned</translation>
+    </message>
+    <message>
       <source>估算 Y 为近似值；真实生成验证与农场评分规划中</source>
       <translation>Estimated Y is approximate; real generation verification and farm scoring are planned</translation>
+    </message>
+    <message>
+      <source>几何模型</source>
+      <translation>Geometric model</translation>
     </message>
     <message>
       <source>估算模式</source>
@@ -1570,36 +1974,48 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Preview</translation>
     </message>
     <message>
-      <source>WitchFinder v0.2 聚焦单种子 Java 26.3 搜索与全新的紫色女巫主题界面。以下是当前各模块的开放状态：</source>
-      <translation>WitchFinder v0.2 focuses on single-seed Java 26.3 search and a new purple witch-themed interface. Here is the current availability of each module:</translation>
+      <source>WitchFinder v0.3 支持 Java 多版本低 Y 筛选、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
+      <translation>WitchFinder v0.3 supports Java multi-version low-Y filtering, Bedrock spawn shell coverage, adjustable center / radius, and a real biome-colored map. Here is the current availability of each module:</translation>
     </message>
     <message>
       <source>单种子搜索 · 可用</source>
       <translation>Single-seed search · Available</translation>
     </message>
     <message>
+      <source>多版本与范围 · 可用</source>
+      <translation>Multi-version &amp; range · Available</translation>
+    </message>
+    <message>
+      <source>群系上色地图 · 可用</source>
+      <translation>Biome map · Available</translation>
+    </message>
+    <message>
+      <source>Bedrock 覆盖 · 可用</source>
+      <translation>Bedrock coverage · Available</translation>
+    </message>
+    <message>
       <source>种子列表 · 预览</source>
       <translation>Seed list · Preview</translation>
+    </message>
+    <message>
+      <source>真实生成验证 · 规划中</source>
+      <translation>Real generation verification · Planned</translation>
     </message>
     <message>
       <source>GPU / OpenCL · 评估中</source>
       <translation>GPU / OpenCL · Evaluating</translation>
     </message>
     <message>
-      <source>估算 Y 由 cubiomes 等效地形噪声按 footprint 平均地表高度计算，并非官方精确结构高度；结果仅供候选筛选参考。</source>
-      <translation>Estimated Y is calculated from cubiomes-equivalent terrain noise as the average surface height over the footprint; it is not the official exact structure height, and results are for candidate screening only.</translation>
+      <source>Java 的估算 Y 由 cubiomes 等效地形噪声按 footprint 平均地表高度计算；Bedrock 的覆盖按刷怪球壳几何模型估算。两者都并非官方精确结果，仅供筛选参考。</source>
+      <translation>Java's estimated Y is calculated from cubiomes-equivalent terrain noise as the average surface height over the footprint; Bedrock coverage is estimated with the spawn shell geometric model. Neither is an official exact result; both are for screening reference only.</translation>
     </message>
     <message>
-      <source>默认搜索设置</source>
-      <translation>Default search settings</translation>
+      <source>当前搜索设置</source>
+      <translation>Current search settings</translation>
     </message>
     <message>
-      <source>只读</source>
-      <translation>Read-only</translation>
-    </message>
-    <message>
-      <source>当前由固定配置决定</source>
-      <translation>Currently determined by fixed configuration</translation>
+      <source>可编辑项在搜索工作台</source>
+      <translation>Editable items are in Search workbench</translation>
     </message>
     <message>
       <source>默认线程数</source>
@@ -1614,40 +2030,44 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation> threads</translation>
     </message>
     <message>
-      <source>自动</source>
-      <translation>Auto</translation>
+      <source>中心 X/Z 与半径 R 可在「搜索范围」中自定义；超出世界边界自动裁剪，预设档位规划中</source>
+      <translation>Center X/Z and radius R can be customized in “Search range”; values beyond the world border are clipped automatically; range presets are planned</translation>
     </message>
     <message>
-      <source>默认范围预设</source>
-      <translation>Default range preset</translation>
+      <source>平台与版本</source>
+      <translation>Platform and version</translation>
     </message>
     <message>
-      <source>区域 −512…511，约 ±262,144 方块；其他预设规划中</source>
-      <translation>Regions −512…511, approx. ±262,144 blocks; other presets are planned</translation>
+      <source>按群系算法变化分组；切换平台后版本列表与默认版本自动切换</source>
+      <translation>Grouped by biome algorithm changes; switching platforms automatically switches the version list and default version</translation>
     </message>
     <message>
-      <source>固定 · 全局</source>
-      <translation>Fixed · Global</translation>
+      <source>普通世界；其他世界类型规划中</source>
+      <translation>Normal world; other world types are planned</translation>
     </message>
     <message>
-      <source>世界类型与版本</source>
-      <translation>World type and version</translation>
+      <source>固定</source>
+      <translation>Fixed</translation>
     </message>
     <message>
-      <source>普通世界 · Minecraft Java 26.3</source>
-      <translation>Normal world · Minecraft Java 26.3</translation>
+      <source>刷怪球壳几何模型；不模拟真实刷怪、不估算 Y</source>
+      <translation>Spawn shell geometric model; does not simulate actual spawning or estimate Y</translation>
     </message>
     <message>
       <source>地形估算；不含雕刻、含水层与真实生成</source>
       <translation>Terrain estimate; excludes carvers, aquifers, and real generation</translation>
     </message>
     <message>
+      <source>只输出覆盖数量最多的一个 AFK 中心方案</source>
+      <translation>Only outputs the single AFK center plan covering the most huts</translation>
+    </message>
+    <message>
       <source>返回全部估算 Y ≤ −40 的候选</source>
       <translation>Returns all candidates with estimated Y ≤ −40</translation>
     </message>
     <message>
-      <source>搜索参数当前在「搜索工作台」中按 v0.2 固定配置运行；此页仅展示当前值，编辑能力规划中。</source>
-      <translation>Search parameters currently run with the fixed v0.2 configuration in “Search workbench”; this page only displays current values, and editing is planned.</translation>
+      <source>搜索参数在「搜索工作台」中按当前平台 / 版本 / 范围实时设置；此页展示当前值与固定约定，更多编辑能力（范围预设、线程数等）规划中。</source>
+      <translation>Search parameters are set live in “Search workbench” for the current platform / version / range; this page shows current values and fixed conventions. More editing options (range presets, thread count, etc.) are planned.</translation>
     </message>
     <message>
       <source>OpenCL 评估中</source>
@@ -1714,8 +2134,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Activity dock → Command terminal (help / status / version / seed / start / cancel / clear / theme / language)</translation>
     </message>
     <message>
-      <source>v0.2 不写入日志文件，也不收集遥测。搜索过程可在活动栏 → 进度 / 命令终端查看。</source>
-      <translation>v0.2 does not write log files or collect telemetry. You can follow the search in Activity dock → Progress / Command terminal.</translation>
+      <source>当前版本不写入日志文件，也不收集遥测。搜索过程可在活动栏 → 进度 / 命令终端查看。</source>
+      <translation>This version does not write log files or collect telemetry. Follow the search in Activity dock → Progress / Command terminal.</translation>
     </message>
     <message>
       <source>更新与版本</source>
@@ -1738,16 +2158,20 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>GitHub Releases only; no other update sources are used</translation>
     </message>
     <message>
-      <source>WitchFinder v0.2 预览版</source>
-      <translation>WitchFinder v0.2 preview</translation>
+      <source>WitchFinder v</source>
+      <translation>WitchFinder v</translation>
+    </message>
+    <message>
+      <source> 预览版</source>
+      <translation> preview</translation>
     </message>
     <message>
       <source>配置存储</source>
       <translation>Configuration storage</translation>
     </message>
     <message>
-      <source>仅用本机 QSettings 保存主题、语言与 GPU 预览开关</source>
-      <translation>Only the theme, language, and GPU preview switch are saved locally via QSettings</translation>
+      <source>仅用本机 QSettings 保存主题、语言、平台、版本、搜索范围与 GPU 预览开关</source>
+      <translation>Only local QSettings is used to store the theme, language, platform, version, search range, and GPU preview switch</translation>
     </message>
     <message>
       <source>本地</source>
@@ -1782,8 +2206,52 @@ Type help to see commands; ↑↓ history, Tab completion.
 </translation>
     </message>
     <message>
-      <source>开始搜索：种子 %1 · Minecraft Java 26.3 · 普通世界 · 区域 −512…511 · 估算 Y ≤ −40</source>
-      <translation>Start search: seed %1 · Minecraft Java 26.3 · Normal world · regions −512…511 · estimated Y ≤ −40</translation>
+      <source>搜索范围参数无效</source>
+      <translation>Invalid search range parameters</translation>
+    </message>
+    <message>
+      <source>搜索范围无效（请检查中心与半径）</source>
+      <translation>Invalid search range (check center and radius)</translation>
+    </message>
+    <message>
+      <source>中心 (%1, %2) · 半径 %3 格 · %4 个区域</source>
+      <translation>Center (%1, %2) · radius %3 blocks · %4 regions</translation>
+    </message>
+    <message>
+      <source>旧版近似：24–54 格球壳（忽略模拟距离；历史半径证据有限）</source>
+      <translation>Legacy approximation: 24–54 block shell (ignores simulation distance; limited historical radius evidence)</translation>
+    </message>
+    <message>
+      <source>球壳 24–44 格（模拟距离 4）</source>
+      <translation>Shell 24–44 blocks (simulation distance 4)</translation>
+    </message>
+    <message>
+      <source>球壳 24–128 格 · 模拟距离 %1 区块（区块 taxicab ≤ %2）</source>
+      <translation>Shell 24–128 blocks · simulation distance %1 chunks (chunk taxicab ≤ %2)</translation>
+    </message>
+    <message>
+      <source> · 1.16.100 前为近似</source>
+      <translation> · approximate before 1.16.100</translation>
+    </message>
+    <message>
+      <source> · 1.20.50 前 D≥6 的 96 格限制未建模</source>
+      <translation> · pre-1.20.50 D≥6 96-block limit not modeled</translation>
+    </message>
+    <message>
+      <source>开始搜索：种子 %1 · Minecraft Bedrock %2 · 中心 (%3, %4) · 半径 %5 格 · 球壳 %6–%7 格 · 模拟距离 %8</source>
+      <translation>Start search: seed %1 · Minecraft Bedrock %2 · center (%3, %4) · radius %5 blocks · shell %6–%7 blocks · simulation distance %8</translation>
+    </message>
+    <message>
+      <source>不生效</source>
+      <translation>N/A</translation>
+    </message>
+    <message>
+      <source>注意：0.14–0.16 为早期版本组，群系与生成按 1.0 上游近似。</source>
+      <translation>Note: 0.14–0.16 is an early version group; biomes and generation use the 1.0 upstream approximation.</translation>
+    </message>
+    <message>
+      <source>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 估算 Y ≤ %6</source>
+      <translation>Start search: seed %1 · Minecraft Java %2 · Normal world · center (%3, %4) · radius %5 blocks · estimated Y ≤ %6</translation>
     </message>
     <message>
       <source>搜索失败：内部错误。</source>
@@ -1794,12 +2262,32 @@ Type help to see commands; ↑↓ history, Tab completion.
       <translation>Stopping the search…</translation>
     </message>
     <message>
+      <source>区域扫描完成：找到 %1 座沼泽小屋 · 正在计算覆盖最多的小屋组合…</source>
+      <translation>Region scan complete: found %1 swamp hut(s) · computing the max-coverage hut combination…</translation>
+    </message>
+    <message>
+      <source>进度 %1% · 已扫描 %2 / %3 个区域 · 已找到小屋 %4 座</source>
+      <translation>Progress %1% · scanned %2 / %3 regions · %4 hut(s) found</translation>
+    </message>
+    <message>
       <source>进度 %1% · 已扫描 %2 / %3 个区域 · 命中 %4</source>
       <translation>Progress %1% · scanned %2 / %3 regions · hits %4</translation>
     </message>
     <message>
+      <source>搜索已停止 · 已扫描 %1 / %2 个区域 · 已找到小屋 %3 座 · 用时 %4 s</source>
+      <translation>Search stopped · scanned %1 / %2 regions · %3 hut(s) found · time %4 s</translation>
+    </message>
+    <message>
       <source>搜索已停止 · 已扫描 %1 / %2 个区域 · 保留 %3 条结果 · 用时 %4 s</source>
       <translation>Search stopped · scanned %1 / %2 regions · results kept: %3 · time %4 s</translation>
+    </message>
+    <message>
+      <source>搜索完成 · 最多覆盖 %1 座沼泽小屋 · 建议挂机点 (%2, %3) · 用时 %4 s</source>
+      <translation>Search complete · max coverage %1 swamp hut(s) · suggested AFK spot (%2, %3) · time %4 s</translation>
+    </message>
+    <message>
+      <source>搜索完成 · 未找到可覆盖的沼泽小屋（共找到 %1 座） · 用时 %2 s</source>
+      <translation>Search complete · no swamp huts could be covered (%1 found in total) · time %2 s</translation>
     </message>
     <message>
       <source>搜索完成 · 命中 %1 条 · 用时 %2 s</source>
@@ -1812,6 +2300,10 @@ Type help to see commands; ↑↓ history, Tab completion.
 The command terminal is currently a UI preview; the basic commands above are available.</translation>
     </message>
     <message>
+      <source>正在搜索… %1% · 已扫描 %2 / %3 · 已找到小屋 %4 座</source>
+      <translation>Searching… %1% · scanned %2 / %3 · %4 hut(s) found</translation>
+    </message>
+    <message>
       <source>正在搜索… %1% · 已扫描 %2 / %3 · 命中 %4</source>
       <translation>Searching… %1% · scanned %2 / %3 · hits %4</translation>
     </message>
@@ -1820,8 +2312,12 @@ The command terminal is currently a UI preview; the basic commands above are ava
       <translation>Completed</translation>
     </message>
     <message>
-      <source>阶段：%1 · 结果 %2 条 · 用时 %3 s</source>
-      <translation>Phase: %1 · results: %2 · time %3 s</translation>
+      <source>阶段：%1 · 平台 Bedrock %2 · 覆盖 %3 座 / 小屋 %4 座 · 用时 %5 s</source>
+      <translation>Phase: %1 · Platform: Bedrock %2 · covered %3 / %4 huts · time %5 s</translation>
+    </message>
+    <message>
+      <source>阶段：%1 · 平台 Java %2 · 结果 %3 条 · 用时 %4 s</source>
+      <translation>Phase: %1 · Platform: Java %2 · results: %3 · time %4 s</translation>
     </message>
     <message>
       <source>用法：seed &lt;世界种子&gt;</source>
@@ -1836,16 +2332,36 @@ The command terminal is currently a UI preview; the basic commands above are ava
       <translation>A search is running; please wait.</translation>
     </message>
     <message>
-      <source>无法开始：当前为基岩版界面预览（搜索仅支持 Java）。</source>
-      <translation>Cannot start: the Bedrock UI preview is active (search only supports Java).</translation>
-    </message>
-    <message>
       <source>无法开始：农场规划尚未接入。</source>
       <translation>Cannot start: farm planning is not integrated yet.</translation>
     </message>
     <message>
       <source>无法开始：请先填写有效的世界种子。</source>
       <translation>Cannot start: enter a valid world seed first.</translation>
+    </message>
+    <message>
+      <source>无法开始：中心坐标不是有效整数。</source>
+      <translation>Cannot start: center coordinates are not valid integers.</translation>
+    </message>
+    <message>
+      <source>无法开始：中心超出世界边界。</source>
+      <translation>Cannot start: center is outside the world border.</translation>
+    </message>
+    <message>
+      <source>无法开始：半径不是有效的非负整数。</source>
+      <translation>Cannot start: radius is not a valid non-negative integer.</translation>
+    </message>
+    <message>
+      <source>无法开始：半径超过当前平台上限。</source>
+      <translation>Cannot start: radius exceeds the current platform limit.</translation>
+    </message>
+    <message>
+      <source>无法开始：当前版本无效。</source>
+      <translation>Cannot start: the current version is invalid.</translation>
+    </message>
+    <message>
+      <source>无法开始：当前搜索范围无效。</source>
+      <translation>Cannot start: the current search range is invalid.</translation>
     </message>
     <message>
       <source>已开始搜索。</source>

@@ -1,10 +1,11 @@
 <#
 .SYNOPSIS
-    Configure, build and test WitchFinder (v0.2).
+    Configure, build and test WitchFinder (v0.3).
 
 .DESCRIPTION
-    Windows + MSVC + Qt 6 (msvc2022_64). The cubiomes algorithm port is compiled
-    into the project; the reference/cubiomes submodule is NOT built.
+    Windows + MSVC + Qt 6 (msvc2022_64). The Java cubiomes port is compiled as
+    C++ into the project; Bedrock cubiomes is an isolated C DLL
+    (WitchFinderBedrock.dll). The reference/cubiomes submodule is NOT built.
 
     Examples:
       pwsh -File scripts/build.ps1

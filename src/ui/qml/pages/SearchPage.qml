@@ -7,20 +7,73 @@ Item {
     id: page
 
     readonly property int leftWidth: Math.max(300, Math.min(360, width * 0.35))
-    readonly property var activeHits: {
-        // Reading phase (stateChanged) keeps this fresh after bridge resets.
-        const _phase = backend.phase
-        return (backend.platform === 0 && backend.mode === 0) ? backend.hits : []
+
+    // ---------------------------------------------------------------- platform / version
+    readonly property bool isBedrock: backend.isBedrock === true
+    readonly property var versionChoices: {
+        const _l = backend.locale
+        const opts = backend.versionOptions || []
+        const out = []
+        for (let i = 0; i < opts.length; ++i) {
+            const o = opts[i]
+            let label = String(o.label !== undefined ? o.label : "")
+            if (o.approximate === true) label += " · " + qsTranslate("WitchFinder", "近似")
+            out.push({ id: o.id, label: label })
+        }
+        return out
     }
-    readonly property int hitCount: activeHits ? activeHits.length : 0
+    readonly property int versionIndex: {
+        const arr = page.versionChoices
+        const id = backend.versionId
+        for (let i = 0; i < arr.length; ++i) if (arr[i].id === id) return i
+        return 0
+    }
+    readonly property var currentVersionOption: {
+        const _l = backend.locale
+        const opts = backend.versionOptions || []
+        for (let i = 0; i < opts.length; ++i) if (opts[i].id === backend.versionId) return opts[i]
+        return ({ approximate: false, legacySpawn: false, label: backend.versionLabel })
+    }
+    readonly property bool versionApproximate: page.currentVersionOption.approximate === true
+    readonly property bool versionLegacySpawn: page.currentVersionOption.legacySpawn === true
+
+    // ---------------------------------------------------------------- rows (Java hits / Bedrock covered huts)
+    readonly property var activeHits: {
+        const _phase = backend.phase
+        return (!page.isBedrock && backend.mode === 0) ? backend.hits : []
+    }
+    readonly property int hitCount: page.activeHits ? page.activeHits.length : 0
+    readonly property var coverage: {
+        const _phase = backend.phase
+        return backend.coverage ? backend.coverage : ({})
+    }
+    readonly property var covHuts: (page.isBedrock && page.coverage && page.coverage.huts) ? page.coverage.huts : []
+    readonly property bool covValid: page.isBedrock && page.coverage !== undefined && page.coverage !== null
+                                     && page.coverage.valid === true && page.covHuts.length > 0
+    readonly property int coveredCount: page.covValid ? page.covHuts.length : 0
+    readonly property int totalHuts: (page.coverage && page.coverage.totalHuts !== undefined) ? page.coverage.totalHuts : 0
+    readonly property int rowCount: {
+        const _phase = backend.phase
+        if (page.isBedrock) {
+            const c = page.coverage
+            return (c && c.valid === true && c.huts) ? c.huts.length : 0
+        }
+        return page.hitCount
+    }
+    // A valid effective scope for the map / summary. An over-limit radius is
+    // reported separately and must not make the map jump to the world border.
+    readonly property bool rangeValid: backend.searchWidth > 0 && backend.searchHeight > 0 && !page.radiusInvalid()
+
     readonly property bool compactCols: resultsCard.width < 480
     readonly property real colRank: compactCols ? 28 : 34
     readonly property real colDist: compactCols ? 68 : 82
     readonly property real colTp: compactCols ? 54 : 70
 
     property int selectedIndex: -1
-    property int lastHitCount: 0
-    property bool rangeNoteOpen: false
+    property int lastRowCount: 0
+    property var lastValidScope: ({ minX: -262144, maxX: 262144, minZ: -262144, maxZ: 262144,
+                                    centerX: 0, centerZ: 0,
+                                    regionMinX: -512, regionMaxX: 512, regionMinZ: -512, regionMaxZ: 512 })
 
     // ---------------------------------------------------------------- helpers
     function fmtInt(v) {
@@ -34,39 +87,63 @@ Item {
         return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s
     }
 
-    function tpOf(hit) {
-        if (!hit) return ""
-        if (hit.tp && hit.tp.length > 0) return hit.tp
-        return "/tp " + hit.x + " " + hit.approxY + " " + hit.z
+    function rgbCss(v) {
+        const n = Number(v) & 0xFFFFFF
+        return "#" + ("000000" + n.toString(16)).slice(-6)
     }
 
-    function selectedHit() {
-        if (!page.activeHits || page.selectedIndex < 0 || page.selectedIndex >= page.activeHits.length)
-            return null
-        return page.activeHits[page.selectedIndex]
+    function rowForIndex(index) {
+        if (index < 0 || index >= page.rowCount) return null
+        return page.isBedrock ? page.covHuts[index] : page.activeHits[index]
     }
 
-    function copyHit(hit) {
-        if (!hit) return
-        const tp = page.tpOf(hit)
+    function selectedRow() {
+        return page.rowForIndex(page.selectedIndex)
+    }
+
+    // Java hits carry a /tp command; Bedrock has no Y estimate, so relative ~ is used.
+    function tpOfRow(row) {
+        if (!row) return ""
+        if (page.isBedrock) return "/tp " + row.x + " ~ " + row.z
+        if (row.tp && row.tp.length > 0) return row.tp
+        return "/tp " + row.x + " " + row.approxY + " " + row.z
+    }
+
+    function tpAfk() {
+        const c = page.coverage
+        if (!page.covValid || !c) return ""
+        return "/tp " + c.centerX + " ~ " + c.centerZ
+    }
+
+    function copyRow(row) {
+        if (!row) return
+        const tp = page.tpOfRow(row)
         backend.copyText(tp)
         toast.show(qsTranslate("WitchFinder", "已复制 /tp"), tp, "success")
     }
 
-    function activateHit(index) {
-        if (index < 0 || index >= page.hitCount) return
+    function copyAfkCenter() {
+        const tp = page.tpAfk()
+        if (tp.length === 0) return
+        backend.copyText(tp)
+        toast.show(qsTranslate("WitchFinder", "已复制 AFK 中心 /tp"), tp, "success")
+    }
+
+    function activateRow(index) {
+        if (index < 0 || index >= page.rowCount) return
         page.selectedIndex = index
-        page.copyHit(page.activeHits[index])
+        page.copyRow(page.rowForIndex(index))
     }
 
     function selectFromMap(index) {
-        if (index < 0 || index >= page.hitCount) return
+        if (index < 0 || index >= page.rowCount) return
         page.selectedIndex = index
-        resultList.positionViewAtIndex(index, ListView.Contain)
+        if (page.isBedrock) bedrockList.positionViewAtIndex(index, ListView.Contain)
+        else resultList.positionViewAtIndex(index, ListView.Contain)
     }
 
     function syncSelection() {
-        const count = page.hitCount
+        const count = page.rowCount
         if (count === 0) {
             if (page.selectedIndex !== -1) page.selectedIndex = -1
         } else if (page.selectedIndex < 0 || page.selectedIndex >= count) {
@@ -75,17 +152,21 @@ Item {
     }
 
     function handleSessionChange() {
-        const count = page.hitCount
-        const gained = count > 0 && page.lastHitCount === 0
-        page.lastHitCount = count
+        const count = page.rowCount
+        const gained = count > 0 && page.lastRowCount === 0
+        page.lastRowCount = count
         page.syncSelection()
         const ph = backend.phase
         if (ph === "running") {
-            page.rangeNoteOpen = false
             mapPanel.resetView()
         }
-        if (count === 0) mapPanel.resetView()
-        else if (gained) Qt.callLater(function() { mapPanel.focusHits() })
+        if (count === 0 && !backend.running) mapPanel.resetView()
+        else if (gained) {
+            Qt.callLater(function() {
+                if (page.isBedrock) mapPanel.focusCoverage()
+                else mapPanel.focusHits()
+            })
+        }
     }
 
     function openOverlay(name) {
@@ -95,13 +176,54 @@ Item {
     }
 
     function openValidate() {
-        validateOverlay.setCandidate(backend.seed.trim(), page.selectedHit())
+        validateOverlay.setCandidate(backend.seed.trim(), page.isBedrock ? null : page.selectedRow())
         validateOverlay.opened = true
     }
 
-    function presetClick() {
-        toast.show(qsTranslate("WitchFinder", "范围预设规划中"),
-                   qsTranslate("WitchFinder", "v0.2 固定为区域 −512…511"), "info")
+    function resetRange() {
+        if (backend.running) return
+        backend.centerX = "0"
+        backend.centerZ = "0"
+        backend.radius = "262144"
+    }
+
+    function captureScope() {
+        if (!(backend.searchWidth > 0 && backend.searchHeight > 0)) return
+        if (backend.startBlockReason === "radiusTooLarge" || backend.startBlockReason === "emptyScope") return
+        page.lastValidScope = ({
+            minX: backend.searchMinX, maxX: backend.searchMaxX,
+            minZ: backend.searchMinZ, maxZ: backend.searchMaxZ,
+            centerX: backend.searchCenterX, centerZ: backend.searchCenterZ,
+            regionMinX: backend.regionMinX, regionMaxX: backend.regionMaxX,
+            regionMinZ: backend.regionMinZ, regionMaxZ: backend.regionMaxZ
+        })
+    }
+
+    // ---- validation / error text ----
+    function isRangeError(r) {
+        return r === "invalidCenter" || r === "centerOutOfRange" || r === "invalidRadius"
+                || r === "radiusTooLarge" || r === "emptyScope"
+    }
+
+    function rangeIssueText() {
+        const _l = backend.locale
+        const r = backend.startBlockReason
+        if (r === "invalidCenter") return qsTranslate("WitchFinder", "中心坐标无效：请输入整数方块坐标（X / Z）。")
+        if (r === "centerOutOfRange") return qsTranslate("WitchFinder", "中心超出世界边界：X、Z 必须在 ±29,999,984 以内。")
+        if (r === "invalidRadius") return qsTranslate("WitchFinder", "半径无效：请输入非负整数（单位：格）。")
+        if (r === "radiusTooLarge") return qsTranslate("WitchFinder", "半径超出当前平台上限：") + page.fmtInt(backend.radiusMax) + qsTranslate("WitchFinder", " 格。")
+        if (r === "emptyScope") return qsTranslate("WitchFinder", "有效搜索范围为空：请检查中心与半径。")
+        return ""
+    }
+
+    function centerInvalid() {
+        const r = backend.startBlockReason
+        return r === "invalidCenter" || r === "centerOutOfRange"
+    }
+
+    function radiusInvalid() {
+        const r = backend.startBlockReason
+        return r === "invalidRadius" || r === "radiusTooLarge" || r === "emptyScope"
     }
 
     function errorText() {
@@ -115,45 +237,54 @@ Item {
         return qsTranslate("WitchFinder", "出现错误，请重试。")
     }
 
-    function blockText() {
-        const _localeTag = backend.locale
-        const r = backend.startBlockReason
-        if (r === "emptySeed") return qsTranslate("WitchFinder", "缺少必要信息")
-        if (r === "invalidSeed") return qsTranslate("WitchFinder", "种子无效")
-        if (r === "bedrock") return qsTranslate("WitchFinder", "基岩版暂未接入")
-        if (r === "farmMode") return qsTranslate("WitchFinder", "农场规划暂未接入")
-        if (r === "running") return qsTranslate("WitchFinder", "正在搜索…")
-        return ""
-    }
-
     function actionHint() {
         const _localeTag = backend.locale
         const r = backend.startBlockReason
-        if (r === "running")
+        if (r === "running") {
+            if (backend.phase === "coverage") return qsTranslate("WitchFinder", "正在计算最佳覆盖方案…")
             return backend.cancelling ? qsTranslate("WitchFinder", "正在停止搜索，请稍候…")
                                       : qsTranslate("WitchFinder", "搜索进行中 · 可点击「取消」提前结束并保留已有结果")
+        }
         if (r === "emptySeed") return qsTranslate("WitchFinder", "缺少必要信息") + " · " + qsTranslate("WitchFinder", "请先填写世界种子")
         if (r === "invalidSeed") return qsTranslate("WitchFinder", "种子无效") + " · " + qsTranslate("WitchFinder", "请输入 −2^63 到 2^63−1 之间的整数")
-        if (r === "bedrock") return qsTranslate("WitchFinder", "基岩版暂未接入") + " · " + qsTranslate("WitchFinder", "当前仅支持 Java 26.3")
+        if (r === "invalidCenter") return qsTranslate("WitchFinder", "中心无效") + " · " + qsTranslate("WitchFinder", "请输入整数方块坐标")
+        if (r === "centerOutOfRange") return qsTranslate("WitchFinder", "中心超出世界边界") + " · " + qsTranslate("WitchFinder", "X、Z 必须在 ±29,999,984 以内")
+        if (r === "invalidRadius") return qsTranslate("WitchFinder", "半径无效") + " · " + qsTranslate("WitchFinder", "请输入非负整数（格）")
+        if (r === "radiusTooLarge") return qsTranslate("WitchFinder", "半径超出上限") + " · " + qsTranslate("WitchFinder", "当前上限 ") + page.fmtInt(backend.radiusMax) + qsTranslate("WitchFinder", " 格")
+        if (r === "emptyScope") return qsTranslate("WitchFinder", "有效范围为空") + " · " + qsTranslate("WitchFinder", "请检查中心与半径")
+        if (r === "invalidVersion") return qsTranslate("WitchFinder", "版本无效") + " · " + qsTranslate("WitchFinder", "请重新选择版本")
         if (r === "farmMode") return qsTranslate("WitchFinder", "农场规划暂未接入") + " · " + qsTranslate("WitchFinder", "点击「低 Y 查找」可返回")
-        if (backend.phase === "completed")
-            return qsTranslate("WitchFinder", "搜索完成 · 命中 ") + page.hitCount + qsTranslate("WitchFinder", " 条 · 用时 ") + page.fmtElapsed(backend.elapsedSeconds)
-        if (backend.phase === "cancelled")
-            return qsTranslate("WitchFinder", "已停止 · 保留 ") + page.hitCount + qsTranslate("WitchFinder", " 条结果")
-        if (backend.phase === "failed")
-            return qsTranslate("WitchFinder", "搜索失败 · 请查看错误提示后重试")
-        return qsTranslate("WitchFinder", "就绪 · 将扫描 ") + page.fmtInt(backend.total > 0 ? backend.total : backend.regionCount) + qsTranslate("WitchFinder", " 个区域 · 约 ±262,144 方块")
+        if (backend.phase === "completed") {
+            if (page.isBedrock) {
+                if (page.covValid) return qsTranslate("WitchFinder", "搜索完成 · 覆盖 %1 座小屋 · 用时 %2").arg(page.coveredCount).arg(page.fmtElapsed(backend.elapsedSeconds))
+                return qsTranslate("WitchFinder", "搜索完成 · 未找到可覆盖方案 · 用时 %1").arg(page.fmtElapsed(backend.elapsedSeconds))
+            }
+            return qsTranslate("WitchFinder", "搜索完成 · 命中 %1 条 · 用时 %2").arg(page.hitCount).arg(page.fmtElapsed(backend.elapsedSeconds))
+        }
+        if (backend.phase === "cancelled") {
+            if (page.isBedrock) return qsTranslate("WitchFinder", "已停止 · 未生成覆盖方案")
+            return qsTranslate("WitchFinder", "已停止 · 保留 %1 条结果").arg(page.hitCount)
+        }
+        if (backend.phase === "failed") return qsTranslate("WitchFinder", "搜索失败 · 请查看错误提示后重试")
+        return qsTranslate("WitchFinder", "就绪") + " · " + backend.scopeSummary
     }
 
     function actionHintColor() {
-        if (backend.startBlockReason === "invalidSeed" || backend.phase === "failed") return Theme.danger
-        if (backend.startBlockReason === "bedrock" || backend.startBlockReason === "farmMode") return Theme.amber
+        const r = backend.startBlockReason
+        if (r === "invalidSeed" || page.isRangeError(r) || r === "invalidVersion" || backend.phase === "failed")
+            return Theme.danger
+        if (r === "farmMode") return Theme.amber
         return Theme.muted
     }
 
     function runningLabel() {
         const _localeTag = backend.locale
         const pct = (Math.max(0, Math.min(1, backend.progress)) * 100).toFixed(1) + "%"
+        if (backend.phase === "coverage") {
+            let s = qsTranslate("WitchFinder", "正在计算最佳覆盖方案…")
+            if (page.leftWidth >= 332) s += "  ·  " + qsTranslate("WitchFinder", "已找到 %1 座小屋").arg(backend.liveHits)
+            return s
+        }
         if (backend.cancelling) return qsTranslate("WitchFinder", "正在停止…") + "  " + pct
         let s = qsTranslate("WitchFinder", "正在搜索 ") + pct + "  ·  " + page.fmtElapsed(backend.elapsedSeconds)
         if (page.leftWidth >= 332) {
@@ -165,76 +296,134 @@ Item {
 
     function resultsHint() {
         const _localeTag = backend.locale
+        if (page.isBedrock) {
+            if (page.covValid) return qsTranslate("WitchFinder", "点击行复制 /tp（Y 用 ~）")
+            if (backend.running) return backend.phase === "coverage" ? qsTranslate("WitchFinder", "正在求解最佳覆盖…")
+                                                                     : qsTranslate("WitchFinder", "查找中…")
+            return qsTranslate("WitchFinder", "还没有结果")
+        }
         if (backend.mode === 1) return qsTranslate("WitchFinder", "农场规划 · 预览")
         if (page.hitCount > 0) return qsTranslate("WitchFinder", "点击行复制 /tp 命令")
         return qsTranslate("WitchFinder", "还没有结果")
     }
 
+    function countPillText() {
+        const _localeTag = backend.locale
+        if (page.isBedrock) {
+            if (page.covValid) return qsTranslate("WitchFinder", "覆盖 %1 座").arg(page.coveredCount)
+            if (backend.running) {
+                if (backend.phase === "coverage") return qsTranslate("WitchFinder", "求解中…")
+                return qsTranslate("WitchFinder", "小屋 %1 座").arg(backend.liveHits)
+            }
+            return qsTranslate("WitchFinder", "0 座")
+        }
+        return (backend.running ? backend.liveHits : page.hitCount) + qsTranslate("WitchFinder", " 个")
+    }
+
+    function countPillTone() {
+        if (page.isBedrock) return page.covValid ? "brand" : "muted"
+        return page.hitCount > 0 ? "brand" : "muted"
+    }
+
     function mapEmptyHint() {
         const _localeTag = backend.locale
-        if (backend.platform === 1) return qsTranslate("WitchFinder", "基岩版搜索尚未接入（界面预览）")
-        if (backend.mode === 1) return qsTranslate("WitchFinder", "农场规划模式 · 不显示低 Y 命中")
         const ph = backend.phase
-        if (ph === "completed") return qsTranslate("WitchFinder", "没有找到估算 Y ≤ -40 的候选")
+        if (page.isBedrock) {
+            if (ph === "completed") {
+                if (page.totalHuts <= 0) return qsTranslate("WitchFinder", "范围内没有找到沼泽小屋")
+                return qsTranslate("WitchFinder", "没有找到可覆盖的沼泽小屋")
+            }
+            if (ph === "cancelled") return qsTranslate("WitchFinder", "已停止 · 未生成覆盖方案")
+            if (ph === "failed") return qsTranslate("WitchFinder", "搜索失败")
+            return qsTranslate("WitchFinder", "开始搜索后，覆盖方案会显示在这里")
+        }
+        if (ph === "completed") return qsTranslate("WitchFinder", "没有找到估算 Y ≤ %1 的候选").arg(backend.threshold)
         if (ph === "cancelled") return qsTranslate("WitchFinder", "已停止 · 尚无命中")
         if (ph === "failed") return qsTranslate("WitchFinder", "搜索失败")
         return qsTranslate("WitchFinder", "开始搜索后，命中点会显示在这里")
     }
 
     function emptyIconName() {
-        if (backend.mode === 1) return "target"
-        if (backend.platform === 1) return "info"
+        if (backend.mode === 1 && !page.isBedrock) return "target"
         if (backend.running) return "refresh"
         if (backend.phase === "failed") return "warning"
         if (backend.phase === "cancelled") return "stop"
+        if (page.isBedrock && backend.phase === "completed") return "target"
         return "search"
     }
 
     function emptyAccent() {
         if (backend.phase === "failed") return Theme.danger
         if (backend.phase === "completed" || backend.phase === "cancelled" || backend.running
-                || backend.mode === 1 || backend.platform === 1) return Theme.amber
+                || (backend.mode === 1 && !page.isBedrock)) return Theme.amber
         return Theme.brandText
     }
 
     function emptyTitle() {
         const _localeTag = backend.locale
-        if (backend.mode === 1) return qsTranslate("WitchFinder", "农场规划尚未接入")
-        if (backend.platform === 1) return qsTranslate("WitchFinder", "基岩版搜索尚未接入")
-        if (backend.running) return backend.cancelling ? qsTranslate("WitchFinder", "正在停止…")
-                                                       : qsTranslate("WitchFinder", "正在搜索…")
+        if (backend.mode === 1 && !page.isBedrock) return qsTranslate("WitchFinder", "农场规划尚未接入")
+        if (backend.running) {
+            if (backend.phase === "coverage") return qsTranslate("WitchFinder", "正在计算最佳覆盖方案…")
+            return backend.cancelling ? qsTranslate("WitchFinder", "正在停止…") : qsTranslate("WitchFinder", "正在搜索…")
+        }
         if (backend.phase === "failed") return qsTranslate("WitchFinder", "搜索失败")
-        if (backend.phase === "cancelled") return qsTranslate("WitchFinder", "已停止 · 保留 0 条结果")
-        if (backend.phase === "completed") return qsTranslate("WitchFinder", "没有找到估算 Y ≤ ") + backend.threshold + qsTranslate("WitchFinder", " 的候选。")
+        if (backend.phase === "cancelled") {
+            return page.isBedrock ? qsTranslate("WitchFinder", "已停止 · 未生成覆盖方案")
+                                  : qsTranslate("WitchFinder", "已停止 · 保留 0 条结果")
+        }
+        if (backend.phase === "completed") {
+            if (page.isBedrock) {
+                if (page.totalHuts <= 0) return qsTranslate("WitchFinder", "范围内没有找到沼泽小屋。")
+                return qsTranslate("WitchFinder", "没有找到可覆盖的沼泽小屋。")
+            }
+            return qsTranslate("WitchFinder", "没有找到估算 Y ≤ %1 的候选。").arg(backend.threshold)
+        }
         return qsTranslate("WitchFinder", "填写种子并开始搜索后，结果会显示在这里。")
     }
 
     function emptySub() {
         const _localeTag = backend.locale
-        if (backend.mode === 1) return qsTranslate("WitchFinder", "可建农场评分、覆盖率与 AFK 挂机点规划中；点击左侧「返回低 Y 查找」回到当前可用模式。")
-        if (backend.platform === 1) return qsTranslate("WitchFinder", "基岩版搜索将在后续版本接入（界面预览）；当前仅支持 Java 26.3。")
+        if (backend.mode === 1 && !page.isBedrock)
+            return qsTranslate("WitchFinder", "可建农场评分、覆盖率与 AFK 挂机点规划中；点击左侧「返回低 Y 查找」回到当前可用模式。")
         if (backend.running) {
+            if (backend.phase === "coverage")
+                return qsTranslate("WitchFinder", "已找到 %1 座沼泽小屋，正在求解最佳 AFK 覆盖中心…").arg(backend.liveHits)
             if (backend.cancelling) return qsTranslate("WitchFinder", "正在停止搜索，已找到的结果会保留。")
-            return qsTranslate("WitchFinder", "已扫描 ") + page.fmtInt(backend.processed)
-                    + " / " + page.fmtInt(backend.total) + qsTranslate("WitchFinder", " 个区域 · 完成后一次性显示结果")
+            if (page.isBedrock)
+                return qsTranslate("WitchFinder", "已扫描 %1 / %2 个区域 · 完成后给出最佳覆盖方案").arg(page.fmtInt(backend.processed)).arg(page.fmtInt(backend.total))
+            return qsTranslate("WitchFinder", "已扫描 %1 / %2 个区域 · 完成后一次性显示结果").arg(page.fmtInt(backend.processed)).arg(page.fmtInt(backend.total))
         }
         if (backend.phase === "failed") return qsTranslate("WitchFinder", "搜索过程出现内部错误；请查看左侧错误提示后重试，详情可在活动栏查看。")
-        if (backend.phase === "cancelled") return qsTranslate("WitchFinder", "已停止 · 当前没有命中的候选；可以重新开始搜索。")
-        if (backend.phase === "completed") return qsTranslate("WitchFinder", "可以尝试更换种子；v0.2 的搜索范围固定为区域 −512…511，暂不支持扩大范围。")
+        if (backend.phase === "cancelled") {
+            if (page.isBedrock) return qsTranslate("WitchFinder", "已停止 · 覆盖方案只在搜索完成后生成；可以重新开始搜索。")
+            return qsTranslate("WitchFinder", "已停止 · 当前没有命中的候选；可以重新开始搜索。")
+        }
+        if (backend.phase === "completed") {
+            if (page.isBedrock) {
+                if (page.totalHuts <= 0) return qsTranslate("WitchFinder", "可以尝试扩大范围、调整中心，或更换种子 / 版本。")
+                return qsTranslate("WitchFinder", "范围内共扫到 %1 座沼泽小屋，但没有找到可用的覆盖方案；可以尝试调整中心或扩大范围。").arg(page.totalHuts)
+            }
+            return qsTranslate("WitchFinder", "可以尝试更换种子、扩大范围或更换版本。")
+        }
         if (backend.errorKind === "invalidSeed")
             return qsTranslate("WitchFinder", "请填写有效的世界种子：−2^63 到 2^63−1 之间的整数。")
-        if (backend.seed.trim().length === 0)
+        if (backend.seed.trim().length === 0) {
+            if (page.isBedrock)
+                return qsTranslate("WitchFinder", "填写世界种子并设置中心与半径后，点击左侧「开始搜索」；Bedrock 会求解覆盖最多小屋的 AFK 中心。")
             return qsTranslate("WitchFinder", "填写世界种子后，点击左侧「开始搜索」；也可以先用示例种子 -143551518615525778 体验。")
+        }
+        if (page.isBedrock) return qsTranslate("WitchFinder", "设置种子与搜索范围后点击左侧「开始搜索」，Bedrock 结果会给出覆盖最多小屋的 AFK 中心。")
         return qsTranslate("WitchFinder", "点击左侧「开始搜索」，结果会按估算 Y 升序显示。")
     }
 
     function noticeText() {
         const _localeTag = backend.locale
-        if (backend.phase === "cancelled")
-            return qsTranslate("WitchFinder", "已停止 · 保留 ") + page.hitCount + qsTranslate("WitchFinder", " 条结果")
-        return qsTranslate("WitchFinder", "搜索失败")
-                + (page.hitCount > 0 ? qsTranslate("WitchFinder", " · 保留 ") + page.hitCount + qsTranslate("WitchFinder", " 条结果")
-                                     : qsTranslate("WitchFinder", " · 请查看错误提示后重试"))
+        if (backend.phase === "cancelled") {
+            if (page.isBedrock) return qsTranslate("WitchFinder", "已停止 · 未生成覆盖方案")
+            return qsTranslate("WitchFinder", "已停止 · 保留 %1 条结果").arg(page.hitCount)
+        }
+        if (page.isBedrock || page.hitCount === 0) return qsTranslate("WitchFinder", "搜索失败 · 请查看错误提示后重试")
+        return qsTranslate("WitchFinder", "搜索失败 · 保留 %1 条结果").arg(page.hitCount)
     }
 
     function noticeBg() { return backend.phase === "failed" ? Theme.dangerSoft : Theme.amberSoft }
@@ -243,20 +432,80 @@ Item {
     }
     function noticeFg() { return backend.phase === "failed" ? Theme.danger : Theme.amber }
 
+    function selectionSummary() {
+        const _localeTag = backend.locale
+        if (page.isBedrock) {
+            if (!page.covValid || page.selectedIndex < 0 || page.selectedIndex >= page.covHuts.length)
+                return qsTranslate("WitchFinder", "选择一行以查看覆盖小屋详情")
+            const h = page.covHuts[page.selectedIndex]
+            const c = page.coverage
+            return qsTranslate("WitchFinder", "已选 #%1 · X %2 · Z %3 · 距 AFK 中心 %4 格 · 球壳 %5–%6 格")
+                    .arg(page.selectedIndex + 1).arg(page.fmtInt(h.x)).arg(page.fmtInt(h.z))
+                    .arg(page.fmtInt(h.dist))
+                    .arg(c.innerRadius !== undefined ? c.innerRadius : 24)
+                    .arg(c.outerRadius !== undefined ? c.outerRadius : 0)
+        }
+        const hit = page.selectedRow()
+        if (!hit) return qsTranslate("WitchFinder", "选择一行以查看候选详情与验证入口")
+        return qsTranslate("WitchFinder", "已选 #%1 · 估算 Y %2 · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中） · 农场评分：未接入")
+                .arg(hit.rank).arg(hit.approxY)
+    }
+
+    function coverageShellLine() {
+        const _localeTag = backend.locale
+        const c = page.coverage
+        if (!c || c.valid !== true) return ""
+        const inner = c.innerRadius !== undefined ? c.innerRadius : 24
+        const outer = c.outerRadius !== undefined ? c.outerRadius : 0
+        let s = qsTranslate("WitchFinder", "球壳 %1–%2 格").arg(inner).arg(outer)
+        if (c.legacySpawn === true) {
+            s += " · " + qsTranslate("WitchFinder", "旧版球壳模型（忽略模拟距离）")
+        } else {
+            s += " · " + qsTranslate("WitchFinder", "模拟距离 D=%1").arg(c.simDistance !== undefined ? c.simDistance : backend.bedrockSimDistance)
+            if (c.chunkLimit !== undefined && c.chunkLimit > 0)
+                s += " · " + qsTranslate("WitchFinder", "区块 taxicab ≤ %1").arg(c.chunkLimit)
+        }
+        return s
+    }
+
+    function spawnHintText() {
+        // bedrockSpawnHint also depends on the selected version group; read both
+        // properties so the binding refreshes on versionChanged as well.
+        const _l = backend.locale
+        const _v = backend.versionId
+        const _d = backend.bedrockSimDistance
+        return backend.bedrockSpawnHint
+    }
+
     // -------------------------------------------------------------- lifecycle
     Component.onCompleted: {
-        page.lastHitCount = page.hitCount
+        page.captureScope()
+        page.lastRowCount = page.rowCount
         page.syncSelection()
-        if (page.hitCount > 0) {
+        if (page.rowCount > 0) {
             page.selectedIndex = 0
-            Qt.callLater(function() { mapPanel.focusHits() })
+            Qt.callLater(function() {
+                if (page.isBedrock) mapPanel.focusCoverage()
+                else mapPanel.focusHits()
+            })
         }
     }
 
     Connections {
         target: backend
         function onHitsChanged() { page.handleSessionChange() }
+        function onCoverageChanged() { page.handleSessionChange() }
         function onStateChanged() { page.handleSessionChange() }
+        function onRangeChanged() {
+            if (centerXField.text !== backend.centerX) centerXField.text = backend.centerX
+            if (centerZField.text !== backend.centerZ) centerZField.text = backend.centerZ
+            if (radiusField.text !== backend.radius) radiusField.text = backend.radius
+            page.captureScope()
+        }
+        function onBedrockSimDistanceChanged() {
+            if (Math.round(simSlider.value) !== backend.bedrockSimDistance)
+                simSlider.value = backend.bedrockSimDistance
+        }
     }
 
     // ================================ layout =================================
@@ -287,19 +536,21 @@ Item {
                 Text {
                     Layout.fillWidth: true
                     elide: Text.ElideRight
-                    text: qsTranslate("WitchFinder", "输入世界种子，在固定范围内找出估算高度较低的沼泽女巫小屋候选。")
+                    text: page.isBedrock
+                          ? qsTranslate("WitchFinder", "设置版本、种子与搜索范围；求解刷怪球壳内覆盖最多小屋的 AFK 中心。")
+                          : qsTranslate("WitchFinder", "设置版本、种子与搜索范围；找出估算高度较低的沼泽女巫小屋候选。")
                     color: Theme.muted
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
                 }
             }
             StatusPill {
-                text: qsTranslate("WitchFinder", "近似估算")
+                text: page.isBedrock ? qsTranslate("WitchFinder", "覆盖模型") : qsTranslate("WitchFinder", "近似估算")
                 tone: "amber"
                 dot: true
             }
             Text {
-                text: qsTranslate("WitchFinder", "建议进游戏确认")
+                text: page.isBedrock ? qsTranslate("WitchFinder", "建议进游戏验证") : qsTranslate("WitchFinder", "建议进游戏确认")
                 color: Theme.faint
                 font.family: Theme.fontFamily
                 font.pixelSize: 10
@@ -355,28 +606,75 @@ Item {
                             tag: backend.platform === 0 ? "Java" : qsTranslate("WitchFinder", "基岩版")
                             hint: qsTranslate("WitchFinder", "平台、版本与种子")
 
+                            // platform
+                            SegmentedControl {
+                                Layout.fillWidth: true
+                                options: ["Java", qsTranslate("WitchFinder", "基岩版")]
+                                currentIndex: backend.platform
+                                enabled: !backend.running
+                                onActivated: function(index) { backend.platform = index }
+                            }
+
+                            // version group (per platform, new → old)
                             RowLayout {
                                 Layout.fillWidth: true
-                                spacing: 8
+                                spacing: 6
+                                Layout.topMargin: 1
 
-                                SegmentedControl {
-                                    Layout.fillWidth: true
-                                    options: ["Java", qsTranslate("WitchFinder", "基岩版")]
-                                    currentIndex: backend.platform
-                                    enabled: !backend.running
-                                    onActivated: function(index) { backend.platform = index }
+                                Text {
+                                    text: qsTranslate("WitchFinder", "游戏版本")
+                                    color: Theme.muted
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 11
                                 }
+                                Item { Layout.fillWidth: true }
                                 AppComboBox {
-                                    Layout.preferredWidth: 96
-                                    model: [backend.version]
-                                    currentIndex: 0
+                                    id: versionCombo
+                                    Layout.preferredWidth: 172
+                                    model: page.versionChoices
+                                    textRole: "label"
+                                    currentIndex: page.versionIndex
                                     enabled: !backend.running
-                                    onActivated: function(index) { /* fixed v0.2: 26.3 only */ }
+                                    onActivated: function(index) {
+                                        const arr = page.versionChoices
+                                        if (index >= 0 && index < arr.length) backend.versionId = arr[index].id
+                                    }
                                     ToolTip.visible: hovered
-                                    ToolTip.text: qsTranslate("WitchFinder", "v0.2 仅支持 Minecraft 26.3；更多版本见「更多选项」")
+                                    ToolTip.text: qsTranslate("WitchFinder", "按群系算法变化分组的正式版本；切换平台后列表与默认值会自动切换")
                                 }
                             }
 
+                            Rectangle {
+                                Layout.fillWidth: true
+                                visible: page.versionApproximate
+                                Layout.preferredHeight: approxRow.implicitHeight + 16
+                                radius: 8
+                                color: Theme.amberSoft
+                                border.width: 1
+                                border.color: Theme.alpha(Theme.amber, 0.32)
+
+                                RowLayout {
+                                    id: approxRow
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 9
+                                    anchors.rightMargin: 9
+                                    anchors.topMargin: 8
+                                    anchors.bottomMargin: 8
+                                    spacing: 7
+                                    AppIcon { name: "warning"; iconSize: 13; tone: "auto"; Layout.alignment: Qt.AlignTop; Layout.topMargin: 1 }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: qsTranslate("WitchFinder", "该早期版本组的群系上色与生成按上游 1.0 近似（上游群系表自 1.0 起），刷怪球壳按旧版模型处理。")
+                                        color: Theme.ink2
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 10
+                                        wrapMode: Text.Wrap
+                                        lineHeight: 1.35
+                                    }
+                                }
+                            }
+
+                            // seed
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 6
@@ -412,7 +710,7 @@ Item {
                                         onClicked: backend.seed = "-143551518615525778"
                                     }
                                     ToolTip.visible: exampleMouse.containsMouse
-                                    ToolTip.text: qsTranslate("WitchFinder", "示例种子 -143551518615525778（固定范围内命中 15008, -2784）")
+                                    ToolTip.text: qsTranslate("WitchFinder", "示例种子 -143551518615525778（来自公开参考点；命中与覆盖结果随平台、版本与范围而变化）")
                                 }
                             }
 
@@ -437,8 +735,10 @@ Item {
                                 }
                             }
 
+                            // mode (Java only) / coverage notice (Bedrock)
                             RowLayout {
                                 Layout.fillWidth: true
+                                visible: !page.isBedrock
                                 spacing: 8
                                 Layout.topMargin: 1
 
@@ -457,29 +757,308 @@ Item {
                                     onClicked: moreOptionsOverlay.opened = true
                                 }
                             }
+                            // Bedrock: coverage notice + simulation distance. The D control
+                            // lives here so it stays above the fold together with the range.
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                visible: page.isBedrock
+                                spacing: 4
+                                Layout.topMargin: 1
 
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 8
+
+                                    StatusPill {
+                                        text: qsTranslate("WitchFinder", "球壳覆盖")
+                                        tone: "brand"
+                                        dot: true
+                                    }
+                                    Item { Layout.fillWidth: true }
+                                    Item {
+                                        Layout.preferredWidth: rulesText.implicitWidth + 4
+                                        Layout.preferredHeight: 16
+                                        Text {
+                                            id: rulesText
+                                            anchors.centerIn: parent
+                                            text: qsTranslate("WitchFinder", "规则")
+                                            color: Theme.brandText
+                                            opacity: rulesMouse.containsMouse ? 1.0 : 0.8
+                                            font.family: Theme.fontFamily
+                                            font.pixelSize: 10
+                                            font.underline: rulesMouse.containsMouse
+                                        }
+                                        MouseArea {
+                                            id: rulesMouse
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: lowYOverlay.opened = true
+                                        }
+                                    }
+                                    AppButton {
+                                        text: qsTranslate("WitchFinder", "更多选项")
+                                        iconName: "sliders"
+                                        small: true
+                                        enabled: !backend.running
+                                        onClicked: moreOptionsOverlay.opened = true
+                                    }
+                                }
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 6
+                                    Layout.topMargin: 1
+
+                                    Text {
+                                        text: qsTranslate("WitchFinder", "模拟距离 D")
+                                        color: Theme.muted
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 11
+                                    }
+                                    Text {
+                                        text: "D = " + backend.bedrockSimDistance
+                                        color: Theme.brandText
+                                        font.family: Theme.monoFamily
+                                        font.pixelSize: 12
+                                        font.weight: Font.DemiBold
+                                    }
+                                    Item { Layout.fillWidth: true }
+                                    Text {
+                                        text: qsTranslate("WitchFinder", "范围 4–12")
+                                        color: Theme.faint
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 9
+                                    }
+                                    StatusPill {
+                                        visible: page.versionLegacySpawn
+                                        text: qsTranslate("WitchFinder", "旧版忽略 D")
+                                        tone: "amber"
+                                    }
+                                }
+
+                                Slider {
+                                    id: simSlider
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 26
+                                    from: 4
+                                    to: 12
+                                    stepSize: 1
+                                    snapMode: Slider.SnapAlways
+                                    value: backend.bedrockSimDistance
+                                    enabled: !backend.running
+                                    leftPadding: 8
+                                    rightPadding: 8
+                                    topPadding: 5
+                                    bottomPadding: 5
+                                    onMoved: backend.bedrockSimDistance = Math.round(value)
+
+                                    background: Rectangle {
+                                        x: simSlider.leftPadding
+                                        y: simSlider.topPadding + simSlider.availableHeight / 2 - height / 2
+                                        width: simSlider.availableWidth
+                                        height: 5
+                                        radius: 3
+                                        color: Theme.surface2
+                                        border.width: 1
+                                        border.color: Theme.line
+                                        Rectangle {
+                                            width: Math.max(0, Math.min(parent.width, parent.width * ((simSlider.value - simSlider.from) / (simSlider.to - simSlider.from))))
+                                            height: parent.height
+                                            radius: 3
+                                            color: simSlider.enabled ? Theme.brand500 : Theme.lineStrong
+                                        }
+                                    }
+                                    handle: Rectangle {
+                                        x: simSlider.leftPadding + simSlider.visualPosition * (simSlider.availableWidth - width)
+                                        y: simSlider.topPadding + simSlider.availableHeight / 2 - height / 2
+                                        width: 16
+                                        height: 16
+                                        radius: 8
+                                        color: Theme.surface
+                                        border.width: 2
+                                        border.color: simSlider.enabled ? Theme.brand600 : Theme.lineStrong
+                                        opacity: simSlider.enabled ? 1 : 0.6
+                                    }
+                                }
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 2
+
+                                    Repeater {
+                                        model: [4, 5, 6, 7, 8, 9, 10, 11, 12]
+                                        delegate: Text {
+                                            Layout.fillWidth: true
+                                            text: String(modelData)
+                                            color: modelData === backend.bedrockSimDistance ? Theme.brandText : Theme.faint
+                                            font.family: Theme.monoFamily
+                                            font.pixelSize: 8
+                                            horizontalAlignment: Text.AlignHCenter
+                                        }
+                                    }
+                                }
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: page.spawnHintText()
+                                    color: Theme.brandText
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 9
+                                    font.weight: Font.DemiBold
+                                    wrapMode: Text.Wrap
+                                    lineHeight: 1.3
+                                }
+                            }
+                        }
+
+                        // ---------- 2. 搜索范围 ----------
+                        AppCard {
+                            Layout.fillWidth: true
+                            title: qsTranslate("WitchFinder", "搜索范围")
+                            tag: qsTranslate("WitchFinder", "可调")
+                            hint: qsTranslate("WitchFinder", "中心 + 半径")
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 6
+
+                                Text {
+                                    text: qsTranslate("WitchFinder", "中心与半径")
+                                    color: Theme.muted
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 11
+                                }
+                                Item { Layout.fillWidth: true }
+                                Text {
+                                    text: qsTranslate("WitchFinder", "上限 ") + page.fmtInt(backend.radiusMax) + qsTranslate("WitchFinder", " 格")
+                                    color: Theme.faint
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 9
+                                }
+                                Item {
+                                    Layout.preferredWidth: resetRangeText.implicitWidth + 4
+                                    Layout.preferredHeight: 16
+                                    Text {
+                                        id: resetRangeText
+                                        anchors.centerIn: parent
+                                        text: qsTranslate("WitchFinder", "恢复默认")
+                                        color: Theme.brandText
+                                        opacity: !resetRangeMouse.enabled ? 0.4 : (resetRangeMouse.containsMouse ? 1.0 : 0.8)
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 10
+                                        font.underline: resetRangeMouse.containsMouse
+                                    }
+                                    MouseArea {
+                                        id: resetRangeMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        enabled: !backend.running
+                                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                        onClicked: page.resetRange()
+                                    }
+                                    ToolTip.visible: resetRangeMouse.containsMouse
+                                    ToolTip.text: qsTranslate("WitchFinder", "重置为中心 (0, 0)、半径 262,144 格")
+                                }
+                            }
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 8
+
+                                Field {
+                                    id: centerXField
+                                    Layout.fillWidth: true
+                                    label: qsTranslate("WitchFinder", "中心 X")
+                                    placeholder: "0"
+                                    mono: true
+                                    inputHeight: 34
+                                    invalid: page.centerInvalid()
+                                    enabled: !backend.running
+                                    text: backend.centerX
+                                    onTextChanged: if (text !== backend.centerX) backend.centerX = text
+                                }
+                                Field {
+                                    id: centerZField
+                                    Layout.fillWidth: true
+                                    label: qsTranslate("WitchFinder", "中心 Z")
+                                    placeholder: "0"
+                                    mono: true
+                                    inputHeight: 34
+                                    invalid: page.centerInvalid()
+                                    enabled: !backend.running
+                                    text: backend.centerZ
+                                    onTextChanged: if (text !== backend.centerZ) backend.centerZ = text
+                                }
+                            }
+
+                            Field {
+                                id: radiusField
+                                Layout.fillWidth: true
+                                label: qsTranslate("WitchFinder", "半径 R")
+                                placeholder: "262144"
+                                unit: qsTranslate("WitchFinder", "格")
+                                mono: true
+                                inputHeight: 34
+                                invalid: page.radiusInvalid()
+                                enabled: !backend.running
+                                text: backend.radius
+                                onTextChanged: if (text !== backend.radius) backend.radius = text
+                            }
+
+                            // inline validation error from backend.startBlockReason
                             Rectangle {
                                 Layout.fillWidth: true
-                                visible: backend.platform === 1
-                                Layout.preferredHeight: bedrockNote.implicitHeight + 16
+                                visible: page.rangeIssueText().length > 0
+                                Layout.preferredHeight: rangeIssueRow.implicitHeight + 16
+                                radius: 8
+                                color: Theme.dangerSoft
+                                border.width: 1
+                                border.color: Theme.alpha(Theme.danger, 0.38)
+
+                                RowLayout {
+                                    id: rangeIssueRow
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 9
+                                    anchors.rightMargin: 8
+                                    anchors.topMargin: 8
+                                    anchors.bottomMargin: 8
+                                    spacing: 6
+                                    AppIcon { name: "warning"; iconSize: 13; tone: "auto"; Layout.alignment: Qt.AlignTop; Layout.topMargin: 1 }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: page.rangeIssueText()
+                                        color: Theme.danger
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 10
+                                        wrapMode: Text.Wrap
+                                        lineHeight: 1.35
+                                    }
+                                }
+                            }
+
+                            // world-border clipping hint
+                            Rectangle {
+                                Layout.fillWidth: true
+                                visible: backend.radiusClipped === true && page.rangeValid
+                                Layout.preferredHeight: clipRow.implicitHeight + 16
                                 radius: 8
                                 color: Theme.amberSoft
                                 border.width: 1
                                 border.color: Theme.alpha(Theme.amber, 0.32)
 
                                 RowLayout {
-                                    id: bedrockNote
+                                    id: clipRow
                                     anchors.fill: parent
                                     anchors.leftMargin: 9
                                     anchors.rightMargin: 9
                                     anchors.topMargin: 8
                                     anchors.bottomMargin: 8
                                     spacing: 7
-
-                                    AppIcon { name: "warning"; iconSize: 13; tone: "auto"; Layout.alignment: Qt.AlignTop; Layout.topMargin: 1 }
+                                    AppIcon { name: "info"; iconSize: 13; tone: "auto"; Layout.alignment: Qt.AlignTop; Layout.topMargin: 1 }
                                     Text {
                                         Layout.fillWidth: true
-                                        text: qsTranslate("WitchFinder", "基岩版搜索将在后续版本接入（界面预览）。当前仅 Java 26.3 可以开始搜索。")
+                                        text: qsTranslate("WitchFinder", "范围超出世界边界 ±29,999,984 格，已自动裁剪为有效范围（见下方）。")
                                         color: Theme.ink2
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 10
@@ -488,14 +1067,96 @@ Item {
                                     }
                                 }
                             }
+
+                            // effective scope summary
+                            Rectangle {
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: scopeCol.implicitHeight + 20
+                                radius: 10
+                                color: Theme.surface2
+                                border.width: 1
+                                border.color: Theme.line
+
+                                ColumnLayout {
+                                    id: scopeCol
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.top: parent.top
+                                    anchors.leftMargin: 11
+                                    anchors.rightMargin: 10
+                                    anchors.topMargin: 9
+                                    spacing: 3
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 6
+                                        AppIcon { name: "map"; iconSize: 13; tone: "auto"; opacity: 0.75 }
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: page.rangeValid ? backend.scopeSummary
+                                                                  : qsTranslate("WitchFinder", "搜索范围参数无效；修正后将显示有效范围。")
+                                            color: page.rangeValid ? Theme.ink : Theme.danger
+                                            font.family: Theme.fontFamily
+                                            font.pixelSize: 11
+                                            font.weight: Font.DemiBold
+                                            wrapMode: Text.Wrap
+                                            lineHeight: 1.3
+                                        }
+                                    }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        visible: page.rangeValid
+                                        text: qsTranslate("WitchFinder", "方块范围  X [%1, %2]  ×  Z [%3, %4]").arg(page.fmtInt(backend.searchMinX)).arg(page.fmtInt(backend.searchMaxX)).arg(page.fmtInt(backend.searchMinZ)).arg(page.fmtInt(backend.searchMaxZ))
+                                        color: Theme.ink2
+                                        font.family: Theme.monoFamily
+                                        font.pixelSize: 9
+                                        wrapMode: Text.Wrap
+                                        lineHeight: 1.35
+                                    }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        visible: page.rangeValid
+                                        text: qsTranslate("WitchFinder", "大小 %1 × %2 格 · %3 个区域")
+                                                .arg(page.fmtInt(backend.searchWidth)).arg(page.fmtInt(backend.searchHeight))
+                                                .arg(page.fmtInt(backend.regionCount))
+                                        color: Theme.muted
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 9
+                                        wrapMode: Text.Wrap
+                                        lineHeight: 1.35
+                                    }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        visible: page.rangeValid
+                                        text: qsTranslate("WitchFinder", "区域 X[%1, %2] × Z[%3, %4]")
+                                                .arg(page.fmtInt(backend.regionMinX)).arg(page.fmtInt(backend.regionMaxX))
+                                                .arg(page.fmtInt(backend.regionMinZ)).arg(page.fmtInt(backend.regionMaxZ))
+                                        color: Theme.muted
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 9
+                                        wrapMode: Text.Wrap
+                                        lineHeight: 1.35
+                                    }
+                                }
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: qsTranslate("WitchFinder", "定义：以（中心 X, 中心 Z）为中心、半径 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出世界边界 ±29,999,984 的部分会被裁剪；候选按裁剪后的有效范围枚举。")
+                                color: Theme.muted
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 9
+                                wrapMode: Text.Wrap
+                                lineHeight: 1.35
+                            }
                         }
 
-                        // ---------- 2a. 低 Y 筛选 ----------
+                        // ---------- 3a. Java 低 Y 筛选 ----------
                         AppCard {
                             Layout.fillWidth: true
-                            visible: backend.mode === 0
+                            visible: !page.isBedrock && backend.mode === 0
                             title: qsTranslate("WitchFinder", "低 Y 筛选")
-                            tag: qsTranslate("WitchFinder", "固定条件")
+                            tag: qsTranslate("WitchFinder", "Java")
                             hint: qsTranslate("WitchFinder", "近似估算")
 
                             Rectangle {
@@ -520,15 +1181,12 @@ Item {
                                             font.family: Theme.fontFamily
                                             font.pixelSize: 9
                                         }
-                                        RowLayout {
-                                            spacing: 5
-                                            Text {
-                                                text: "≤ " + backend.threshold
-                                                color: Theme.brandText
-                                                font.family: Theme.monoFamily
-                                                font.pixelSize: 20
-                                                font.weight: Font.DemiBold
-                                            }
+                                        Text {
+                                            text: "≤ " + backend.threshold
+                                            color: Theme.brandText
+                                            font.family: Theme.monoFamily
+                                            font.pixelSize: 20
+                                            font.weight: Font.DemiBold
                                         }
                                     }
                                     Item { Layout.fillWidth: true }
@@ -609,7 +1267,7 @@ Item {
                                     iconName: "trash"
                                     small: true
                                     ghost: true
-                                    enabled: !backend.running && (page.hitCount > 0 || backend.phase !== "idle")
+                                    enabled: !backend.running && (page.rowCount > 0 || backend.phase !== "idle")
                                     onClicked: backend.clearResults()
                                     ToolTip.visible: hovered
                                     ToolTip.text: qsTranslate("WitchFinder", "清空当前结果并重置搜索状态")
@@ -617,10 +1275,10 @@ Item {
                             }
                         }
 
-                        // ---------- 2b. 农场规划占位（预览） ----------
+                        // ---------- 3b. Java 农场规划占位（预览） ----------
                         AppCard {
                             Layout.fillWidth: true
-                            visible: backend.mode === 1
+                            visible: !page.isBedrock && backend.mode === 1
                             title: qsTranslate("WitchFinder", "农场规划")
                             tag: qsTranslate("WitchFinder", "预览")
                             hint: qsTranslate("WitchFinder", "规划中")
@@ -705,122 +1363,67 @@ Item {
                             }
                         }
 
-                        // ---------- 3. 搜索范围 ----------
+                        // ---------- 3c. Bedrock 覆盖搜索（球壳模型） ----------
                         AppCard {
                             Layout.fillWidth: true
-                            title: qsTranslate("WitchFinder", "搜索范围")
-                            tag: qsTranslate("WitchFinder", "固定")
-                            hint: qsTranslate("WitchFinder", "v0.2 只读")
+                            visible: page.isBedrock
+                            title: qsTranslate("WitchFinder", "Bedrock 覆盖搜索")
+                            tag: qsTranslate("WitchFinder", "球壳模型")
+                            hint: qsTranslate("WitchFinder", "最多覆盖优先")
 
                             Rectangle {
                                 Layout.fillWidth: true
-                                height: 50
+                                Layout.preferredHeight: spawnCol.implicitHeight + 20
                                 radius: 10
-                                color: Theme.surface2
+                                color: Theme.brand50
                                 border.width: 1
-                                border.color: Theme.line
+                                border.color: Theme.lineStrong
 
                                 ColumnLayout {
-                                    anchors.fill: parent
-                                    anchors.leftMargin: 11
-                                    anchors.rightMargin: 10
-                                    anchors.topMargin: 5
-                                    anchors.bottomMargin: 5
-                                    spacing: 1
-
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: qsTranslate("WitchFinder", "区域 X/Z  ") + backend.regionMinX + "…" + backend.regionMaxX
-                                        color: Theme.ink
-                                        font.family: Theme.monoFamily
-                                        font.pixelSize: 12
-                                        font.weight: Font.DemiBold
-                                        elide: Text.ElideRight
-                                    }
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: page.fmtInt(backend.regionCount) + qsTranslate("WitchFinder", " 个区域 · 约 ±262,144 方块（边长 524,288 格）")
-                                        color: Theme.muted
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 9
-                                        elide: Text.ElideRight
-                                    }
-                                }
-                            }
-
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: 6
-
-                                Repeater {
-                                    model: [qsTranslate("WitchFinder", "附近"), qsTranslate("WitchFinder", "局部"),
-                                            qsTranslate("WitchFinder", "全局"), qsTranslate("WitchFinder", "世界")]
-                                    delegate: Rectangle {
-                                        Layout.fillWidth: true
-                                        height: 26
-                                        radius: 7
-                                        color: index === 2 ? Theme.brand50 : (presetMouse.containsMouse ? Theme.surfaceHover : Theme.surface2)
-                                        border.width: 1
-                                        border.color: index === 2 ? Theme.alpha(Theme.brand500, 0.45) : Theme.line
-
-                                        Text {
-                                            anchors.centerIn: parent
-                                            text: modelData
-                                            color: index === 2 ? Theme.brandText : Theme.muted
-                                            font.family: Theme.fontFamily
-                                            font.pixelSize: 10
-                                            font.weight: index === 2 ? Font.DemiBold : Font.Normal
-                                        }
-                                        MouseArea {
-                                            id: presetMouse
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked: page.presetClick()
-                                        }
-                                        ToolTip.visible: presetMouse.containsMouse
-                                        ToolTip.text: qsTranslate("WitchFinder", "v0.2 范围固定为全局（区域 −512…511）；预设切换规划中")
-                                    }
-                                }
-                            }
-
-                            Rectangle {
-                                Layout.fillWidth: true
-                                height: 38
-                                radius: 9
-                                color: Theme.surface2
-                                border.width: 1
-                                border.color: Theme.line
-
-                                RowLayout {
-                                    anchors.fill: parent
+                                    id: spawnCol
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.top: parent.top
                                     anchors.leftMargin: 11
                                     anchors.rightMargin: 11
-                                    spacing: 6
+                                    anchors.topMargin: 10
+                                    spacing: 5
 
-                                    Repeater {
-                                        model: [
-                                            { k: qsTranslate("WitchFinder", "中心 X"), v: "0" },
-                                            { k: qsTranslate("WitchFinder", "中心 Z"), v: "0" },
-                                            { k: qsTranslate("WitchFinder", "最多找几个"), v: qsTranslate("WitchFinder", "全部") }
-                                        ]
-                                        delegate: ColumnLayout {
-                                            Layout.fillWidth: true
-                                            spacing: 0
-                                            Text {
-                                                text: modelData.k
-                                                color: Theme.muted
-                                                font.family: Theme.fontFamily
-                                                font.pixelSize: 8
-                                            }
-                                            Text {
-                                                text: modelData.v
-                                                color: Theme.ink2
-                                                font.family: modelData.v === "0" ? Theme.monoFamily : Theme.fontFamily
-                                                font.pixelSize: 11
-                                                font.weight: Font.DemiBold
-                                            }
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 6
+                                        AppIcon { name: "target"; iconSize: 14; tone: "auto" }
+                                        Text {
+                                            text: qsTranslate("WitchFinder", "刷怪球壳")
+                                            color: Theme.ink
+                                            font.family: Theme.fontFamily
+                                            font.pixelSize: 11
+                                            font.weight: Font.DemiBold
                                         }
+                                        Item { Layout.fillWidth: true }
+                                        StatusPill {
+                                            text: page.versionLegacySpawn ? qsTranslate("WitchFinder", "旧版模型") : qsTranslate("WitchFinder", "现代模型")
+                                            tone: page.versionLegacySpawn ? "amber" : "brand"
+                                        }
+                                    }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: page.spawnHintText()
+                                        color: Theme.brandText
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 11
+                                        font.weight: Font.DemiBold
+                                        wrapMode: Text.Wrap
+                                        lineHeight: 1.3
+                                    }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: qsTranslate("WitchFinder", "内半径固定 24 格；只统计水平欧氏距离在球壳内、且满足区块限制的沼泽小屋结构原点；只输出覆盖数量最多的一个 AFK 中心方案。")
+                                        color: Theme.ink2
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 9
+                                        wrapMode: Text.Wrap
+                                        lineHeight: 1.35
                                     }
                                 }
                             }
@@ -830,68 +1433,22 @@ Item {
                                 spacing: 6
 
                                 AppButton {
-                                    text: qsTranslate("WitchFinder", "耗时预测")
-                                    iconName: "info"
+                                    text: qsTranslate("WitchFinder", "规则说明")
+                                    iconName: "help"
                                     small: true
-                                    ghost: true
-                                    onClicked: page.rangeNoteOpen = !page.rangeNoteOpen
-                                    ToolTip.visible: hovered
-                                    ToolTip.text: qsTranslate("WitchFinder", "查看耗时预测的占位说明")
+                                    onClicked: lowYOverlay.opened = true
                                 }
                                 Item { Layout.fillWidth: true }
-                                Text {
-                                    text: qsTranslate("WitchFinder", "固定范围 · 只读")
-                                    color: Theme.faint
-                                    font.family: Theme.fontFamily
-                                    font.pixelSize: 9
+                                AppButton {
+                                    text: qsTranslate("WitchFinder", "清空结果")
+                                    iconName: "trash"
+                                    small: true
+                                    ghost: true
+                                    enabled: !backend.running && (page.rowCount > 0 || backend.phase !== "idle")
+                                    onClicked: backend.clearResults()
+                                    ToolTip.visible: hovered
+                                    ToolTip.text: qsTranslate("WitchFinder", "清空当前结果并重置搜索状态")
                                 }
-                            }
-
-                            Rectangle {
-                                Layout.fillWidth: true
-                                visible: page.rangeNoteOpen
-                                Layout.preferredHeight: noteRow.implicitHeight + 18
-                                radius: 9
-                                color: Theme.amberSoft
-                                border.width: 1
-                                border.color: Theme.alpha(Theme.amber, 0.32)
-
-                                RowLayout {
-                                    id: noteRow
-                                    anchors.fill: parent
-                                    anchors.leftMargin: 10
-                                    anchors.rightMargin: 8
-                                    anchors.topMargin: 8
-                                    anchors.bottomMargin: 8
-                                    spacing: 7
-
-                                    AppIcon { name: "info"; iconSize: 13; tone: "auto"; Layout.alignment: Qt.AlignTop; Layout.topMargin: 1 }
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: qsTranslate("WitchFinder", "耗时预测 · 规划中：实际耗时取决于 CPU 与命中密度；v0.2 暂不提供预估，请以搜索中的进度与用时为准。")
-                                        color: Theme.ink2
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 9
-                                        wrapMode: Text.Wrap
-                                        lineHeight: 1.4
-                                    }
-                                    AppButton {
-                                        iconName: "close"
-                                        small: true
-                                        ghost: true
-                                        onClicked: page.rangeNoteOpen = false
-                                    }
-                                }
-                            }
-
-                            Text {
-                                Layout.fillWidth: true
-                                text: qsTranslate("WitchFinder", "v0.2 固定为以原点为中心；自定义矩形与范围预设将在后续版本开放。")
-                                color: Theme.muted
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 9
-                                wrapMode: Text.Wrap
-                                lineHeight: 1.3
                             }
                         }
                     }
@@ -966,7 +1523,7 @@ Item {
                             anchors.centerIn: parent
                             spacing: 7
                             AppIcon {
-                                name: backend.cancelling ? "refresh" : "search"
+                                name: (backend.cancelling || backend.phase === "coverage") ? "refresh" : "search"
                                 iconSize: 14
                                 tone: "white"
                                 RotationAnimator on rotation {
@@ -1032,7 +1589,7 @@ Item {
                 Rectangle {
                     id: mapCard
                     Layout.fillWidth: true
-                    Layout.preferredHeight: Math.max(238, Math.min(382, page.height * 0.48))
+                    Layout.preferredHeight: Math.max(240, Math.min(420, page.height * 0.50))
                     Layout.minimumHeight: 220
                     color: Theme.surface
                     radius: Theme.radius
@@ -1059,9 +1616,13 @@ Item {
                                 font.weight: Font.DemiBold
                             }
                             StatusPill {
-                                text: backend.platform === 0 ? ("Java · " + backend.version)
-                                                             : qsTranslate("WitchFinder", "基岩版 · 预览")
+                                text: (page.isBedrock ? "Bedrock · " : "Java · ") + backend.versionLabel
                                 tone: "brand"
+                            }
+                            StatusPill {
+                                visible: page.versionApproximate
+                                text: qsTranslate("WitchFinder", "近似")
+                                tone: "amber"
                             }
                             Item { Layout.fillWidth: true }
 
@@ -1070,7 +1631,26 @@ Item {
                                 spacing: 4
                                 Rectangle { width: 6; height: 6; radius: 3; color: Theme.amberBright; Layout.alignment: Qt.AlignVCenter }
                                 Text {
-                                    text: qsTranslate("WitchFinder", "命中小屋")
+                                    text: page.isBedrock ? qsTranslate("WitchFinder", "覆盖小屋") : qsTranslate("WitchFinder", "命中小屋")
+                                    color: Theme.muted
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 9
+                                }
+                            }
+                            RowLayout {
+                                visible: page.isBedrock && mapCard.width >= 480
+                                spacing: 4
+                                Rectangle {
+                                    width: 10
+                                    height: 10
+                                    radius: 5
+                                    color: "transparent"
+                                    border.width: 1.4
+                                    border.color: Theme.amberBright
+                                    Layout.alignment: Qt.AlignVCenter
+                                }
+                                Text {
+                                    text: qsTranslate("WitchFinder", "覆盖球壳")
                                     color: Theme.muted
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 9
@@ -1102,7 +1682,7 @@ Item {
                                 ghost: true
                                 onClicked: mapPanel.resetView()
                                 ToolTip.visible: hovered
-                                ToolTip.text: qsTranslate("WitchFinder", "重置缩放，显示完整搜索范围")
+                                ToolTip.text: qsTranslate("WitchFinder", "重置缩放，显示完整有效搜索范围")
                             }
                         }
 
@@ -1112,26 +1692,73 @@ Item {
                             Layout.fillHeight: true
                             Layout.leftMargin: 12
                             Layout.rightMargin: 12
-                            Layout.bottomMargin: 12
+                            Layout.bottomMargin: (mapPanel.biomeLegend.length > 0 && mapCard.height >= 320) ? 6 : 12
                             Layout.topMargin: 0
 
                             hits: page.activeHits
+                            coverage: page.coverage
+                            isBedrock: page.isBedrock
                             selectedIndex: page.selectedIndex
                             seed: backend.seed.trim()
                             platform: backend.platform
                             mode: backend.mode
-                            regionMinX: backend.regionMinX
-                            regionMaxX: backend.regionMaxX
-                            regionMinZ: backend.regionMinZ
-                            regionMaxZ: backend.regionMaxZ
-                            blockExtent: backend.blockExtent
-                            regionCount: backend.regionCount
+                            versionId: backend.versionId
+                            versionLabel: backend.versionLabel
+                            scopeValid: page.rangeValid
+                            searchMinX: page.rangeValid ? backend.searchMinX : page.lastValidScope.minX
+                            searchMaxX: page.rangeValid ? backend.searchMaxX : page.lastValidScope.maxX
+                            searchMinZ: page.rangeValid ? backend.searchMinZ : page.lastValidScope.minZ
+                            searchMaxZ: page.rangeValid ? backend.searchMaxZ : page.lastValidScope.maxZ
+                            searchCenterX: page.rangeValid ? backend.searchCenterX : page.lastValidScope.centerX
+                            searchCenterZ: page.rangeValid ? backend.searchCenterZ : page.lastValidScope.centerZ
+                            regionMinX: page.rangeValid ? backend.regionMinX : page.lastValidScope.regionMinX
+                            regionMaxX: page.rangeValid ? backend.regionMaxX : page.lastValidScope.regionMaxX
+                            regionMinZ: page.rangeValid ? backend.regionMinZ : page.lastValidScope.regionMinZ
+                            regionMaxZ: page.rangeValid ? backend.regionMaxZ : page.lastValidScope.regionMaxZ
+                            blockExtent: page.rangeValid ? backend.blockExtent : Math.max(1, page.lastValidScope.maxX - page.lastValidScope.minX + 1, page.lastValidScope.maxZ - page.lastValidScope.minZ + 1)
+                            gridColumns: page.rangeValid ? backend.gridColumns : 0
+                            regionCount: page.rangeValid ? backend.regionCount : 0
                             running: backend.running
                             cancelling: backend.cancelling
+                            phase: backend.phase
                             progress: backend.progress
                             emptyHintText: page.mapEmptyHint()
 
                             onHitClicked: function(index) { page.selectFromMap(index) }
+                        }
+
+                        // biome legend (from backend.biomeGrid; hidden on very short cards)
+                        Flow {
+                            id: biomeLegendFlow
+                            visible: mapPanel.biomeOk && mapPanel.biomeLegend.length > 0 && mapCard.height >= 320
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: Math.max(14, childrenRect.height)
+                            Layout.leftMargin: 14
+                            Layout.rightMargin: 12
+                            Layout.bottomMargin: 9
+                            spacing: 8
+
+                            Repeater {
+                                model: mapPanel.biomeLegend
+                                delegate: RowLayout {
+                                    spacing: 4
+                                    Rectangle {
+                                        width: 9
+                                        height: 9
+                                        radius: 2
+                                        color: page.rgbCss(modelData.color)
+                                        border.width: 1
+                                        border.color: "#40FFFFFF"
+                                        Layout.alignment: Qt.AlignVCenter
+                                    }
+                                    Text {
+                                        text: modelData.name
+                                        color: Theme.muted
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 9
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -1168,8 +1795,8 @@ Item {
                                 font.weight: Font.DemiBold
                             }
                             StatusPill {
-                                text: (backend.running ? backend.liveHits : page.hitCount) + qsTranslate("WitchFinder", " 个")
-                                tone: page.hitCount > 0 ? "brand" : "muted"
+                                text: page.countPillText()
+                                tone: page.countPillTone()
                             }
                             Text {
                                 Layout.fillWidth: true
@@ -1189,8 +1816,8 @@ Item {
                             Layout.leftMargin: 12
                             Layout.rightMargin: 12
                             Layout.bottomMargin: 6
-                            visible: backend.mode === 0 && backend.platform === 0
-                                     && (backend.phase === "cancelled" || backend.phase === "failed")
+                            visible: (backend.phase === "cancelled" || backend.phase === "failed")
+                                     && (page.isBedrock || backend.mode === 0)
                             height: 28
                             radius: 8
                             color: page.noticeBg()
@@ -1218,9 +1845,112 @@ Item {
                             }
                         }
 
-                        // column header
+                        // ============ Bedrock: best coverage plan ============
+                        Rectangle {
+                            visible: page.isBedrock && page.covValid
+                            Layout.fillWidth: true
+                            Layout.leftMargin: 12
+                            Layout.rightMargin: 12
+                            Layout.topMargin: 1
+                            Layout.bottomMargin: 6
+                            Layout.preferredHeight: covCol.implicitHeight + 22
+                            radius: 10
+                            color: Theme.brand50
+                            border.width: 1
+                            border.color: Theme.lineStrong
+
+                            ColumnLayout {
+                                id: covCol
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.leftMargin: 12
+                                anchors.rightMargin: 10
+                                anchors.topMargin: 10
+                                spacing: 6
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 8
+
+                                    ColumnLayout {
+                                        spacing: 1
+                                        RowLayout {
+                                            spacing: 4
+                                            Text {
+                                                text: qsTranslate("WitchFinder", "覆盖")
+                                                color: Theme.muted
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: 10
+                                            }
+                                            Text {
+                                                text: String(page.coveredCount)
+                                                color: Theme.brandText
+                                                font.family: Theme.monoFamily
+                                                font.pixelSize: 23
+                                                font.weight: Font.DemiBold
+                                            }
+                                            Text {
+                                                text: qsTranslate("WitchFinder", "座小屋")
+                                                color: Theme.muted
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: 10
+                                            }
+                                        }
+                                        Text {
+                                            text: qsTranslate("WitchFinder", "范围内共扫到 %1 座沼泽小屋").arg(page.totalHuts)
+                                            color: Theme.muted
+                                            font.family: Theme.fontFamily
+                                            font.pixelSize: 9
+                                        }
+                                    }
+                                    Item { Layout.fillWidth: true }
+                                    ColumnLayout {
+                                        spacing: 2
+
+                                        Text {
+                                            Layout.alignment: Qt.AlignRight
+                                            text: qsTranslate("WitchFinder", "建议 AFK 中心")
+                                            color: Theme.muted
+                                            font.family: Theme.fontFamily
+                                            font.pixelSize: 9
+                                        }
+                                        RowLayout {
+                                            spacing: 6
+                                            Text {
+                                                text: "X " + page.fmtInt(page.coverage.centerX) + "  Z " + page.fmtInt(page.coverage.centerZ)
+                                                color: Theme.ink
+                                                font.family: Theme.monoFamily
+                                                font.pixelSize: 11
+                                                font.weight: Font.DemiBold
+                                            }
+                                            AppButton {
+                                                text: qsTranslate("WitchFinder", "复制 /tp")
+                                                iconName: "copy"
+                                                small: true
+                                                onClicked: page.copyAfkCenter()
+                                                ToolTip.visible: hovered
+                                                ToolTip.text: page.tpAfk() + qsTranslate("WitchFinder", " · Y 使用 ~（保持当前高度）")
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: page.coverageShellLine()
+                                    color: Theme.ink2
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 9
+                                    wrapMode: Text.Wrap
+                                    lineHeight: 1.35
+                                }
+                            }
+                        }
+
+                        // ============ Java column header ============
                         RowLayout {
-                            visible: page.hitCount > 0
+                            visible: !page.isBedrock && page.hitCount > 0
                             Layout.fillWidth: true
                             Layout.leftMargin: 16
                             Layout.rightMargin: 14
@@ -1245,11 +1975,12 @@ Item {
                             }
                             Text {
                                 Layout.preferredWidth: page.colDist
-                                text: qsTranslate("WitchFinder", "距离")
+                                text: qsTranslate("WitchFinder", "距中心")
                                 color: Theme.muted
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 9
                                 horizontalAlignment: Text.AlignRight
+                                elide: Text.ElideRight
                             }
                             Text {
                                 visible: !page.compactCols
@@ -1259,6 +1990,7 @@ Item {
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 9
                                 horizontalAlignment: Text.AlignHCenter
+                                elide: Text.ElideRight
                             }
                             Text {
                                 visible: !page.compactCols
@@ -1268,6 +2000,7 @@ Item {
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 9
                                 horizontalAlignment: Text.AlignHCenter
+                                elide: Text.ElideRight
                             }
                             Text {
                                 Layout.preferredWidth: page.colTp
@@ -1280,7 +2013,7 @@ Item {
                         }
 
                         Rectangle {
-                            visible: page.hitCount > 0
+                            visible: !page.isBedrock && page.hitCount > 0
                             Layout.fillWidth: true
                             Layout.leftMargin: 10
                             Layout.rightMargin: 10
@@ -1289,10 +2022,64 @@ Item {
                             opacity: 0.8
                         }
 
-                        // rows
+                        // ============ Bedrock column header ============
+                        RowLayout {
+                            visible: page.isBedrock && page.covValid
+                            Layout.fillWidth: true
+                            Layout.leftMargin: 16
+                            Layout.rightMargin: 14
+                            Layout.topMargin: 1
+                            Layout.bottomMargin: 4
+                            spacing: 8
+
+                            Text {
+                                Layout.preferredWidth: page.colRank
+                                text: qsTranslate("WitchFinder", "排名")
+                                color: Theme.muted
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 9
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                text: qsTranslate("WitchFinder", "覆盖小屋坐标 (X / Z)")
+                                color: Theme.muted
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 9
+                                elide: Text.ElideRight
+                            }
+                            Text {
+                                Layout.preferredWidth: page.colDist
+                                text: qsTranslate("WitchFinder", "距 AFK")
+                                color: Theme.muted
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 9
+                                horizontalAlignment: Text.AlignRight
+                                elide: Text.ElideRight
+                            }
+                            Text {
+                                Layout.preferredWidth: page.colTp
+                                text: "/tp"
+                                color: Theme.muted
+                                font.family: Theme.monoFamily
+                                font.pixelSize: 9
+                                horizontalAlignment: Text.AlignHCenter
+                            }
+                        }
+
+                        Rectangle {
+                            visible: page.isBedrock && page.covValid
+                            Layout.fillWidth: true
+                            Layout.leftMargin: 10
+                            Layout.rightMargin: 10
+                            height: 1
+                            color: Theme.line
+                            opacity: 0.8
+                        }
+
+                        // ============ Java rows ============
                         ListView {
                             id: resultList
-                            visible: page.hitCount > 0
+                            visible: !page.isBedrock && page.hitCount > 0
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             Layout.leftMargin: 6
@@ -1455,11 +2242,11 @@ Item {
                                                 cursorShape: Qt.PointingHandCursor
                                                 onClicked: {
                                                     page.selectedIndex = index
-                                                    page.copyHit(modelData)
+                                                    page.copyRow(modelData)
                                                 }
                                             }
                                             ToolTip.visible: copyMouse.containsMouse
-                                            ToolTip.text: page.tpOf(modelData) + qsTranslate("WitchFinder", " · 点击复制")
+                                            ToolTip.text: page.tpOfRow(modelData) + qsTranslate("WitchFinder", " · 点击复制")
                                         }
                                     }
                                 }
@@ -1470,7 +2257,7 @@ Item {
                                     hoverEnabled: true
                                     z: -1
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: page.activateHit(index)
+                                    onClicked: page.activateRow(index)
                                 }
 
                                 Rectangle {
@@ -1487,9 +2274,169 @@ Item {
                             }
                         }
 
-                        // empty state
+                        // ============ Bedrock covered-hut rows ============
+                        ListView {
+                            id: bedrockList
+                            visible: page.isBedrock && page.covValid
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            Layout.leftMargin: 6
+                            Layout.rightMargin: 6
+                            Layout.topMargin: 3
+                            Layout.bottomMargin: 3
+                            clip: true
+                            spacing: 1
+                            model: page.covHuts
+                            boundsBehavior: Flickable.StopAtBounds
+                            ScrollBar.vertical: AppScrollBar { policy: ScrollBar.AsNeeded }
+
+                            delegate: Rectangle {
+                                id: brRow
+                                width: ListView.view ? ListView.view.width : 0
+                                height: 40
+                                radius: 8
+                                color: index === page.selectedIndex ? Theme.brand50
+                                                                    : (brMouse.containsMouse ? Theme.surface2 : "transparent")
+                                Behavior on color { ColorAnimation { duration: Theme.motionFast } }
+
+                                Rectangle {
+                                    visible: index === page.selectedIndex
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 1
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 3
+                                    height: 22
+                                    radius: 2
+                                    color: Theme.brand600
+                                }
+
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 10
+                                    anchors.rightMargin: 8
+                                    spacing: 8
+
+                                    Text {
+                                        Layout.preferredWidth: page.colRank - 10
+                                        text: "#" + (index + 1)
+                                        color: index === page.selectedIndex ? Theme.brandText : Theme.muted
+                                        font.family: Theme.monoFamily
+                                        font.pixelSize: 10
+                                        font.weight: index === page.selectedIndex ? Font.DemiBold : Font.Normal
+                                    }
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 5
+
+                                        Text {
+                                            text: "X"
+                                            color: Theme.faint
+                                            font.family: Theme.monoFamily
+                                            font.pixelSize: 9
+                                        }
+                                        Text {
+                                            text: page.fmtInt(modelData.x)
+                                            color: Theme.ink
+                                            font.family: Theme.monoFamily
+                                            font.pixelSize: 11
+                                            font.weight: Font.Medium
+                                        }
+                                        Text {
+                                            text: "Z"
+                                            color: Theme.faint
+                                            font.family: Theme.monoFamily
+                                            font.pixelSize: 9
+                                        }
+                                        Text {
+                                            text: page.fmtInt(modelData.z)
+                                            color: Theme.ink
+                                            font.family: Theme.monoFamily
+                                            font.pixelSize: 11
+                                            font.weight: Font.Medium
+                                            elide: Text.ElideRight
+                                            Layout.fillWidth: true
+                                        }
+                                    }
+
+                                    Text {
+                                        Layout.preferredWidth: page.colDist - 8
+                                        text: page.fmtInt(modelData.dist) + qsTranslate("WitchFinder", " 格")
+                                        color: Theme.ink2
+                                        font.family: Theme.monoFamily
+                                        font.pixelSize: 10
+                                        horizontalAlignment: Text.AlignRight
+                                    }
+
+                                    Item {
+                                        Layout.preferredWidth: page.colTp
+                                        Layout.preferredHeight: 24
+
+                                        Rectangle {
+                                            anchors.centerIn: parent
+                                            width: page.compactCols ? 46 : 58
+                                            height: 24
+                                            radius: 6
+                                            color: brCopyMouse.containsMouse ? Theme.brand100 : Theme.surface2
+                                            border.width: 1
+                                            border.color: brCopyMouse.containsMouse ? Theme.alpha(Theme.brand500, 0.5) : Theme.line
+                                            Behavior on color { ColorAnimation { duration: Theme.motionFast } }
+
+                                            RowLayout {
+                                                anchors.centerIn: parent
+                                                spacing: 3
+                                                AppIcon { name: "copy"; iconSize: 10; tone: "auto"; opacity: 0.8 }
+                                                Text {
+                                                    text: page.compactCols ? qsTranslate("WitchFinder", "复制")
+                                                                           : qsTranslate("WitchFinder", "复制 /tp")
+                                                    color: brCopyMouse.containsMouse ? Theme.brandText : Theme.ink2
+                                                    font.family: Theme.fontFamily
+                                                    font.pixelSize: 9
+                                                    font.weight: Font.DemiBold
+                                                }
+                                            }
+                                            MouseArea {
+                                                id: brCopyMouse
+                                                anchors.fill: parent
+                                                hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked: {
+                                                    page.selectedIndex = index
+                                                    page.copyRow(modelData)
+                                                }
+                                            }
+                                            ToolTip.visible: brCopyMouse.containsMouse
+                                            ToolTip.text: page.tpOfRow(modelData) + qsTranslate("WitchFinder", " · 点击复制")
+                                        }
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: brMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    z: -1
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: page.activateRow(index)
+                                }
+
+                                Rectangle {
+                                    visible: index < page.covHuts.length - 1
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.bottom: parent.bottom
+                                    anchors.leftMargin: 12
+                                    anchors.rightMargin: 12
+                                    height: 1
+                                    color: Theme.line
+                                    opacity: 0.55
+                                }
+                            }
+                        }
+
+                        // ============ empty state (both platforms) ============
                         Item {
-                            visible: page.hitCount === 0
+                            visible: page.rowCount === 0
                             Layout.fillWidth: true
                             Layout.fillHeight: true
 
@@ -1545,7 +2492,7 @@ Item {
                                 }
                                 Rectangle {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    visible: backend.phase === "idle" && backend.mode === 0 && backend.platform === 0
+                                    visible: backend.phase === "idle" && !(backend.mode === 1 && !page.isBedrock)
                                     height: 22
                                     width: idleChip.implicitWidth + 18
                                     radius: 11
@@ -1555,7 +2502,9 @@ Item {
                                     Text {
                                         id: idleChip
                                         anchors.centerIn: parent
-                                        text: qsTranslate("WitchFinder", "范围固定 · 区域 −512…511 · 估算 Y ≤ −40")
+                                        text: page.isBedrock
+                                              ? qsTranslate("WitchFinder", "球壳覆盖 · 最多覆盖优先")
+                                              : qsTranslate("WitchFinder", "估算 Y ≤ %1").arg(backend.threshold)
                                         color: Theme.muted
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 9
@@ -1566,13 +2515,13 @@ Item {
 
                         // selected candidate detail strip
                         Rectangle {
-                            visible: page.hitCount > 0 && resultsCard.height >= 230
+                            visible: page.rowCount > 0 && resultsCard.height >= 230
                             Layout.fillWidth: true
                             Layout.leftMargin: 8
                             Layout.rightMargin: 8
                             Layout.topMargin: 3
                             Layout.bottomMargin: 8
-                            height: 40
+                            Layout.preferredHeight: 40
                             radius: 9
                             color: Theme.surface2
                             border.width: 1
@@ -1587,23 +2536,29 @@ Item {
                                 AppIcon { name: "target"; iconSize: 13; tone: "auto"; opacity: 0.8; Layout.alignment: Qt.AlignVCenter }
                                 Text {
                                     Layout.fillWidth: true
-                                    text: page.selectedHit() !== null
-                                          ? qsTranslate("WitchFinder", "已选 #") + page.selectedHit().rank
-                                            + qsTranslate("WitchFinder", " · 估算 Y ") + page.selectedHit().approxY
-                                            + qsTranslate("WitchFinder", " · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中） · 农场评分：未接入")
-                                          : qsTranslate("WitchFinder", "选择一行以查看候选详情与验证入口")
+                                    text: page.selectionSummary()
                                     color: Theme.ink2
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 9
                                     elide: Text.ElideRight
                                 }
                                 AppButton {
+                                    visible: !page.isBedrock
                                     text: qsTranslate("WitchFinder", "验证候选")
                                     iconName: "target"
                                     small: true
                                     onClicked: page.openValidate()
                                     ToolTip.visible: hovered
                                     ToolTip.text: qsTranslate("WitchFinder", "打开候选验证（规划中）")
+                                }
+                                AppButton {
+                                    visible: page.isBedrock
+                                    text: qsTranslate("WitchFinder", "复制 /tp")
+                                    iconName: "copy"
+                                    small: true
+                                    onClicked: page.copyRow(page.selectedRow())
+                                    ToolTip.visible: hovered
+                                    ToolTip.text: page.tpOfRow(page.selectedRow()) + qsTranslate("WitchFinder", " · Y 使用 ~（保持当前高度）")
                                 }
                             }
                         }
@@ -1635,6 +2590,6 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 56
-        width: 340
+        width: 360
     }
 }

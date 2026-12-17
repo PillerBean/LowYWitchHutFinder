@@ -20,12 +20,24 @@
       <translation>正在停止</translation>
     </message>
     <message>
+      <source>正在计算覆盖方案…</source>
+      <translation>正在計算覆蓋方案…</translation>
+    </message>
+    <message>
       <source>正在搜索</source>
       <translation>正在搜尋</translation>
     </message>
     <message>
       <source>完成</source>
       <translation>完成</translation>
+    </message>
+    <message>
+      <source>覆盖 %1 座</source>
+      <translation>覆蓋 %1 座</translation>
+    </message>
+    <message>
+      <source>无覆盖方案</source>
+      <translation>無覆蓋方案</translation>
     </message>
     <message>
       <source> 个结果</source>
@@ -116,8 +128,8 @@
       <translation>低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版的离线桌面工具：在固定范围内筛选估算 Y 较低的女巫小屋候选，查看坐标并一键复制 /tp 命令。当前 v0.2 为预览版：估算 Y 是近似值，不是官方精确生成结果。</source>
-      <translation>專為 Minecraft Java 版打造的離線桌面工具：在固定範圍內篩選估算 Y 較低的女巫小屋候選，查看座標並一鍵複製 /tp 命令。當前 v0.2 為預覽版：估算 Y 是近似值，不是官方精確生成結果。</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选估算 Y 较低的女巫小屋候选；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.3 为预览版：估算 Y 与覆盖模型都是近似值，不是官方精确结果。</source>
+      <translation>專為 Minecraft Java 版與基岩版打造的離線桌面工具：Java 支援多個版本群組並篩選估算 Y 較低的女巫小屋候選；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。當前 v0.3 為預覽版：估算 Y 與覆蓋模型都是近似值，不是官方精確結果。</translation>
     </message>
     <message>
       <source>版本</source>
@@ -136,8 +148,16 @@
       <translation>演算法參考</translation>
     </message>
     <message>
-      <source>cubiomes（MIT，独立移植；不包含 Mojang 代码）</source>
-      <translation>cubiomes（MIT，獨立移植；不包含 Mojang 程式碼）</translation>
+      <source>cubiomes 与 cubiomes-bedrock（MIT，独立移植；不包含 Mojang 代码）</source>
+      <translation>cubiomes 與 cubiomes-bedrock（MIT，獨立移植；不包含 Mojang 程式碼）</translation>
+    </message>
+    <message>
+      <source>版本与地图</source>
+      <translation>版本與地圖</translation>
+    </message>
+    <message>
+      <source>Java / Bedrock 多版本组；群系地图按 y=63 真实群系采样（0.14–0.16 为近似）</source>
+      <translation>Java / Bedrock 多版本群組；群系地圖按 y=63 真實群系取樣（0.14–0.16 為近似）</translation>
     </message>
     <message>
       <source>界面来源</source>
@@ -152,8 +172,8 @@
       <translation>專案儲存庫</translation>
     </message>
     <message>
-      <source>致谢：cubiomes（Cubitect，MIT）；SlimeFinder 界面与图标（同一作者）。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。</source>
-      <translation>致謝：cubiomes（Cubitect，MIT）；SlimeFinder 介面與圖示（同一作者）。本工具與 Mojang / Microsoft 無關；Minecraft 是 Mojang Studios 的商標。檢查更新僅存取 GitHub Releases，其餘功能離線執行。</translation>
+      <source>致谢：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；SlimeFinder 界面与图标（同一作者）。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。</source>
+      <translation>致謝：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；SlimeFinder 介面與圖示（同一作者）。本工具與 Mojang / Microsoft 無關；Minecraft 是 Mojang Studios 的商標。檢查更新僅存取 GitHub Releases，其餘功能離線執行。</translation>
     </message>
     <message>
       <source>进度</source>
@@ -174,6 +194,14 @@
     <message>
       <source>收起（Ctrl+`）</source>
       <translation>收起（Ctrl+`）</translation>
+    </message>
+    <message>
+      <source>正在计算最佳覆盖方案…</source>
+      <translation>正在計算最佳覆蓋方案…</translation>
+    </message>
+    <message>
+      <source>已找到 %1 座小屋</source>
+      <translation>已找到 %1 座小屋</translation>
     </message>
     <message>
       <source>已扫描</source>
@@ -252,8 +280,8 @@
       <translation>僅儲存介面預覽狀態；搜尋始終使用 CPU，不會改變結果或速度</translation>
     </message>
     <message>
-      <source>v0.2 使用 CPU 多线程搜索；OpenCL 后端尚未移植，GPU 开关不会启用任何 GPU 计算。待准确性里程碑完成后再评估 GPU 加速。</source>
-      <translation>v0.2 使用 CPU 多執行緒搜尋；OpenCL 後端尚未移植，GPU 開關不會啟用任何 GPU 計算。待準確性里程碑完成後再評估 GPU 加速。</translation>
+      <source>v0.3 的 Java 与 Bedrock 搜索都使用 CPU 多线程；OpenCL 后端尚未移植，GPU 开关不会启用任何 GPU 计算。待准确性里程碑完成后再评估 GPU 加速。</source>
+      <translation>v0.3 的 Java 與 Bedrock 搜尋都使用 CPU 多執行緒；OpenCL 後端尚未移植，GPU 開關不會啟用任何 GPU 計算。待準確性里程碑完成後再評估 GPU 加速。</translation>
     </message>
     <message>
       <source>逻辑核心</source>
@@ -336,8 +364,8 @@
       <translation>幫助與快速開始</translation>
     </message>
     <message>
-      <source>第一次使用 WitchFinder？三步找到低 Y 女巫小屋候选</source>
-      <translation>第一次使用 WitchFinder？三步找到低 Y 女巫小屋候選</translation>
+      <source>第一次使用 WitchFinder？三步找到女巫小屋候选或 Bedrock 覆盖方案</source>
+      <translation>第一次使用 WitchFinder？四步找到女巫小屋候選或 Bedrock 覆蓋方案</translation>
     </message>
     <message>
       <source>Esc / 点击遮罩关闭</source>
@@ -348,48 +376,60 @@
       <translation>快速開始</translation>
     </message>
     <message>
-      <source>① 在「搜索工作台」填写世界种子（例如 -143551518615525778），然后点击「开始搜索」。</source>
-      <translation>① 在「搜尋工作台」填寫世界種子（例如 -143551518615525778），然後點選「開始搜尋」。</translation>
+      <source>① 在「搜索设置」选择平台（Java / 基岩版）与游戏版本；平台切换后版本列表与默认版本会自动切换。</source>
+      <translation>① 在「搜尋設定」選擇平臺（Java / 基岩版）與遊戲版本；平臺切換後版本清單與預設版本會自動切換。</translation>
     </message>
     <message>
-      <source>② 等待进度到 100%；运行中可以点击「取消」，已经找到的结果会保留。</source>
-      <translation>② 等待進度到 100%；執行中可以點選「取消」，已經找到的結果會保留。</translation>
+      <source>② 填写世界种子（例如 -143551518615525778），在「搜索范围」设置中心 X / Z 与半径 R；超出世界边界 ±29,999,984 的部分会自动裁剪。</source>
+      <translation>② 填寫世界種子（例如 -143551518615525778），在「搜尋範圍」設定中心 X / Z 與半徑 R；超出世界邊界 ±29,999,984 的部分會自動裁切。</translation>
     </message>
     <message>
-      <source>③ 在「结果」中点击任意一行即可复制 /tp 命令；选中行后，地图会高亮对应的命中点。</source>
-      <translation>③ 在「結果」中點選任意一行即可複製 /tp 命令；選取行後，地圖會高亮對應的命中點。</translation>
+      <source>③ 点击「开始搜索」：Java 按估算 Y 筛选低 Y 候选；Bedrock 在「Bedrock 覆盖搜索」中设置模拟距离，求解覆盖最多小屋的 AFK 中心。</source>
+      <translation>③ 點選「開始搜尋」：Java 按估算 Y 篩選低 Y 候選；Bedrock 在「Bedrock 覆蓋搜尋」中設定模擬距離，求解覆蓋最多小屋的 AFK 中心。</translation>
     </message>
     <message>
-      <source>当前版本（v0.2）提供什么</source>
-      <translation>當前版本（v0.2）提供什麼</translation>
+      <source>④ 结果中点击任意一行可复制 /tp（Bedrock 的 Y 使用 ~）；选中行后地图会高亮命中 / 覆盖小屋，也可用「验证候选」查看验证入口（规划中）。</source>
+      <translation>④ 結果中點選任意一行可複製 /tp（Bedrock 的 Y 使用 ~）；選取行後地圖會高亮命中 / 覆蓋小屋，也可用「驗證候選」查看驗證入口（規劃中）。</translation>
     </message>
     <message>
-      <source>Minecraft Java 26.3 · 普通世界；搜索范围固定为区域 −512…511（1,048,576 个区域，约 ±262,144 方块）。</source>
-      <translation>Minecraft Java 26.3 · 普通世界；搜尋範圍固定為區域 −512…511（1,048,576 個區域，約 ±262,144 方塊）。</translation>
+      <source>当前版本（v0.3）提供什么</source>
+      <translation>當前版本（v0.3）提供什麼</translation>
     </message>
     <message>
-      <source>仅保留估算 Y ≤ −40 的候选，并按「估算 Y 升序 → X 升序 → Z 升序」排列。</source>
-      <translation>僅保留估算 Y ≤ −40 的候選，並按「估算 Y 升序 → X 升序 → Z 升序」排列。</translation>
+      <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组）；仅保留估算 Y ≤ −40 的候选，按「估算 Y 升序 → X 升序 → Z 升序」排列。</source>
+      <translation>Java：按群系演算法變化分組的多個正式版本（完整清單與當前選擇見「搜尋設定」下拉選單，新→舊，預設取最新群組）；僅保留估算 Y ≤ −40 的候選，按「估算 Y 升序 → X 升序 → Z 升序」排列。</translation>
     </message>
     <message>
-      <source>基岩版、种子列表、农场规划、真实生成验证与 OpenCL 加速目前都是预览/规划中，不会产生结果。</source>
-      <translation>基岩版、種子清單、農場規劃、真實生成驗證與 OpenCL 加速目前都是預覽/規劃中，不會產生結果。</translation>
+      <source>Bedrock：按群系算法变化分组的多个正式版本（完整列表与当前选择见下拉；0.14–0.16 会标注「近似」）；按 24 格内径的刷怪球壳与模拟距离 D（4–12，默认取游戏默认值 4，可在「Bedrock 覆盖搜索」调整）求解覆盖数量最多的单方案。</source>
+      <translation>Bedrock：按群系演算法變化分組的多個正式版本（完整清單與當前選擇見下拉選單；0.14–0.16 會標示「近似」）；按 24 格內徑的刷怪球殼與模擬距離 D（4–12，預設取遊戲預設值 4，可在「Bedrock 覆蓋搜尋」調整）求解覆蓋數量最多的單方案。</translation>
+    </message>
+    <message>
+      <source>搜索范围：中心 X / Z 可调，半径为正方形半边长；Java 上限 30,000,000 格，Bedrock 上限 2,097,152 格，并按世界边界裁剪。有效范围、区域数与区域边界会实时显示。</source>
+      <translation>搜尋範圍：中心 X / Z 可調，半徑為正方形的半邊長；Java 上限 30,000,000 格，Bedrock 上限 2,097,152 格，並按世界邊界裁切。有效範圍、區域數與區域邊界會即時顯示。</translation>
+    </message>
+    <message>
+      <source>地图：按当前版本、种子与可视范围绘制真实群系颜色（y=63 采样），并显示有效搜索框、区域网格、命中点 / 覆盖球壳、覆盖小屋与群系图例；无种子或群系不可用时保留紫色底图。</source>
+      <translation>地圖：按當前版本、種子與可視範圍繪製真實群系顏色（y=63 取樣），並顯示有效搜尋框、區域網格、命中點 / 覆蓋球殼、覆蓋小屋與群系圖例；無種子或群系不可用時保留紫色底圖。</translation>
+    </message>
+    <message>
+      <source>种子列表（批量筛选）、农场规划、真实生成验证、OpenCL 加速与范围预设档位目前仍是预览 / 规划中，不会产生结果。</source>
+      <translation>種子清單（批次篩選）、農場規劃、真實生成驗證、OpenCL 加速與範圍預設檔位目前仍是預覽 / 規劃中，不會產生結果。</translation>
     </message>
     <message>
       <source>结果可信度</source>
       <translation>結果可信度</translation>
     </message>
     <message>
-      <source>估算 Y 是按实际朝向的 7×9 或 9×7 footprint，在 cubiomes 等效 26.3 地形噪声下取地表高度并平均（整数截断）。它不是游戏内精确高度，也不含雕刻层、含水层与真实结构生成。</source>
-      <translation>估算 Y 是按實際朝向的 7×9 或 9×7 footprint，在 cubiomes 等效 26.3 地形雜訊下取地表高度並平均（整數截斷）。它不是遊戲內精確高度，也不含雕刻層、含水層與真實結構生成。</translation>
+      <source>Java 估算 Y：按实际朝向的 7×9 或 9×7 footprint，在所选版本的 cubiomes 等效地形噪声下取地表高度并平均（整数截断）。它不是游戏内精确高度，也不含雕刻层、含水层与真实结构生成。误差参考（26.4 · 11 个参考点，26.3 旧参考一致）：8 个完全一致、10 个误差 ≤1 格、11 个误差 ≤10 格，最大偏差 −9 格；其他版本组的实际精度请以游戏内验证为准。</source>
+      <translation>Java 估算 Y：按實際朝向的 7×9 或 9×7 footprint，在所選版本的 cubiomes 等效地形雜訊下取地表高度並平均（整數截斷）。它不是遊戲內精確高度，也不含雕刻層、含水層與真實結構生成。誤差參考（26.4 · 11 個參考點，26.3 舊參考一致）：8 個完全一致、10 個誤差 ≤1 格、11 個誤差 ≤10 格，最大偏差 −9 格；其他版本群組的實際精度請以遊戲內驗證為準。</translation>
     </message>
     <message>
-      <source>11 个参考点中 8 个完全一致、10 个误差 ≤1 格、11 个误差 ≤10 格；第 11 点偏差 −9 格。已知种子 -143551518615525778 的估算 Y 为 −55，公开参考约 −54。</source>
-      <translation>11 個參考點中 8 個完全一致、10 個誤差 ≤1 格、11 個誤差 ≤10 格；第 11 點偏差 −9 格。已知種子 -143551518615525778 的估算 Y 為 −55，公開參考約 −54。</translation>
+      <source>Bedrock 覆盖：按水平欧氏距离的球壳几何模型估算（内半径 24 格）。现代模型（1.16–1.17.41 起，1.16 早期为近似）：D = 4 时 24–44 格、D &gt; 4 时 24–128 格并附加区块 taxicab ≤ D−1；旧版模型（0.14–1.14 组）：约 24–54 格并忽略模拟距离。不模拟真实刷怪，也未建模 1.20.50 之前的 96 格边界行为，不估算 Y。</source>
+      <translation>Bedrock 覆蓋：按水平歐氏距離的球殼幾何模型估算（內半徑 24 格）。現代模型（1.16–1.17.41 起，1.16 早期為近似）：D = 4 時 24–44 格、D &gt; 4 時 24–128 格並附加區塊 taxicab ≤ D−1；舊版模型（0.14–1.14 群組）：約 24–54 格並忽略模擬距離。不模擬真實刷怪，也未建模 1.20.50 之前的 96 格邊界行為，不估算 Y。</translation>
     </message>
     <message>
-      <source>结果仅用于筛选候选，不保证进游戏一定生成；建议进游戏确认。</source>
-      <translation>結果僅用於篩選候選，不保證進遊戲一定生成；建議進遊戲確認。</translation>
+      <source>0.14–0.16 版本组的群系上色与生成按上游 1.0 近似；Bedrock 的覆盖结果与 Java 的估算 Y 都只是筛选依据，建议进游戏验证。</source>
+      <translation>0.14–0.16 版本群組的群系上色與生成按上游 1.0 近似；Bedrock 的覆蓋結果與 Java 的估算 Y 都只是篩選依據，建議進遊戲驗證。</translation>
     </message>
     <message>
       <source>离线与隐私</source>
@@ -400,20 +440,36 @@
       <translation>不收集遙測、不連網搜尋。只有當你點選「檢查更新」時才會存取 GitHub Releases。</translation>
     </message>
     <message>
-      <source>更完整的公式与误差说明见「低 Y 筛选 → 条件说明」；快捷键：F11 全屏、Ctrl+` 活动栏、Esc 关闭弹层。</source>
-      <translation>更完整的公式與誤差說明見「低 Y 篩選 → 條件說明」；快速鍵：F11 全屏、Ctrl+` 活動欄、Esc 關閉彈層。</translation>
+      <source>更完整的公式与规则说明见「条件说明 / 规则说明」；快捷键：F11 全屏、Ctrl+` 活动栏、Esc 关闭弹层。</source>
+      <translation>更完整的公式與規則說明見「條件說明 / 規則說明」；快速鍵：F11 全屏、Ctrl+` 活動欄、Esc 關閉彈層。</translation>
+    </message>
+    <message>
+      <source>Bedrock 覆盖规则</source>
+      <translation>Bedrock 覆蓋規則</translation>
     </message>
     <message>
       <source>低 Y 条件说明</source>
       <translation>低 Y 條件說明</translation>
     </message>
     <message>
-      <source>v0.2 的全部筛选条件与「估算 Y」的含义</source>
-      <translation>v0.2 的全部篩選條件與「估算 Y」的含義</translation>
+      <source>刷怪球壳覆盖模型、模拟距离与版本差异</source>
+      <translation>刷怪球殼覆蓋模型、模擬距離與版本差異</translation>
+    </message>
+    <message>
+      <source>Java 低 Y 筛选条件与「估算 Y」的含义</source>
+      <translation>Java 低 Y 篩選條件與「估算 Y」的含義</translation>
+    </message>
+    <message>
+      <source>覆盖结果基于几何模型，请进游戏验证</source>
+      <translation>覆蓋結果基於幾何模型，請進遊戲驗證</translation>
     </message>
     <message>
       <source>估算结果仅供筛选参考，请进游戏确认</source>
       <translation>估算結果僅供篩選參考，請進遊戲確認</translation>
+    </message>
+    <message>
+      <source>当前球壳</source>
+      <translation>當前球殼</translation>
     </message>
     <message>
       <source>当前门槛</source>
@@ -424,28 +480,32 @@
       <translation>估算 Y ≤ </translation>
     </message>
     <message>
-      <source>固定条件</source>
-      <translation>固定條件</translation>
+      <source>当前有效范围：</source>
+      <translation>當前有效範圍：</translation>
+    </message>
+    <message>
+      <source>（单位：格；超出世界边界 ±29,999,984 的部分会裁剪）</source>
+      <translation>（單位：格；超出世界邊界 ±29,999,984 的部分會裁切）</translation>
     </message>
     <message>
       <source>当前公式（近似）</source>
       <translation>當前公式（近似）</translation>
     </message>
     <message>
-      <source>先用 cubiomes 26.3 等效算法求每个区域的女巫小屋候选原点，并检查群系是否为沼泽（群系门）。</source>
-      <translation>先用 cubiomes 26.3 等效演算法求每個區域的女巫小屋候選原點，並檢查群系是否為沼澤（群系門）。</translation>
+      <source>先用所选版本的 cubiomes 等效算法求每个区域的女巫小屋候选原点，并检查群系是否为沼泽（群系门）。不同版本组对应各自的群系 / 群系算法。</source>
+      <translation>先用所選版本的 cubiomes 等效演算法求每個區域的女巫小屋候選原點，並檢查群系是否為沼澤（群系門）。不同版本群組對應各自的群系 / 群系演算法。</translation>
     </message>
     <message>
       <source>按朝向取 footprint：南 / 北 → 7×9，东 / 西 → 9×7（X×Z，共 63 列）。</source>
       <translation>按朝向取 footprint：南 / 北 → 7×9，東 / 西 → 9×7（X×Z，共 63 欄）。</translation>
     </message>
     <message>
-      <source>对 footprint 的 63 列取 cubiomes 等效 26.3 地形噪声的地表高度，求和后整数除以 63（向零取整），得到「估算 Y」。</source>
-      <translation>對 footprint 的 63 欄取 cubiomes 等效 26.3 地形雜訊的地表高度，求和後整數除以 63（向零取整），得到「估算 Y」。</translation>
+      <source>对 footprint 的 63 列取所选版本 cubiomes 等效地形噪声的地表高度，求和后整数除以 63（向零取整），得到「估算 Y」。</source>
+      <translation>對 footprint 的 63 欄取所選版本 cubiomes 等效地形雜訊的地表高度，求和後整數除以 63（向零取整），得到「估算 Y」。</translation>
     </message>
     <message>
-      <source>只保留估算 Y ≤ −40 的候选，并按估算 Y 升序、再按 X 与 Z 升序输出。</source>
-      <translation>僅保留估算 Y ≤ −40 的候選，並按估算 Y 升序、再按 X 與 Z 升序輸出。</translation>
+      <source>只保留估算 Y ≤ −40 的候选，并按估算 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。</source>
+      <translation>僅保留估算 Y ≤ −40 的候選，並按估算 Y 升序、再按 X 與 Z 升序輸出；「距中心」為小屋到搜尋中心 (中心X, 中心Z) 的水平距離。</translation>
     </message>
     <message>
       <source>不包含什么</source>
@@ -460,44 +520,108 @@
       <translation>不保證候選在遊戲中一定生成，也不保證找到所有可能的小屋。請把它當作候選篩選工具，並進遊戲確認。</translation>
     </message>
     <message>
-      <source>误差实测（11 个参考点）</source>
-      <translation>誤差實測（11 個參考點）</translation>
+      <source>误差参考（26.4 · 11 个参考点）</source>
+      <translation>誤差參考（26.4 · 11 個參考點）</translation>
     </message>
     <message>
-      <source>8/11 完全一致 · 10/11 误差 ≤1 格 · 11/11 误差 ≤10 格；平均绝对偏差 1.0 格，最大偏差为第 11 点的 −9 格。</source>
-      <translation>8/11 完全一致 · 10/11 誤差 ≤1 格 · 11/11 誤差 ≤10 格；平均絕對偏差 1.0 格，最大偏差為第 11 點的 −9 格。</translation>
+      <source>26.4 复测：8/11 完全一致 · 10/11 误差 ≤1 格 · 11/11 误差 ≤10 格；平均绝对偏差 1.0 格，最大偏差为第 11 点的 −9 格（与 26.3 旧参考结果一致）。</source>
+      <translation>26.4 複測：8/11 完全一致 · 10/11 誤差 ≤1 格 · 11/11 誤差 ≤10 格；平均絕對偏差 1.0 格，最大偏差為第 11 點的 −9 格（與 26.3 舊參考結果一致）。</translation>
     </message>
     <message>
       <source>已知种子 -143551518615525778 的 (15008, -2784)：估算 Y −55，公开参考约 −54（偏差 −1）。</source>
       <translation>已知種子 -143551518615525778 的 (15008, -2784)：估算 Y −55，公開參考約 −54（偏差 −1）。</translation>
     </message>
     <message>
-      <source>11 个参考点分布在全图；当前固定范围约 ±262,144 格，只覆盖其中的第 2 点。</source>
-      <translation>11 個參考點分布於整張地圖；當前固定範圍約 ±262,144 格，僅覆蓋其中的第 2 點。</translation>
+      <source>参考点分布在全图；搜索范围已可调，默认中心 (0, 0)、半径 262,144 格，只覆盖其中的第 2 点。其他版本组沿用同一套 footprint 估算方法，精度可能不同，请进游戏确认。</source>
+      <translation>參考點分布於整張地圖；搜尋範圍已可調，預設中心 (0, 0)、半徑 262,144 格，僅覆蓋其中的第 2 點。其他版本群組沿用同一套 footprint 估算方法，精度可能不同，請進遊戲確認。</translation>
     </message>
     <message>
       <source>规划中（当前不参与筛选）</source>
       <translation>規劃中（當前不參與篩選）</translation>
     </message>
     <message>
-      <source>真实生成验证（官方 26.3 oracle）：规划中，结果表中的「验证」目前只标记为「估算」。</source>
-      <translation>真實生成驗證（官方 26.3 oracle）：規劃中，結果表中的「驗證」目前僅標示為「估算」。</translation>
+      <source>真实生成验证（官方 oracle）：规划中，结果表中的「验证」目前只标记为「估算」。</source>
+      <translation>真實生成驗證（官方 oracle）：規劃中，結果表中的「驗證」目前僅標示為「估算」。</translation>
     </message>
     <message>
       <source>可建农场评分、覆盖率与 AFK 挂机点：规划中，结果表中的「农场」列目前显示为「—」。</source>
       <translation>可建農場評分、覆蓋率與 AFK 掛機點：規劃中，結果表中的「農場」欄目前顯示為「—」。</translation>
     </message>
     <message>
-      <source>估算 Y</source>
-      <translation>估算 Y</translation>
+      <source>覆盖模型（几何近似）</source>
+      <translation>覆蓋模型（幾何近似）</translation>
+    </message>
+    <message>
+      <source>以建议 AFK 中心为原点，统计水平欧氏距离 d 满足「内半径 24 格 &lt; d ≤ 外半径」且通过区块限制的沼泽小屋结构原点数量；只输出覆盖数量最多的一个 AFK 中心方案。</source>
+      <translation>以建議 AFK 中心為原點，統計水平歐氏距離 d 滿足「內半徑 24 格 &lt; d ≤ 外半徑」且通過區塊限制的沼澤小屋結構原點數量；僅輸出覆蓋數量最多的一個 AFK 中心方案。</translation>
+    </message>
+    <message>
+      <source>现代模型（1.16–1.17.41 起，1.16 早期按近似处理）：模拟距离 D = 4 时外半径为 44 格、无额外区块限制；D &gt; 4 时外半径为 128 格，并要求玩家与小屋所在区块的 taxicab 距离 ≤ D−1。</source>
+      <translation>現代模型（1.16–1.17.41 起，1.16 早期按近似處理）：模擬距離 D = 4 時外半徑為 44 格、無額外區塊限制；D &gt; 4 時外半徑為 128 格，並要求玩家與小屋所在區塊的 taxicab 距離 ≤ D−1。</translation>
+    </message>
+    <message>
+      <source>旧版模型（0.14–1.14 等早期版本组）：球壳约 24–54 格、忽略模拟距离；1.16–1.17.41 组起已随模拟距离变化（1.16.100 起），1.16 早期为近似。</source>
+      <translation>舊版模型（0.14–1.14 等早期版本群組）：球殼約 24–54 格、忽略模擬距離；1.16–1.17.41 群組起已隨模擬距離變化（1.16.100 起），1.16 早期為近似。</translation>
+    </message>
+    <message>
+      <source>结果给出覆盖数、建议 AFK 中心、覆盖小屋列表（按距离升序）、扫到的沼泽小屋总数与球壳参数；不估算 Y，/tp 命令的 Y 使用 ~ 以保持当前高度。</source>
+      <translation>結果給出覆蓋數、建議 AFK 中心、覆蓋小屋清單（按距離升序）、掃到的沼澤小屋總數與球殼參數；不估算 Y，/tp 命令的 Y 使用 ~ 以保持當前高度。</translation>
+    </message>
+    <message>
+      <source>版本与近似</source>
+      <translation>版本與近似</translation>
+    </message>
+    <message>
+      <source>版本按群系算法变化分组；模拟距离 D 的取值范围为 4–12（默认取游戏默认值 4），修改 D 或版本会清空当前结果。</source>
+      <translation>版本按群系演算法變化分組；模擬距離 D 的取值範圍為 4–12（預設取遊戲預設值 4），修改 D 或版本會清空當前結果。</translation>
+    </message>
+    <message>
+      <source>0.14–0.16 版本组的群系上色与生成按上游 1.0 近似（界面会标注「近似」）；旧版球壳（0.14–1.14 等早期组）仅以 24–54 格近似，忽略模拟距离。</source>
+      <translation>0.14–0.16 版本群組的群系上色與生成按上游 1.0 近似（介面會標示「近似」）；舊版球殼（0.14–1.14 等早期群組）僅以 24–54 格近似，忽略模擬距離。</translation>
+    </message>
+    <message>
+      <source>不包含什么 / 规划中</source>
+      <translation>不包含什麼 / 規劃中</translation>
+    </message>
+    <message>
+      <source>不模拟真实刷怪、生物上限、洞穴层、基岩层或玩家可达性，也未建模 1.20.50 之前的 96 格边界行为与结构碰撞；不是官方精确结果。</source>
+      <translation>不模擬真實刷怪、生物上限、洞穴層、基岩層或玩家可達性，也未建模 1.20.50 之前的 96 格邊界行為與結構碰撞；不是官方精確結果。</translation>
+    </message>
+    <message>
+      <source>真实生成验证、可建农场评分与覆盖率（含平台 / 挂机安全点）仍为规划中；覆盖方案仅用于筛选 AFK 中心候选，建议进游戏验证。</source>
+      <translation>真實生成驗證、可建農場評分與覆蓋率（含平台 / 掛機安全點）仍為規劃中；覆蓋方案僅用於篩選 AFK 中心候選，建議進遊戲驗證。</translation>
+    </message>
+    <message>
+      <source>距 AFK</source>
+      <translation>AFK 距離</translation>
+    </message>
+    <message>
+      <source> 格</source>
+      <translation> 格</translation>
+    </message>
+    <message>
+      <source>AFK 中心</source>
+      <translation>AFK 中心</translation>
+    </message>
+    <message>
+      <source>覆盖</source>
+      <translation>覆蓋</translation>
+    </message>
+    <message>
+      <source> 座</source>
+      <translation> 座</translation>
+    </message>
+    <message>
+      <source>缩放</source>
+      <translation>縮放</translation>
     </message>
     <message>
       <source>区域</source>
       <translation>區域</translation>
     </message>
     <message>
-      <source>缩放</source>
-      <translation>縮放</translation>
+      <source>估算 Y</source>
+      <translation>估算 Y</translation>
     </message>
     <message>
       <source>农场规划模式 · 不显示低 Y 命中</source>
@@ -508,16 +632,20 @@
       <translation>正在掃描…</translation>
     </message>
     <message>
-      <source>开始搜索后，命中点会显示在这里</source>
-      <translation>開始搜尋後，命中點會顯示在這裡</translation>
+      <source>开始搜索后，标记会显示在这里</source>
+      <translation>開始搜尋後，標記會顯示在這裡</translation>
     </message>
     <message>
       <source>请先填写世界种子，再显示地图</source>
       <translation>請先填寫世界種子，再顯示地圖</translation>
     </message>
     <message>
-      <source>地图会显示固定搜索范围、区域网格与命中的小屋候选；填写种子后即可预览。</source>
-      <translation>地圖會顯示固定搜尋範圍、區域網格與命中的小屋候選；填寫種子後即可預覽。</translation>
+      <source>地图会按当前版本绘制真实群系颜色，并显示有效搜索范围、区域网格与命中 / 覆盖标记。</source>
+      <translation>地圖會按當前版本繪製真實群系顏色，並顯示有效搜尋範圍、區域網格與命中 / 覆蓋標記。</translation>
+    </message>
+    <message>
+      <source>聚焦覆盖方案</source>
+      <translation>聚焦覆蓋方案</translation>
     </message>
     <message>
       <source>聚焦命中</source>
@@ -536,24 +664,60 @@
       <translation>更多選項</translation>
     </message>
     <message>
-      <source>更多版本、世界类型与精度设置（规划中）</source>
-      <translation>更多版本、世界類型與精度設定（規劃中）</translation>
+      <source>平台、版本与搜索范围之外的设置（其余规划中）</source>
+      <translation>平臺、版本與搜尋範圍之外的設定（其餘規劃中）</translation>
     </message>
     <message>
-      <source>当前实际搜索：Java 26.3 · 普通世界 · 区域 −512…511 · 估算 Y ≤ −40</source>
-      <translation>當前實際搜尋：Java 26.3 · 普通世界 · 區域 −512…511 · 估算 Y ≤ −40</translation>
+      <source>当前实际搜索：</source>
+      <translation>當前實際搜尋：</translation>
     </message>
     <message>
-      <source>以下选项在当前版本固定或尚未接入，修改它们不会改变实际搜索行为。</source>
-      <translation>以下選項在當前版本固定或尚未接入，修改它們不會改變實際搜尋行為。</translation>
+      <source>球壳覆盖搜索</source>
+      <translation>球殼覆蓋搜尋</translation>
+    </message>
+    <message>
+      <source>平台、游戏版本与搜索范围已在「搜索设置 / 搜索范围」中开放；下列其余选项仍固定或尚未接入，修改它们不会改变实际搜索行为。</source>
+      <translation>平臺、遊戲版本與搜尋範圍已在「搜尋設定 / 搜尋範圍」中開放；下列其餘選項仍固定或尚未接入，修改它們不會改變實際搜尋行為。</translation>
     </message>
     <message>
       <source>游戏版本</source>
       <translation>遊戲版本</translation>
     </message>
     <message>
-      <source>仅支持 Java 26.3；1.18.x / 1.19.x–26.2 等更多版本规划中</source>
-      <translation>僅支援 Java 26.3；1.18.x / 1.19.x–26.2 等更多版本規劃中</translation>
+      <source>已在「搜索设置」按平台分组可选；更多版本随上游更新补充</source>
+      <translation>已在「搜尋設定」按平臺分組可選；更多版本隨上游更新補充</translation>
+    </message>
+    <message>
+      <source>可选</source>
+      <translation>可選</translation>
+    </message>
+    <message>
+      <source>平台</source>
+      <translation>平臺</translation>
+    </message>
+    <message>
+      <source>基岩版</source>
+      <translation>基岩版</translation>
+    </message>
+    <message>
+      <source>Java 低 Y 估算与 Bedrock 球壳覆盖均可搜索</source>
+      <translation>Java 低 Y 估算與 Bedrock 球殼覆蓋均可搜尋</translation>
+    </message>
+    <message>
+      <source>搜索范围</source>
+      <translation>搜尋範圍</translation>
+    </message>
+    <message>
+      <source>自定义中心 + 半径</source>
+      <translation>自訂中心 + 半徑</translation>
+    </message>
+    <message>
+      <source>中心 X/Z 与半径 R 可调（已按世界边界裁剪）；快捷范围预设规划中</source>
+      <translation>中心 X/Z 與半徑 R 可調（已按世界邊界裁切）；快速範圍預設規劃中</translation>
+    </message>
+    <message>
+      <source>可调</source>
+      <translation>可調</translation>
     </message>
     <message>
       <source>世界类型</source>
@@ -568,16 +732,32 @@
       <translation>巨型生物群系、單一沼澤群系規劃中</translation>
     </message>
     <message>
+      <source>规划中</source>
+      <translation>規劃中</translation>
+    </message>
+    <message>
       <source>精度模式</source>
       <translation>精度模式</translation>
+    </message>
+    <message>
+      <source>球壳覆盖模型</source>
+      <translation>球殼覆蓋模型</translation>
     </message>
     <message>
       <source>地形估算</source>
       <translation>地形估算</translation>
     </message>
     <message>
-      <source>真实生成精确验证规划中；当前全部结果为估算</source>
-      <translation>真實生成精確驗證規劃中；當前全部結果為估算</translation>
+      <source>真实生成验证规划中；当前结果均为估算 / 几何近似</source>
+      <translation>真實生成驗證規劃中；當前結果均為估算 / 幾何近似</translation>
+    </message>
+    <message>
+      <source>模型</source>
+      <translation>模型</translation>
+    </message>
+    <message>
+      <source>估算</source>
+      <translation>估算</translation>
     </message>
     <message>
       <source>线程数</source>
@@ -596,40 +776,24 @@
       <translation>；自訂執行緒數規劃中</translation>
     </message>
     <message>
-      <source>范围预设</source>
-      <translation>範圍預設</translation>
-    </message>
-    <message>
-      <source>区域 −512…511</source>
-      <translation>區域 −512…511</translation>
-    </message>
-    <message>
-      <source>附近 / 局部 / 全局 / 世界预设规划中；v0.2 固定为当前范围</source>
-      <translation>附近 / 區域性 / 全域性 / 世界預設規劃中；v0.2 固定為當前範圍</translation>
+      <source>自动</source>
+      <translation>自動</translation>
     </message>
     <message>
       <source>最大结果数</source>
       <translation>最大結果數</translation>
     </message>
     <message>
+      <source>最佳单方案</source>
+      <translation>最佳單方案</translation>
+    </message>
+    <message>
       <source>全部</source>
       <translation>全部</translation>
     </message>
     <message>
-      <source>限制返回数量规划中</source>
-      <translation>限制返回數量規劃中</translation>
-    </message>
-    <message>
-      <source>平台</source>
-      <translation>平臺</translation>
-    </message>
-    <message>
-      <source>基岩版搜索将在后续版本接入（界面预览）</source>
-      <translation>基岩版搜尋將在後續版本接入（介面預覽）</translation>
-    </message>
-    <message>
-      <source>规划中</source>
-      <translation>規劃中</translation>
+      <source>限制返回数量规划中；Bedrock 始终只输出覆盖最多的一座方案</source>
+      <translation>限制返回數量規劃中；Bedrock 始終僅輸出覆蓋最多的一個方案</translation>
     </message>
     <message>
       <source>仅从 GitHub Releases 获取更新</source>
@@ -724,8 +888,8 @@
       <translation>驗證候選</translation>
     </message>
     <message>
-      <source>真实生成验证 · 规划中</source>
-      <translation>真實生成驗證 · 規劃中</translation>
+      <source>Java 低 Y 候选 · 真实生成验证 · 规划中</source>
+      <translation>Java 低 Y 候選 · 真實生成驗證 · 規劃中</translation>
     </message>
     <message>
       <source>开始验证（规划中）</source>
@@ -768,8 +932,8 @@
       <translation>驗證尚未接入（規劃中）</translation>
     </message>
     <message>
-      <source>v0.2 只提供估算 Y 与群系门 / 地形估算；官方 26.3 oracle 真实生成验证尚未接入。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。</source>
-      <translation>v0.2 僅提供估算 Y 與群系門 / 地形估算；官方 26.3 oracle 真實生成驗證尚未接入。當前表單僅作介面預覽，「開始驗證」不會執行計算，也不會修改結果。</translation>
+      <source>v0.3 的 Java 结果仍只提供估算 Y 与群系门 / 地形估算；官方生成 oracle 的真实生成验证尚未接入（Bedrock 的覆盖结果同样是几何模型，不估算 Y）。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。</source>
+      <translation>v0.3 的 Java 結果仍僅提供估算 Y 與群系門 / 地形估算；官方生成 oracle 的真實生成驗證尚未接入（Bedrock 的覆蓋結果同樣是幾何模型，不估算 Y）。當前表單僅作介面預覽，「開始驗證」不會執行計算，也不會修改結果。</translation>
     </message>
     <message>
       <source>接入后将检查</source>
@@ -780,20 +944,44 @@
       <translation>候選原點是否屬於該區域、群系門是否通過、雕刻與含水層後的真實 footprint 高度，以及結構 piece 是否能實際生成。</translation>
     </message>
     <message>
-      <source>验证结果会与本页的估算 Y 并列展示；在此之前，结果表中的「验证」列仅表示「估算」。</source>
-      <translation>驗證結果會與本頁的估算 Y 並列展示；在此之前，結果表中的「驗證」欄僅表示「估算」。</translation>
+      <source>验证会按当前所选版本组进行；验证结果将与本页的估算 Y 并列展示；在此之前，结果表中的「验证」列仅表示「估算」。</source>
+      <translation>驗證會按當前所選版本群組進行；驗證結果將與本頁的估算 Y 並列展示；在此之前，結果表中的「驗證」欄僅表示「估算」。</translation>
+    </message>
+    <message>
+      <source>近似</source>
+      <translation>近似</translation>
     </message>
     <message>
       <source>已复制 /tp</source>
       <translation>已複製 /tp</translation>
     </message>
     <message>
-      <source>范围预设规划中</source>
-      <translation>範圍預設規劃中</translation>
+      <source>已复制 AFK 中心 /tp</source>
+      <translation>已複製 AFK 中心 /tp</translation>
     </message>
     <message>
-      <source>v0.2 固定为区域 −512…511</source>
-      <translation>v0.2 固定為區域 −512…511</translation>
+      <source>中心坐标无效：请输入整数方块坐标（X / Z）。</source>
+      <translation>中心座標無效：請輸入整數方塊座標（X / Z）。</translation>
+    </message>
+    <message>
+      <source>中心超出世界边界：X、Z 必须在 ±29,999,984 以内。</source>
+      <translation>中心超出世界邊界：X、Z 必須在 ±29,999,984 以內。</translation>
+    </message>
+    <message>
+      <source>半径无效：请输入非负整数（单位：格）。</source>
+      <translation>半徑無效：請輸入非負整數（單位：格）。</translation>
+    </message>
+    <message>
+      <source>半径超出当前平台上限：</source>
+      <translation>半徑超出當前平臺上限：</translation>
+    </message>
+    <message>
+      <source> 格。</source>
+      <translation> 格。</translation>
+    </message>
+    <message>
+      <source>有效搜索范围为空：请检查中心与半径。</source>
+      <translation>有效搜尋範圍為空：請檢查中心與半徑。</translation>
     </message>
     <message>
       <source>种子无效：请输入 −2^63 到 2^63−1 之间的整数。</source>
@@ -812,26 +1000,6 @@
       <translation>出現錯誤，請重試。</translation>
     </message>
     <message>
-      <source>缺少必要信息</source>
-      <translation>缺少必要資訊</translation>
-    </message>
-    <message>
-      <source>种子无效</source>
-      <translation>種子無效</translation>
-    </message>
-    <message>
-      <source>基岩版暂未接入</source>
-      <translation>基岩版暫未接入</translation>
-    </message>
-    <message>
-      <source>农场规划暂未接入</source>
-      <translation>農場規劃暫未接入</translation>
-    </message>
-    <message>
-      <source>正在搜索…</source>
-      <translation>正在搜尋…</translation>
-    </message>
-    <message>
       <source>正在停止搜索，请稍候…</source>
       <translation>正在停止搜尋，請稍候…</translation>
     </message>
@@ -840,48 +1008,100 @@
       <translation>搜尋進行中 · 可點選「取消」提前結束並保留已有結果</translation>
     </message>
     <message>
+      <source>缺少必要信息</source>
+      <translation>缺少必要資訊</translation>
+    </message>
+    <message>
       <source>请先填写世界种子</source>
       <translation>請先填寫世界種子</translation>
+    </message>
+    <message>
+      <source>种子无效</source>
+      <translation>種子無效</translation>
     </message>
     <message>
       <source>请输入 −2^63 到 2^63−1 之间的整数</source>
       <translation>請輸入 −2^63 到 2^63−1 之間的整數</translation>
     </message>
     <message>
-      <source>当前仅支持 Java 26.3</source>
-      <translation>當前僅支援 Java 26.3</translation>
+      <source>中心无效</source>
+      <translation>中心無效</translation>
+    </message>
+    <message>
+      <source>请输入整数方块坐标</source>
+      <translation>請輸入整數方塊座標</translation>
+    </message>
+    <message>
+      <source>中心超出世界边界</source>
+      <translation>中心超出世界邊界</translation>
+    </message>
+    <message>
+      <source>X、Z 必须在 ±29,999,984 以内</source>
+      <translation>X、Z 必須在 ±29,999,984 以內</translation>
+    </message>
+    <message>
+      <source>半径无效</source>
+      <translation>半徑無效</translation>
+    </message>
+    <message>
+      <source>请输入非负整数（格）</source>
+      <translation>請輸入非負整數（格）</translation>
+    </message>
+    <message>
+      <source>半径超出上限</source>
+      <translation>半徑超出上限</translation>
+    </message>
+    <message>
+      <source>当前上限 </source>
+      <translation>當前上限 </translation>
+    </message>
+    <message>
+      <source>有效范围为空</source>
+      <translation>有效範圍為空</translation>
+    </message>
+    <message>
+      <source>请检查中心与半径</source>
+      <translation>請檢查中心與半徑</translation>
+    </message>
+    <message>
+      <source>版本无效</source>
+      <translation>版本無效</translation>
+    </message>
+    <message>
+      <source>请重新选择版本</source>
+      <translation>請重新選擇版本</translation>
+    </message>
+    <message>
+      <source>农场规划暂未接入</source>
+      <translation>農場規劃暫未接入</translation>
     </message>
     <message>
       <source>点击「低 Y 查找」可返回</source>
       <translation>點選「低 Y 查找」可返回</translation>
     </message>
     <message>
-      <source>搜索完成 · 命中 </source>
-      <translation>搜尋完成 · 命中 </translation>
+      <source>搜索完成 · 覆盖 %1 座小屋 · 用时 %2</source>
+      <translation>搜尋完成 · 覆蓋 %1 座小屋 · 用時 %2</translation>
     </message>
     <message>
-      <source> 条 · 用时 </source>
-      <translation> 條 · 用時 </translation>
+      <source>搜索完成 · 未找到可覆盖方案 · 用时 %1</source>
+      <translation>搜尋完成 · 未找到可覆蓋方案 · 用時 %1</translation>
     </message>
     <message>
-      <source>已停止 · 保留 </source>
-      <translation>已停止 · 保留 </translation>
+      <source>搜索完成 · 命中 %1 条 · 用时 %2</source>
+      <translation>搜尋完成 · 命中 %1 條 · 用時 %2</translation>
     </message>
     <message>
-      <source> 条结果</source>
-      <translation> 條結果</translation>
+      <source>已停止 · 未生成覆盖方案</source>
+      <translation>已停止 · 未生成覆蓋方案</translation>
+    </message>
+    <message>
+      <source>已停止 · 保留 %1 条结果</source>
+      <translation>已停止 · 保留 %1 條結果</translation>
     </message>
     <message>
       <source>搜索失败 · 请查看错误提示后重试</source>
       <translation>搜尋失敗 · 請查看錯誤提示後重試</translation>
-    </message>
-    <message>
-      <source>就绪 · 将扫描 </source>
-      <translation>就緒 · 將掃描 </translation>
-    </message>
-    <message>
-      <source> 个区域 · 约 ±262,144 方块</source>
-      <translation> 個區域 · 約 ±262,144 方塊</translation>
     </message>
     <message>
       <source>正在搜索 </source>
@@ -892,6 +1112,22 @@
       <translation>已掃描 </translation>
     </message>
     <message>
+      <source>点击行复制 /tp（Y 用 ~）</source>
+      <translation>點選行複製 /tp（Y 用 ~）</translation>
+    </message>
+    <message>
+      <source>正在求解最佳覆盖…</source>
+      <translation>正在求解最佳覆蓋…</translation>
+    </message>
+    <message>
+      <source>查找中…</source>
+      <translation>查找中…</translation>
+    </message>
+    <message>
+      <source>还没有结果</source>
+      <translation>還沒有結果</translation>
+    </message>
+    <message>
       <source>农场规划 · 预览</source>
       <translation>農場規劃 · 預覽</translation>
     </message>
@@ -900,44 +1136,72 @@
       <translation>點選行復制 /tp 命令</translation>
     </message>
     <message>
-      <source>还没有结果</source>
-      <translation>還沒有結果</translation>
+      <source>求解中…</source>
+      <translation>求解中…</translation>
     </message>
     <message>
-      <source>基岩版搜索尚未接入（界面预览）</source>
-      <translation>基岩版搜尋尚未接入（介面預覽）</translation>
+      <source>小屋 %1 座</source>
+      <translation>小屋 %1 座</translation>
     </message>
     <message>
-      <source>没有找到估算 Y ≤ -40 的候选</source>
-      <translation>沒有找到估算 Y ≤ -40 的候選</translation>
+      <source>0 座</source>
+      <translation>0 座</translation>
     </message>
     <message>
-      <source>已停止 · 尚无命中</source>
-      <translation>已停止 · 尚無命中</translation>
+      <source> 个</source>
+      <translation> 個</translation>
+    </message>
+    <message>
+      <source>范围内没有找到沼泽小屋</source>
+      <translation>範圍內沒有找到沼澤小屋</translation>
+    </message>
+    <message>
+      <source>没有找到可覆盖的沼泽小屋</source>
+      <translation>沒有找到可覆蓋的沼澤小屋</translation>
     </message>
     <message>
       <source>搜索失败</source>
       <translation>搜尋失敗</translation>
     </message>
     <message>
+      <source>开始搜索后，覆盖方案会显示在这里</source>
+      <translation>開始搜尋後，覆蓋方案會顯示在這裡</translation>
+    </message>
+    <message>
+      <source>没有找到估算 Y ≤ %1 的候选</source>
+      <translation>沒有找到估算 Y ≤ %1 的候選</translation>
+    </message>
+    <message>
+      <source>已停止 · 尚无命中</source>
+      <translation>已停止 · 尚無命中</translation>
+    </message>
+    <message>
+      <source>开始搜索后，命中点会显示在这里</source>
+      <translation>開始搜尋後，命中點會顯示在這裡</translation>
+    </message>
+    <message>
       <source>农场规划尚未接入</source>
       <translation>農場規劃尚未接入</translation>
     </message>
     <message>
-      <source>基岩版搜索尚未接入</source>
-      <translation>基岩版搜尋尚未接入</translation>
+      <source>正在搜索…</source>
+      <translation>正在搜尋…</translation>
     </message>
     <message>
       <source>已停止 · 保留 0 条结果</source>
       <translation>已停止 · 保留 0 條結果</translation>
     </message>
     <message>
-      <source>没有找到估算 Y ≤ </source>
-      <translation>沒有找到估算 Y ≤ </translation>
+      <source>范围内没有找到沼泽小屋。</source>
+      <translation>範圍內沒有找到沼澤小屋。</translation>
     </message>
     <message>
-      <source> 的候选。</source>
-      <translation> 的候選。</translation>
+      <source>没有找到可覆盖的沼泽小屋。</source>
+      <translation>沒有找到可覆蓋的沼澤小屋。</translation>
+    </message>
+    <message>
+      <source>没有找到估算 Y ≤ %1 的候选。</source>
+      <translation>沒有找到估算 Y ≤ %1 的候選。</translation>
     </message>
     <message>
       <source>填写种子并开始搜索后，结果会显示在这里。</source>
@@ -948,56 +1212,120 @@
       <translation>可建農場評分、覆蓋率與 AFK 掛機點規劃中；點選左側「返回低 Y 查找」回到當前可用模式。</translation>
     </message>
     <message>
-      <source>基岩版搜索将在后续版本接入（界面预览）；当前仅支持 Java 26.3。</source>
-      <translation>基岩版搜尋將在後續版本接入（介面預覽）；當前僅支援 Java 26.3。</translation>
+      <source>已找到 %1 座沼泽小屋，正在求解最佳 AFK 覆盖中心…</source>
+      <translation>已找到 %1 座沼澤小屋，正在求解最佳 AFK 覆蓋中心…</translation>
     </message>
     <message>
       <source>正在停止搜索，已找到的结果会保留。</source>
       <translation>正在停止搜尋，已找到的結果會保留。</translation>
     </message>
     <message>
-      <source> 个区域 · 完成后一次性显示结果</source>
-      <translation> 個區域 · 完成後一次顯示結果</translation>
+      <source>已扫描 %1 / %2 个区域 · 完成后给出最佳覆盖方案</source>
+      <translation>已掃描 %1 / %2 個區域 · 完成後給出最佳覆蓋方案</translation>
+    </message>
+    <message>
+      <source>已扫描 %1 / %2 个区域 · 完成后一次性显示结果</source>
+      <translation>已掃描 %1 / %2 個區域 · 完成後一次性顯示結果</translation>
     </message>
     <message>
       <source>搜索过程出现内部错误；请查看左侧错误提示后重试，详情可在活动栏查看。</source>
       <translation>搜尋過程出現內部錯誤；請查看左側錯誤提示後重試，詳情可在活動欄查看。</translation>
     </message>
     <message>
+      <source>已停止 · 覆盖方案只在搜索完成后生成；可以重新开始搜索。</source>
+      <translation>已停止 · 覆蓋方案只在搜尋完成後生成；可以重新開始搜尋。</translation>
+    </message>
+    <message>
       <source>已停止 · 当前没有命中的候选；可以重新开始搜索。</source>
       <translation>已停止 · 當前沒有命中的候選；可以重新開始搜尋。</translation>
     </message>
     <message>
-      <source>可以尝试更换种子；v0.2 的搜索范围固定为区域 −512…511，暂不支持扩大范围。</source>
-      <translation>可以嘗試更換種子；v0.2 的搜尋範圍固定為區域 −512…511，暫不支援擴大範圍。</translation>
+      <source>可以尝试扩大范围、调整中心，或更换种子 / 版本。</source>
+      <translation>可以嘗試擴大範圍、調整中心，或更換種子 / 版本。</translation>
+    </message>
+    <message>
+      <source>范围内共扫到 %1 座沼泽小屋，但没有找到可用的覆盖方案；可以尝试调整中心或扩大范围。</source>
+      <translation>範圍內共掃到 %1 座沼澤小屋，但沒有找到可用的覆蓋方案；可以嘗試調整中心或擴大範圍。</translation>
+    </message>
+    <message>
+      <source>可以尝试更换种子、扩大范围或更换版本。</source>
+      <translation>可以嘗試更換種子、擴大範圍或更換版本。</translation>
     </message>
     <message>
       <source>请填写有效的世界种子：−2^63 到 2^63−1 之间的整数。</source>
       <translation>請填寫有效的世界種子：−2^63 到 2^63−1 之間的整數。</translation>
     </message>
     <message>
+      <source>填写世界种子并设置中心与半径后，点击左侧「开始搜索」；Bedrock 会求解覆盖最多小屋的 AFK 中心。</source>
+      <translation>填寫世界種子並設定中心與半徑後，點選左側「開始搜尋」；Bedrock 會求解覆蓋最多小屋的 AFK 中心。</translation>
+    </message>
+    <message>
       <source>填写世界种子后，点击左侧「开始搜索」；也可以先用示例种子 -143551518615525778 体验。</source>
       <translation>填寫世界種子後，點選左側「開始搜尋」；也可以先用範例種子 -143551518615525778 體驗。</translation>
+    </message>
+    <message>
+      <source>设置种子与搜索范围后点击左侧「开始搜索」，Bedrock 结果会给出覆盖最多小屋的 AFK 中心。</source>
+      <translation>設定種子與搜尋範圍後點選左側「開始搜尋」，Bedrock 結果會給出覆蓋最多小屋的 AFK 中心。</translation>
     </message>
     <message>
       <source>点击左侧「开始搜索」，结果会按估算 Y 升序显示。</source>
       <translation>點選左側「開始搜尋」，結果會按估算 Y 升序顯示。</translation>
     </message>
     <message>
-      <source> · 保留 </source>
-      <translation> · 保留 </translation>
+      <source>搜索失败 · 保留 %1 条结果</source>
+      <translation>搜尋失敗 · 保留 %1 條結果</translation>
     </message>
     <message>
-      <source> · 请查看错误提示后重试</source>
-      <translation> · 請查看錯誤提示後重試</translation>
+      <source>选择一行以查看覆盖小屋详情</source>
+      <translation>選擇一行以查看覆蓋小屋詳情</translation>
     </message>
     <message>
-      <source>输入世界种子，在固定范围内找出估算高度较低的沼泽女巫小屋候选。</source>
-      <translation>輸入世界種子，在固定範圍內找出估算高度較低的沼澤女巫小屋候選。</translation>
+      <source>已选 #%1 · X %2 · Z %3 · 距 AFK 中心 %4 格 · 球壳 %5–%6 格</source>
+      <translation>已選 #%1 · X %2 · Z %3 · AFK 距離 %4 格 · 球殼 %5–%6 格</translation>
+    </message>
+    <message>
+      <source>选择一行以查看候选详情与验证入口</source>
+      <translation>選擇一行以查看候選詳情與驗證入口</translation>
+    </message>
+    <message>
+      <source>已选 #%1 · 估算 Y %2 · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中） · 农场评分：未接入</source>
+      <translation>已選 #%1 · 估算 Y %2 · 群系：沼澤（群系門通過） · 真實生成：未驗證（規劃中） · 農場評分：未接入</translation>
+    </message>
+    <message>
+      <source>球壳 %1–%2 格</source>
+      <translation>球殼 %1–%2 格</translation>
+    </message>
+    <message>
+      <source>旧版球壳模型（忽略模拟距离）</source>
+      <translation>舊版球殼模型（忽略模擬距離）</translation>
+    </message>
+    <message>
+      <source>模拟距离 D=%1</source>
+      <translation>模擬距離 D=%1</translation>
+    </message>
+    <message>
+      <source>区块 taxicab ≤ %1</source>
+      <translation>區塊 taxicab ≤ %1</translation>
+    </message>
+    <message>
+      <source>设置版本、种子与搜索范围；求解刷怪球壳内覆盖最多小屋的 AFK 中心。</source>
+      <translation>設定版本、種子與搜尋範圍；求解刷怪球殼內覆蓋最多小屋的 AFK 中心。</translation>
+    </message>
+    <message>
+      <source>设置版本、种子与搜索范围；找出估算高度较低的沼泽女巫小屋候选。</source>
+      <translation>設定版本、種子與搜尋範圍；找出估算高度較低的沼澤女巫小屋候選。</translation>
+    </message>
+    <message>
+      <source>覆盖模型</source>
+      <translation>覆蓋模型</translation>
     </message>
     <message>
       <source>近似估算</source>
       <translation>近似估算</translation>
+    </message>
+    <message>
+      <source>建议进游戏验证</source>
+      <translation>建議進遊戲驗證</translation>
     </message>
     <message>
       <source>建议进游戏确认</source>
@@ -1008,24 +1336,24 @@
       <translation>搜尋設定</translation>
     </message>
     <message>
-      <source>基岩版</source>
-      <translation>基岩版</translation>
-    </message>
-    <message>
       <source>平台、版本与种子</source>
       <translation>平臺、版本與種子</translation>
     </message>
     <message>
-      <source>v0.2 仅支持 Minecraft 26.3；更多版本见「更多选项」</source>
-      <translation>v0.2 僅支援 Minecraft 26.3；更多版本見「更多選項」</translation>
+      <source>按群系算法变化分组的正式版本；切换平台后列表与默认值会自动切换</source>
+      <translation>按群系演算法變化分組的正式版本；切換平臺後版本清單與預設值會自動切換</translation>
+    </message>
+    <message>
+      <source>该早期版本组的群系上色与生成按上游 1.0 近似（上游群系表自 1.0 起），刷怪球壳按旧版模型处理。</source>
+      <translation>該早期版本群組的群系上色與生成按上游 1.0 近似（上游群系表自 1.0 起），刷怪球殼按舊版模型處理。</translation>
     </message>
     <message>
       <source>填入示例</source>
       <translation>填入範例</translation>
     </message>
     <message>
-      <source>示例种子 -143551518615525778（固定范围内命中 15008, -2784）</source>
-      <translation>範例種子 -143551518615525778（固定範圍內命中 15008, -2784）</translation>
+      <source>示例种子 -143551518615525778（来自公开参考点；命中与覆盖结果随平台、版本与范围而变化）</source>
+      <translation>範例種子 -143551518615525778（來自公開參考點；命中與覆蓋結果隨平臺、版本與範圍而變化）</translation>
     </message>
     <message>
       <source>填写种子，例如 -143551518615525778</source>
@@ -1040,12 +1368,92 @@
       <translation>農場規劃</translation>
     </message>
     <message>
-      <source>基岩版搜索将在后续版本接入（界面预览）。当前仅 Java 26.3 可以开始搜索。</source>
-      <translation>基岩版搜尋將在後續版本接入（介面預覽）。當前僅 Java 26.3 可以開始搜尋。</translation>
+      <source>球壳覆盖</source>
+      <translation>球殼覆蓋</translation>
+    </message>
+    <message>
+      <source>规则</source>
+      <translation>規則</translation>
+    </message>
+    <message>
+      <source>模拟距离 D</source>
+      <translation>模擬距離</translation>
+    </message>
+    <message>
+      <source>范围 4–12</source>
+      <translation>範圍 4–12</translation>
+    </message>
+    <message>
+      <source>旧版忽略 D</source>
+      <translation>舊版忽略 D</translation>
+    </message>
+    <message>
+      <source>中心 + 半径</source>
+      <translation>中心 + 半徑</translation>
+    </message>
+    <message>
+      <source>中心与半径</source>
+      <translation>中心與半徑</translation>
+    </message>
+    <message>
+      <source>上限 </source>
+      <translation>上限 </translation>
+    </message>
+    <message>
+      <source>恢复默认</source>
+      <translation>恢復預設</translation>
+    </message>
+    <message>
+      <source>重置为中心 (0, 0)、半径 262,144 格</source>
+      <translation>重設為中心 (0, 0)、半徑 262,144 格</translation>
+    </message>
+    <message>
+      <source>中心 X</source>
+      <translation>中心 X</translation>
+    </message>
+    <message>
+      <source>中心 Z</source>
+      <translation>中心 Z</translation>
+    </message>
+    <message>
+      <source>半径 R</source>
+      <translation>半徑 R</translation>
+    </message>
+    <message>
+      <source>格</source>
+      <translation>格</translation>
+    </message>
+    <message>
+      <source>范围超出世界边界 ±29,999,984 格，已自动裁剪为有效范围（见下方）。</source>
+      <translation>範圍超出世界邊界 ±29,999,984 格，已自動裁切為有效範圍（見下方）。</translation>
+    </message>
+    <message>
+      <source>搜索范围参数无效；修正后将显示有效范围。</source>
+      <translation>搜尋範圍參數無效；修正後將顯示有效範圍。</translation>
+    </message>
+    <message>
+      <source>方块范围  X [%1, %2]  ×  Z [%3, %4]</source>
+      <translation>方塊範圍  X [%1, %2]  ×  Z [%3, %4]</translation>
+    </message>
+    <message>
+      <source>大小 %1 × %2 格 · %3 个区域</source>
+      <translation>大小 %1 × %2 格 · %3 個區域</translation>
+    </message>
+    <message>
+      <source>区域 X[%1, %2] × Z[%3, %4]</source>
+      <translation>區域 X[%1, %2] × Z[%3, %4]</translation>
+    </message>
+    <message>
+      <source>定义：以（中心 X, 中心 Z）为中心、半径 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出世界边界 ±29,999,984 的部分会被裁剪；候选按裁剪后的有效范围枚举。</source>
+      <translation>定義：以（中心 X, 中心 Z）為中心、半徑 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出世界邊界 ±29,999,984 的部分會被裁切；候選按裁切後的有效範圍列舉。</translation>
     </message>
     <message>
       <source>低 Y 筛选</source>
       <translation>低 Y 篩選</translation>
+    </message>
+    <message>
+      <source>Java</source>
+      <translation>Java</translation>
     </message>
     <message>
       <source>估算 Y 门槛</source>
@@ -1116,76 +1524,36 @@
       <translation>返回低 Y 查找</translation>
     </message>
     <message>
-      <source>搜索范围</source>
-      <translation>搜尋範圍</translation>
+      <source>Bedrock 覆盖搜索</source>
+      <translation>Bedrock 覆蓋搜尋</translation>
     </message>
     <message>
-      <source>固定</source>
-      <translation>固定</translation>
+      <source>球壳模型</source>
+      <translation>球殼模型</translation>
     </message>
     <message>
-      <source>v0.2 只读</source>
-      <translation>v0.2 唯讀</translation>
+      <source>最多覆盖优先</source>
+      <translation>最多覆蓋優先</translation>
     </message>
     <message>
-      <source>区域 X/Z  </source>
-      <translation>區域 X/Z  </translation>
+      <source>刷怪球壳</source>
+      <translation>刷怪球殼</translation>
     </message>
     <message>
-      <source> 个区域 · 约 ±262,144 方块（边长 524,288 格）</source>
-      <translation> 個區域 · 約 ±262,144 方塊（邊長 524,288 格）</translation>
+      <source>旧版模型</source>
+      <translation>舊版模型</translation>
     </message>
     <message>
-      <source>附近</source>
-      <translation>附近</translation>
+      <source>现代模型</source>
+      <translation>現代模型</translation>
     </message>
     <message>
-      <source>局部</source>
-      <translation>區域性</translation>
+      <source>内半径固定 24 格；只统计水平欧氏距离在球壳内、且满足区块限制的沼泽小屋结构原点；只输出覆盖数量最多的一个 AFK 中心方案。</source>
+      <translation>內半徑固定 24 格；僅統計水平歐氏距離在球殼內、且滿足區塊限制的沼澤小屋結構原點；僅輸出覆蓋數量最多的一個 AFK 中心方案。</translation>
     </message>
     <message>
-      <source>全局</source>
-      <translation>全域性</translation>
-    </message>
-    <message>
-      <source>世界</source>
-      <translation>世界</translation>
-    </message>
-    <message>
-      <source>v0.2 范围固定为全局（区域 −512…511）；预设切换规划中</source>
-      <translation>v0.2 範圍固定為全域性（區域 −512…511）；預設切換規劃中</translation>
-    </message>
-    <message>
-      <source>中心 X</source>
-      <translation>中心 X</translation>
-    </message>
-    <message>
-      <source>中心 Z</source>
-      <translation>中心 Z</translation>
-    </message>
-    <message>
-      <source>最多找几个</source>
-      <translation>最多找幾個</translation>
-    </message>
-    <message>
-      <source>耗时预测</source>
-      <translation>耗時預測</translation>
-    </message>
-    <message>
-      <source>查看耗时预测的占位说明</source>
-      <translation>查看耗時預測的佔位說明</translation>
-    </message>
-    <message>
-      <source>固定范围 · 只读</source>
-      <translation>固定範圍 · 唯讀</translation>
-    </message>
-    <message>
-      <source>耗时预测 · 规划中：实际耗时取决于 CPU 与命中密度；v0.2 暂不提供预估，请以搜索中的进度与用时为准。</source>
-      <translation>耗時預測 · 規劃中：實際耗時取決於 CPU 與命中密度；v0.2 暫不提供預估，請以搜尋中的進度與用時為準。</translation>
-    </message>
-    <message>
-      <source>v0.2 固定为以原点为中心；自定义矩形与范围预设将在后续版本开放。</source>
-      <translation>v0.2 固定為以原點為中心；自訂矩形與範圍預設將在後續版本開放。</translation>
+      <source>规则说明</source>
+      <translation>規則說明</translation>
     </message>
     <message>
       <source>关闭错误提示</source>
@@ -1208,28 +1576,48 @@
       <translation>地圖</translation>
     </message>
     <message>
-      <source>基岩版 · 预览</source>
-      <translation>基岩版 · 預覽</translation>
+      <source>覆盖小屋</source>
+      <translation>覆蓋小屋</translation>
     </message>
     <message>
       <source>命中小屋</source>
       <translation>命中小屋</translation>
     </message>
     <message>
+      <source>覆盖球壳</source>
+      <translation>覆蓋球殼</translation>
+    </message>
+    <message>
       <source>适配</source>
       <translation>適配</translation>
     </message>
     <message>
-      <source>重置缩放，显示完整搜索范围</source>
-      <translation>重設縮放，顯示完整搜尋範圍</translation>
+      <source>重置缩放，显示完整有效搜索范围</source>
+      <translation>重設縮放，顯示完整有效搜尋範圍</translation>
     </message>
     <message>
       <source>结果</source>
       <translation>結果</translation>
     </message>
     <message>
-      <source> 个</source>
-      <translation> 個</translation>
+      <source>座小屋</source>
+      <translation>座小屋</translation>
+    </message>
+    <message>
+      <source>范围内共扫到 %1 座沼泽小屋</source>
+      <translation>範圍內共掃到 %1 座沼澤小屋</translation>
+    </message>
+    <message>
+      <source>建议 AFK 中心</source>
+      <translation>建議 AFK 中心</translation>
+    </message>
+    <message>
+      <source>复制 /tp</source>
+      <translation>複製 /tp</translation>
+    </message>
+    <message>
+      <source> · Y 使用 ~（保持当前高度）</source>
+      <translation> · Y 使用 ~（保持當前高度）</translation>
     </message>
     <message>
       <source>排名</source>
@@ -1240,8 +1628,8 @@
       <translation>小屋估算座標 (X / 估算 Y / Z)</translation>
     </message>
     <message>
-      <source>距离</source>
-      <translation>距離</translation>
+      <source>距中心</source>
+      <translation>距中心</translation>
     </message>
     <message>
       <source>验证</source>
@@ -1252,40 +1640,24 @@
       <translation>農場</translation>
     </message>
     <message>
-      <source> 格</source>
-      <translation> 格</translation>
-    </message>
-    <message>
-      <source>估算</source>
-      <translation>估算</translation>
+      <source>覆盖小屋坐标 (X / Z)</source>
+      <translation>覆蓋小屋座標 (X / Z)</translation>
     </message>
     <message>
       <source>复制</source>
       <translation>複製</translation>
     </message>
     <message>
-      <source>复制 /tp</source>
-      <translation>複製 /tp</translation>
-    </message>
-    <message>
       <source> · 点击复制</source>
       <translation> · 點選複製</translation>
     </message>
     <message>
-      <source>范围固定 · 区域 −512…511 · 估算 Y ≤ −40</source>
-      <translation>範圍固定 · 區域 −512…511 · 估算 Y ≤ −40</translation>
+      <source>球壳覆盖 · 最多覆盖优先</source>
+      <translation>球殼覆蓋 · 最多覆蓋優先</translation>
     </message>
     <message>
-      <source>已选 #</source>
-      <translation>已選 #</translation>
-    </message>
-    <message>
-      <source> · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中） · 农场评分：未接入</source>
-      <translation> · 群系：沼澤（群系門通過） · 真實生成：未驗證（規劃中） · 農場評分：未接入</translation>
-    </message>
-    <message>
-      <source>选择一行以查看候选详情与验证入口</source>
-      <translation>選擇一行以查看候選詳情與驗證入口</translation>
+      <source>估算 Y ≤ %1</source>
+      <translation>估算 Y ≤ %1</translation>
     </message>
     <message>
       <source>打开候选验证（规划中）</source>
@@ -1324,8 +1696,8 @@
       <translation>預覽：不會啟動批次篩選</translation>
     </message>
     <message>
-      <source>一次筛选多个种子，找出拥有低 Y 女巫小屋的种子（批量筛选规划中）。</source>
-      <translation>一次篩選多個種子，找出擁有低 Y 女巫小屋的種子（批次篩選規劃中）。</translation>
+      <source>一次批量筛选多个种子，汇总各版本的低 Y 命中与覆盖结果（批量筛选规划中）。</source>
+      <translation>一次批次篩選多個種子，彙總各版本的低 Y 命中與覆蓋結果（批次篩選規劃中）。</translation>
     </message>
     <message>
       <source>不会生成结果</source>
@@ -1336,8 +1708,8 @@
       <translation>預覽 · 批次篩選尚未接入</translation>
     </message>
     <message>
-      <source>以下为界面预览：可以编辑或粘贴种子列表，但不会启动批量搜索，也不会生成任何结果。当前可用的真实功能仍为「搜索工作台」的单种子搜索。</source>
-      <translation>以下為介面預覽：可以編輯或貼上種子清單，但不會啟動批次搜尋，也不會生成任何結果。當前可用的真實功能仍為「搜尋工作台」的單種子搜尋。</translation>
+      <source>以下为界面预览：可以编辑或粘贴种子列表，但不会启动批量搜索，也不会生成任何结果。当前可用的真实功能是「搜索工作台」的单种子搜索（Java 多版本低 Y、Bedrock 球壳覆盖与可调范围）。</source>
+      <translation>以下為介面預覽：可以編輯或貼上種子清單，但不會啟動批次搜尋，也不會產生任何結果。當前可用的真實功能是「搜尋工作臺」的單種子搜尋（Java 多版本低 Y、Bedrock 球殼覆蓋與可調範圍）。</translation>
     </message>
     <message>
       <source>每行一个种子</source>
@@ -1382,12 +1754,44 @@
       <translation>篩選條件</translation>
     </message>
     <message>
+      <source>跟随工作台</source>
+      <translation>跟隨工作台</translation>
+    </message>
+    <message>
       <source>与单种子一致</source>
       <translation>與單種子一致</translation>
     </message>
     <message>
-      <source>基岩版批量筛选暂未接入（界面预览）</source>
-      <translation>基岩版批次篩選暫未接入（介面預覽）</translation>
+      <source>跟随当前平台</source>
+      <translation>跟隨工作台</translation>
+    </message>
+    <message>
+      <source>Bedrock 批量筛选尚未接入（界面预览）；单种子 Bedrock 覆盖搜索已可用</source>
+      <translation>Bedrock 批次篩選尚未接入（介面預覽）；單種子 Bedrock 覆蓋搜尋已可用</translation>
+    </message>
+    <message>
+      <source>跟随工作台（按平台分组）</source>
+      <translation>跟隨工作台（平臺）</translation>
+    </message>
+    <message>
+      <source>跟随工作台（自定义中心 / 半径）</source>
+      <translation>跟隨工作台（自訂範圍）</translation>
+    </message>
+    <message>
+      <source>球壳 24 格内径 · 模拟距离跟随工作台</source>
+      <translation>球殼 24 · 模擬距離跟隨工作台</translation>
+    </message>
+    <message>
+      <source>排序</source>
+      <translation>排序</translation>
+    </message>
+    <message>
+      <source>覆盖数量优先（单方案）</source>
+      <translation>覆蓋數量優先</translation>
+    </message>
+    <message>
+      <source>线程</source>
+      <translation>執行緒</translation>
     </message>
     <message>
       <source>Y 门槛</source>
@@ -1398,20 +1802,12 @@
       <translation>估算 Y ≤ −40</translation>
     </message>
     <message>
-      <source>排序</source>
-      <translation>排序</translation>
-    </message>
-    <message>
       <source>估算 Y 升序</source>
       <translation>估算 Y 升序</translation>
     </message>
     <message>
-      <source>线程</source>
-      <translation>執行緒</translation>
-    </message>
-    <message>
-      <source>批量筛选将复用与单种子搜索相同的近似估算与固定范围；每个种子独立按估算 Y 升序输出。</source>
-      <translation>批次篩選將沿用與單種子搜尋相同的近似估算與固定範圍；每個種子獨立按估算 Y 升序輸出。</translation>
+      <source>批量筛选将复用与单种子搜索相同的平台 / 版本 / 范围与估算或覆盖规则；每个种子独立输出。</source>
+      <translation>批次篩選將沿用與單種子搜尋相同的平臺 / 版本 / 範圍與估算或覆蓋規則；每個種子獨立輸出。</translation>
     </message>
     <message>
       <source>开始筛选</source>
@@ -1454,8 +1850,8 @@
       <translation>批次篩選尚未接入</translation>
     </message>
     <message>
-      <source>接入后，这里会显示每个种子的状态、命中数量与最低估算 Y。</source>
-      <translation>接入後，這裡會顯示每個種子的狀態、命中數量與最低估算 Y。</translation>
+      <source>接入后，这里会显示每个种子的状态与命中 / 覆盖摘要。</source>
+      <translation>接入後，這裡會顯示每個種子的狀態與命中 / 覆蓋摘要。</translation>
     </message>
     <message>
       <source>当前页面仅用于展示布局与交互预览，不会生成结果。</source>
@@ -1466,8 +1862,8 @@
       <translation>規劃流程：匯入種子 → 平行篩選 → 匯出命中種子 / CSV</translation>
     </message>
     <message>
-      <source>导出命中种子（每行一个至少命中一次的种子）与结果 CSV 均为规划中；v0.2 暂不提供批量导出。</source>
-      <translation>匯出命中種子（每行一個至少命中一次的種子）與結果 CSV 均為規劃中；v0.2 暫不提供批次匯出。</translation>
+      <source>导出命中种子（每行一个至少命中一次的种子）与结果 CSV 均为规划中；当前版本暂不提供批量导出。</source>
+      <translation>匯出命中種子（每行一個至少命中一次的種子）與結果 CSV 均為規劃中；當前版本暫不提供批次匯出。</translation>
     </message>
     <message>
       <source>通用</source>
@@ -1542,8 +1938,16 @@
       <translation>結果說明</translation>
     </message>
     <message>
+      <source>刷怪球壳覆盖为几何模型；真实生成验证与农场评分规划中</source>
+      <translation>刷怪球殼覆蓋為幾何模型；真實生成驗證與農場評分規劃中</translation>
+    </message>
+    <message>
       <source>估算 Y 为近似值；真实生成验证与农场评分规划中</source>
       <translation>估算 Y 為近似值；真實生成驗證與農場評分規劃中</translation>
+    </message>
+    <message>
+      <source>几何模型</source>
+      <translation>幾何模型</translation>
     </message>
     <message>
       <source>估算模式</source>
@@ -1570,36 +1974,48 @@
       <translation>預覽版</translation>
     </message>
     <message>
-      <source>WitchFinder v0.2 聚焦单种子 Java 26.3 搜索与全新的紫色女巫主题界面。以下是当前各模块的开放状态：</source>
-      <translation>WitchFinder v0.2 聚焦單種子 Java 26.3 搜尋與全新的紫色女巫主題介面。以下是當前各模組的開放狀態：</translation>
+      <source>WitchFinder v0.3 支持 Java 多版本低 Y 筛选、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
+      <translation>WitchFinder v0.3 支援 Java 多版本低 Y 篩選、Bedrock 刷怪球殼覆蓋、可調中心 / 半徑與真實群系上色地圖。以下是當前各模組的開放狀態：</translation>
     </message>
     <message>
       <source>单种子搜索 · 可用</source>
       <translation>單種子搜尋 · 可用</translation>
     </message>
     <message>
+      <source>多版本与范围 · 可用</source>
+      <translation>多版本與範圍 · 可用</translation>
+    </message>
+    <message>
+      <source>群系上色地图 · 可用</source>
+      <translation>群系上色地圖 · 可用</translation>
+    </message>
+    <message>
+      <source>Bedrock 覆盖 · 可用</source>
+      <translation>Bedrock 覆蓋 · 可用</translation>
+    </message>
+    <message>
       <source>种子列表 · 预览</source>
       <translation>種子清單 · 預覽</translation>
+    </message>
+    <message>
+      <source>真实生成验证 · 规划中</source>
+      <translation>真實生成驗證 · 規劃中</translation>
     </message>
     <message>
       <source>GPU / OpenCL · 评估中</source>
       <translation>GPU / OpenCL · 評估中</translation>
     </message>
     <message>
-      <source>估算 Y 由 cubiomes 等效地形噪声按 footprint 平均地表高度计算，并非官方精确结构高度；结果仅供候选筛选参考。</source>
-      <translation>估算 Y 由 cubiomes 等效地形雜訊按 footprint 平均地表高度計算，並非官方精確結構高度；結果僅供候選篩選參考。</translation>
+      <source>Java 的估算 Y 由 cubiomes 等效地形噪声按 footprint 平均地表高度计算；Bedrock 的覆盖按刷怪球壳几何模型估算。两者都并非官方精确结果，仅供筛选参考。</source>
+      <translation>Java 的估算 Y 由 cubiomes 等效地形雜訊按 footprint 平均地表高度計算；Bedrock 的覆蓋按刷怪球殼幾何模型估算。兩者都並非官方精確結果，僅供篩選參考。</translation>
     </message>
     <message>
-      <source>默认搜索设置</source>
-      <translation>預設搜尋設定</translation>
+      <source>当前搜索设置</source>
+      <translation>當前搜尋設定</translation>
     </message>
     <message>
-      <source>只读</source>
-      <translation>唯讀</translation>
-    </message>
-    <message>
-      <source>当前由固定配置决定</source>
-      <translation>當前由固定設定決定</translation>
+      <source>可编辑项在搜索工作台</source>
+      <translation>可編輯項目在搜尋工作臺</translation>
     </message>
     <message>
       <source>默认线程数</source>
@@ -1614,40 +2030,44 @@
       <translation> 執行緒</translation>
     </message>
     <message>
-      <source>自动</source>
-      <translation>自動</translation>
+      <source>中心 X/Z 与半径 R 可在「搜索范围」中自定义；超出世界边界自动裁剪，预设档位规划中</source>
+      <translation>中心 X/Z 與半徑 R 可在「搜尋範圍」中自訂；超出世界邊界會自動裁切，預設檔位規劃中</translation>
     </message>
     <message>
-      <source>默认范围预设</source>
-      <translation>預設範圍預設</translation>
+      <source>平台与版本</source>
+      <translation>平臺與版本</translation>
     </message>
     <message>
-      <source>区域 −512…511，约 ±262,144 方块；其他预设规划中</source>
-      <translation>區域 −512…511，約 ±262,144 方塊；其他預設規劃中</translation>
+      <source>按群系算法变化分组；切换平台后版本列表与默认版本自动切换</source>
+      <translation>按群系演算法變化分組；切換平臺後版本清單與預設版本會自動切換</translation>
     </message>
     <message>
-      <source>固定 · 全局</source>
-      <translation>固定 · 全域性</translation>
+      <source>普通世界；其他世界类型规划中</source>
+      <translation>普通世界；其他世界類型規劃中</translation>
     </message>
     <message>
-      <source>世界类型与版本</source>
-      <translation>世界類型與版本</translation>
+      <source>固定</source>
+      <translation>固定</translation>
     </message>
     <message>
-      <source>普通世界 · Minecraft Java 26.3</source>
-      <translation>普通世界 · Minecraft Java 26.3</translation>
+      <source>刷怪球壳几何模型；不模拟真实刷怪、不估算 Y</source>
+      <translation>刷怪球殼幾何模型；不模擬真實刷怪、不估算 Y</translation>
     </message>
     <message>
       <source>地形估算；不含雕刻、含水层与真实生成</source>
       <translation>地形估算；不含雕刻、含水層與真實生成</translation>
     </message>
     <message>
+      <source>只输出覆盖数量最多的一个 AFK 中心方案</source>
+      <translation>僅輸出覆蓋數量最多的一個 AFK 中心方案</translation>
+    </message>
+    <message>
       <source>返回全部估算 Y ≤ −40 的候选</source>
       <translation>返回全部估算 Y ≤ −40 的候選</translation>
     </message>
     <message>
-      <source>搜索参数当前在「搜索工作台」中按 v0.2 固定配置运行；此页仅展示当前值，编辑能力规划中。</source>
-      <translation>搜尋參數當前在「搜尋工作台」中按 v0.2 固定設定執行；此頁僅展示當前值，編輯能力規劃中。</translation>
+      <source>搜索参数在「搜索工作台」中按当前平台 / 版本 / 范围实时设置；此页展示当前值与固定约定，更多编辑能力（范围预设、线程数等）规划中。</source>
+      <translation>搜尋參數在「搜尋工作臺」中按當前平臺 / 版本 / 範圍即時設定；此頁展示當前值與固定約定，更多編輯能力（範圍預設、執行緒數等）規劃中。</translation>
     </message>
     <message>
       <source>OpenCL 评估中</source>
@@ -1714,8 +2134,8 @@
       <translation>活動欄 → 命令終端（help / status / version / seed / start / cancel / clear / theme / language）</translation>
     </message>
     <message>
-      <source>v0.2 不写入日志文件，也不收集遥测。搜索过程可在活动栏 → 进度 / 命令终端查看。</source>
-      <translation>v0.2 不寫入日誌檔案，也不收集遙測。搜尋過程可在活動欄 → 進度 / 命令終端查看。</translation>
+      <source>当前版本不写入日志文件，也不收集遥测。搜索过程可在活动栏 → 进度 / 命令终端查看。</source>
+      <translation>當前版本不寫入日誌檔案，也不收集遙測。搜尋過程可在活動欄 → 進度 / 命令終端查看。</translation>
     </message>
     <message>
       <source>更新与版本</source>
@@ -1738,16 +2158,20 @@
       <translation>僅 GitHub Releases；不使用其他更新來源</translation>
     </message>
     <message>
-      <source>WitchFinder v0.2 预览版</source>
-      <translation>WitchFinder v0.2 預覽版</translation>
+      <source>WitchFinder v</source>
+      <translation>WitchFinder v</translation>
+    </message>
+    <message>
+      <source> 预览版</source>
+      <translation> 預覽版</translation>
     </message>
     <message>
       <source>配置存储</source>
       <translation>設定儲存</translation>
     </message>
     <message>
-      <source>仅用本机 QSettings 保存主题、语言与 GPU 预览开关</source>
-      <translation>僅用本機 QSettings 儲存主題、語言與 GPU 預覽開關</translation>
+      <source>仅用本机 QSettings 保存主题、语言、平台、版本、搜索范围与 GPU 预览开关</source>
+      <translation>僅用本機 QSettings 儲存主題、語言、平臺、版本、搜尋範圍與 GPU 預覽開關</translation>
     </message>
     <message>
       <source>本地</source>
@@ -1782,8 +2206,52 @@
 </translation>
     </message>
     <message>
-      <source>开始搜索：种子 %1 · Minecraft Java 26.3 · 普通世界 · 区域 −512…511 · 估算 Y ≤ −40</source>
-      <translation>開始搜尋：種子 %1 · Minecraft Java 26.3 · 普通世界 · 區域 −512…511 · 估算 Y ≤ −40</translation>
+      <source>搜索范围参数无效</source>
+      <translation>搜尋範圍參數無效</translation>
+    </message>
+    <message>
+      <source>搜索范围无效（请检查中心与半径）</source>
+      <translation>搜尋範圍無效（請檢查中心與半徑）</translation>
+    </message>
+    <message>
+      <source>中心 (%1, %2) · 半径 %3 格 · %4 个区域</source>
+      <translation>中心 (%1, %2) · 半徑 %3 格 · %4 個區域</translation>
+    </message>
+    <message>
+      <source>旧版近似：24–54 格球壳（忽略模拟距离；历史半径证据有限）</source>
+      <translation>舊版近似：24–54 格球殼（忽略模擬距離；歷史半徑證據有限）</translation>
+    </message>
+    <message>
+      <source>球壳 24–44 格（模拟距离 4）</source>
+      <translation>球殼 24–44 格（模擬距離 4）</translation>
+    </message>
+    <message>
+      <source>球壳 24–128 格 · 模拟距离 %1 区块（区块 taxicab ≤ %2）</source>
+      <translation>球殼 24–128 格 · 模擬距離 %1 區塊（區塊 taxicab ≤ %2）</translation>
+    </message>
+    <message>
+      <source> · 1.16.100 前为近似</source>
+      <translation> · 1.16.100 前為近似</translation>
+    </message>
+    <message>
+      <source> · 1.20.50 前 D≥6 的 96 格限制未建模</source>
+      <translation> · 1.20.50 前 D≥6 的 96 格限制未建模</translation>
+    </message>
+    <message>
+      <source>开始搜索：种子 %1 · Minecraft Bedrock %2 · 中心 (%3, %4) · 半径 %5 格 · 球壳 %6–%7 格 · 模拟距离 %8</source>
+      <translation>開始搜尋：種子 %1 · Minecraft Bedrock %2 · 中心 (%3, %4) · 半徑 %5 格 · 球殼 %6–%7 格 · 模擬距離 %8</translation>
+    </message>
+    <message>
+      <source>不生效</source>
+      <translation>不生效</translation>
+    </message>
+    <message>
+      <source>注意：0.14–0.16 为早期版本组，群系与生成按 1.0 上游近似。</source>
+      <translation>注意：0.14–0.16 為早期版本群組，群系與生成按 1.0 上游近似。</translation>
+    </message>
+    <message>
+      <source>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 估算 Y ≤ %6</source>
+      <translation>開始搜尋：種子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半徑 %5 格 · 估算 Y ≤ %6</translation>
     </message>
     <message>
       <source>搜索失败：内部错误。</source>
@@ -1794,12 +2262,32 @@
       <translation>正在停止搜尋…</translation>
     </message>
     <message>
+      <source>区域扫描完成：找到 %1 座沼泽小屋 · 正在计算覆盖最多的小屋组合…</source>
+      <translation>區域掃描完成：找到 %1 座沼澤小屋 · 正在計算覆蓋最多的小屋組合…</translation>
+    </message>
+    <message>
+      <source>进度 %1% · 已扫描 %2 / %3 个区域 · 已找到小屋 %4 座</source>
+      <translation>進度 %1% · 已掃描 %2 / %3 個區域 · 已找到小屋 %4 座</translation>
+    </message>
+    <message>
       <source>进度 %1% · 已扫描 %2 / %3 个区域 · 命中 %4</source>
       <translation>進度 %1% · 已掃描 %2 / %3 個區域 · 命中 %4</translation>
     </message>
     <message>
+      <source>搜索已停止 · 已扫描 %1 / %2 个区域 · 已找到小屋 %3 座 · 用时 %4 s</source>
+      <translation>搜尋已停止 · 已掃描 %1 / %2 個區域 · 已找到小屋 %3 座 · 用時 %4 s</translation>
+    </message>
+    <message>
       <source>搜索已停止 · 已扫描 %1 / %2 个区域 · 保留 %3 条结果 · 用时 %4 s</source>
       <translation>搜尋已停止 · 已掃描 %1 / %2 個區域 · 保留 %3 條結果 · 用時 %4 s</translation>
+    </message>
+    <message>
+      <source>搜索完成 · 最多覆盖 %1 座沼泽小屋 · 建议挂机点 (%2, %3) · 用时 %4 s</source>
+      <translation>搜尋完成 · 最多覆蓋 %1 座沼澤小屋 · 建議掛機點 (%2, %3) · 用時 %4 s</translation>
+    </message>
+    <message>
+      <source>搜索完成 · 未找到可覆盖的沼泽小屋（共找到 %1 座） · 用时 %2 s</source>
+      <translation>搜尋完成 · 未找到可覆蓋的沼澤小屋（共找到 %1 座） · 用時 %2 s</translation>
     </message>
     <message>
       <source>搜索完成 · 命中 %1 条 · 用时 %2 s</source>
@@ -1812,6 +2300,10 @@
 命令終端目前為介面預覽，以上基礎命令可用。</translation>
     </message>
     <message>
+      <source>正在搜索… %1% · 已扫描 %2 / %3 · 已找到小屋 %4 座</source>
+      <translation>正在搜尋… %1% · 已掃描 %2 / %3 · 已找到小屋 %4 座</translation>
+    </message>
+    <message>
       <source>正在搜索… %1% · 已扫描 %2 / %3 · 命中 %4</source>
       <translation>正在搜尋… %1% · 已掃描 %2 / %3 · 命中 %4</translation>
     </message>
@@ -1820,8 +2312,12 @@
       <translation>已完成</translation>
     </message>
     <message>
-      <source>阶段：%1 · 结果 %2 条 · 用时 %3 s</source>
-      <translation>階段：%1 · 結果 %2 條 · 用時 %3 s</translation>
+      <source>阶段：%1 · 平台 Bedrock %2 · 覆盖 %3 座 / 小屋 %4 座 · 用时 %5 s</source>
+      <translation>階段：%1 · 平臺 Bedrock %2 · 覆蓋 %3 座 / 小屋 %4 座 · 用時 %5 s</translation>
+    </message>
+    <message>
+      <source>阶段：%1 · 平台 Java %2 · 结果 %3 条 · 用时 %4 s</source>
+      <translation>階段：%1 · 平臺 Java %2 · 結果 %3 條 · 用時 %4 s</translation>
     </message>
     <message>
       <source>用法：seed &lt;世界种子&gt;</source>
@@ -1836,16 +2332,36 @@
       <translation>正在搜尋中，請稍候。</translation>
     </message>
     <message>
-      <source>无法开始：当前为基岩版界面预览（搜索仅支持 Java）。</source>
-      <translation>無法開始：當前為基岩版介面預覽（搜尋僅支援 Java）。</translation>
-    </message>
-    <message>
       <source>无法开始：农场规划尚未接入。</source>
       <translation>無法開始：農場規劃尚未接入。</translation>
     </message>
     <message>
       <source>无法开始：请先填写有效的世界种子。</source>
       <translation>無法開始：請先填寫有效的世界種子。</translation>
+    </message>
+    <message>
+      <source>无法开始：中心坐标不是有效整数。</source>
+      <translation>無法開始：中心座標不是有效整數。</translation>
+    </message>
+    <message>
+      <source>无法开始：中心超出世界边界。</source>
+      <translation>無法開始：中心超出世界邊界。</translation>
+    </message>
+    <message>
+      <source>无法开始：半径不是有效的非负整数。</source>
+      <translation>無法開始：半徑不是有效的非負整數。</translation>
+    </message>
+    <message>
+      <source>无法开始：半径超过当前平台上限。</source>
+      <translation>無法開始：半徑超過當前平臺上限。</translation>
+    </message>
+    <message>
+      <source>无法开始：当前版本无效。</source>
+      <translation>無法開始：當前版本無效。</translation>
+    </message>
+    <message>
+      <source>无法开始：当前搜索范围无效。</source>
+      <translation>無法開始：當前搜尋範圍無效。</translation>
     </message>
     <message>
       <source>已开始搜索。</source>

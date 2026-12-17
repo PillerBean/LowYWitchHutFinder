@@ -5,7 +5,7 @@
 .DESCRIPTION
     Output:
       dist\WitchFinder\WitchFinder.exe   (portable folder)
-      dist\WitchFinder-v0.2.0-win64.zip
+      dist\WitchFinder-v0.3.0-win64.zip
     The folder contains Qt DLLs/plugins, external i18n\*.qm, VC runtime DLLs,
     README/LICENSE/NOTICES and docs\USAGE.md.
 #>
@@ -58,6 +58,15 @@ New-Item -ItemType Directory -Force -Path $appDir | Out-Null
 Write-Host "==> Staging $appDir"
 
 Copy-Item -LiteralPath $exe -Destination (Join-Path $appDir "$appName.exe") -Force
+
+# Bedrock worldgen lives in an isolated C DLL (same-name C symbols would clash
+# with the C++-compiled Java cubiomes port if statically linked). It is required
+# at runtime for Bedrock version/map/coverage support.
+$bedrockDll = Join-Path $BuildDir "bin\Release\WitchFinderBedrock.dll"
+if (-not (Test-Path -LiteralPath $bedrockDll)) {
+    throw "Bedrock worldgen DLL missing: $bedrockDll. Build first."
+}
+Copy-Item -LiteralPath $bedrockDll -Destination (Join-Path $appDir "WitchFinderBedrock.dll") -Force
 
 # The QML module's qmldir/qmltypes metadata is loaded from a "WitchFinder"
 # directory next to the executable (QML code itself is embedded in the exe).
@@ -113,11 +122,14 @@ if (Test-Path (Join-Path $root "docs\USAGE.md")) {
     New-Item -ItemType Directory -Force -Path (Join-Path $appDir "docs") | Out-Null
     Copy-Item -LiteralPath (Join-Path $root "docs\USAGE.md") -Destination (Join-Path $appDir "docs") -Force
 }
+if (Test-Path (Join-Path $root "docs\images")) {
+    Copy-Item -LiteralPath (Join-Path $root "docs\images") -Destination (Join-Path $appDir "docs\images") -Recurse -Force
+}
 if (Test-Path (Join-Path $root "licenses")) {
     Copy-Item -LiteralPath (Join-Path $root "licenses") -Destination $appDir -Recurse -Force
 }
 
-$version = "0.2.0"
+$version = "0.3.0"
 $zip = Join-Path $distRoot "$appName-v$version-win64.zip"
 if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
 Compress-Archive -Path (Join-Path $appDir "*") -DestinationPath $zip -CompressionLevel Optimal

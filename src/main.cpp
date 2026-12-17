@@ -6,6 +6,7 @@
 #include <QQmlEngine>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QSettings>
 #include <QTimer>
 
 #include <cstdio>
@@ -15,8 +16,35 @@
 #endif
 
 #include "core/model/types.h"
+#include "core/worldgen/version_registry.h"
 #include "ui/i18n.h"
 #include "ui/qml_bridge.h"
+
+namespace {
+
+QString normalizedVersionLabel(QString s) {
+    s = s.trimmed();
+    s.replace(QChar(0x2013), QLatin1Char('-'));
+    s.replace(QChar(0x2014), QLatin1Char('-'));
+    return s;
+}
+
+int versionIdFromEnv(const QString& text, int platform) {
+    const QString wanted = normalizedVersionLabel(text);
+    const witchfinder::Platform p = platform == 1 ? witchfinder::Platform::Bedrock
+                                                  : witchfinder::Platform::Java;
+    const witchfinder::VersionInfo* prefixMatch = nullptr;
+    for (const witchfinder::VersionInfo& v : witchfinder::allVersions()) {
+        if (v.platform != p) continue;
+        const QString label = normalizedVersionLabel(QString::fromUtf8(v.label));
+        if (label.compare(wanted, Qt::CaseInsensitive) == 0) return v.id;
+        const QString first = label.section(QLatin1Char('-'), 0, 0).trimmed();
+        if (!prefixMatch && first.compare(wanted, Qt::CaseInsensitive) == 0) prefixMatch = &v;
+    }
+    return prefixMatch ? prefixMatch->id : -1;
+}
+
+}  // namespace
 
 int main(int argc, char** argv) {
     QGuiApplication app(argc, argv);
@@ -28,6 +56,15 @@ int main(int argc, char** argv) {
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
     witchfinder::I18n::instance().initialize();
+    // QA/developer hook: start from factory defaults (theme=light,
+    // language=system, platform=Java, version=latest, center 0/0, radius
+    // 262144, simulation distance 4). Applied before the bridge reads settings.
+    if (qEnvironmentVariableIsSet("WITCHFINDER_RESET_SETTINGS") &&
+        qEnvironmentVariableIntValue("WITCHFINDER_RESET_SETTINGS") != 0) {
+        QSettings settings(QStringLiteral("PillerBean"), QStringLiteral("WitchFinder"));
+        settings.clear();
+        settings.sync();
+    }
     witchfinder::QmlBridge bridge;
 
     // Developer/QA hooks (all optional): set initial seed/page/overlay/state so
@@ -43,6 +80,22 @@ int main(int argc, char** argv) {
     }
     if (qEnvironmentVariableIsSet("WITCHFINDER_MODE")) {
         bridge.setMode(qEnvironmentVariableIntValue("WITCHFINDER_MODE"));
+    }
+    if (qEnvironmentVariableIsSet("WITCHFINDER_CENTER_X")) {
+        bridge.setCenterX(qEnvironmentVariable("WITCHFINDER_CENTER_X"));
+    }
+    if (qEnvironmentVariableIsSet("WITCHFINDER_CENTER_Z")) {
+        bridge.setCenterZ(qEnvironmentVariable("WITCHFINDER_CENTER_Z"));
+    }
+    if (qEnvironmentVariableIsSet("WITCHFINDER_RADIUS")) {
+        bridge.setRadius(qEnvironmentVariable("WITCHFINDER_RADIUS"));
+    }
+    if (qEnvironmentVariableIsSet("WITCHFINDER_SIM_DISTANCE")) {
+        bridge.setBedrockSimDistance(qEnvironmentVariableIntValue("WITCHFINDER_SIM_DISTANCE"));
+    }
+    if (qEnvironmentVariableIsSet("WITCHFINDER_VERSION")) {
+        const int id = versionIdFromEnv(qEnvironmentVariable("WITCHFINDER_VERSION"), bridge.platform());
+        if (id >= 0) bridge.setVersionId(id);
     }
     if (qEnvironmentVariableIsSet("WITCHFINDER_SEED")) {
         bridge.setSeed(qEnvironmentVariable("WITCHFINDER_SEED"));

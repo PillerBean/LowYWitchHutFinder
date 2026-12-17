@@ -1,6 +1,6 @@
-#include <stdint.h>
+﻿#include <stdint.h>
 
-const uint64_t xrms[64][128][2] = {
+extern const uint64_t xrms[64][128][2] = {
     {
         {34359738368ULL, 34359738368ULL},
         {17179869184ULL, 17179869184ULL},

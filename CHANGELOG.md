@@ -5,6 +5,54 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-17
+
+> 预览版（preview）；已合并到 `main`、打 `v0.3.0` 标签；未上传 GitHub Release 资产，不含自动更新下载。
+> **Java 估算 Y 仍是近似值**（精度与 v0.2 相同）；**Bedrock 覆盖是水平球壳几何模型**（非 BDS oracle、非农场产出预测）；
+> 新增的版本分组 / 范围 / 群系地图 / 早退优化见下方与 [docs/qa-report.md](docs/qa-report.md) 第三部分（§23–§38）。
+
+### Added
+
+- **真实多版本选择**：
+  - **Java 1.21+ 全部正式版 → 7 组**（新→旧）：`26.4`（**默认**；ice caves / btree264 / MC-262252 距离修复）、`26.3`（dappled forest）、`26.2`（sulfur caves）、`1.21.6–26.1.2`、`1.21.5`、`1.21.4`（pale garden）、`1.21–1.21.3`；版本表 `version_registry.*` 为唯一来源；默认 id 6 = 26.4。
+  - **Bedrock 0.14.0–26.71 → 17 组**（新→旧）：`26.60–26.71`（**默认**；26.71 最新正式版）、`26.40–26.52`、`26.30–26.35`、`26.20–26.23`、`1.21.60–26.13`、`1.21.50–1.21.51`、`1.20–1.21.44`、`1.19`、`1.18`、`1.16–1.17.41`、`1.14`、`1.7–1.13`、`1.4–1.6`、`1.2`、`1.1`、`1.0`、`0.14–0.16`（`approximate`，1.0 群系 proxy）；默认 id 100。
+  - 修正旧标签：**26.3 不再是默认 / 最新**；**26.66 不存在**（最新 `26.60–26.71`）；移除 1.3 / 1.15；`1.16–1.17.41`、`1.21.60–26.13`、`26.20–26.23`、`26.30–26.35`、`26.40–26.52` 等边界已按 2026-12-17 官方 manifest / Wiki 版本史修正；26.4.1 未正式发布，不列入。
+- **可调搜索范围（中心 X/Z + 正方形半边长半径 R）**：含边界 `|x−cx| ≤ R && |z−cz| ≤ R`；Java 输入上限 30,000,000、Bedrock 2,097,152；裁剪到世界边境 ±29,999,984；候选原点只在有效方块范围内查询；默认中心 (0,0)、R=262,144 → 方块 [−262,144, 262,144]（边长 524,289）、区域 −512…512、**1,050,625 个区域**；范围卡实时摘要 / 方块范围 / 区域范围 / 区域数、越界裁剪提示、无效 / 超限错误、按平台记住半径；`QSettings` 持久化平台 / 版本 / 中心 / 半径 / D。
+- **Bedrock 刷怪球壳覆盖搜索（真实可用）**：cubiomes-bedrock 结构位置（`getStructurePos` = **chunk 中心 +8**；salt 14357617、region 32 chunk、chunkRange 24）与群系门（仅 `swamp` / `swamp_hills`，排除 `mangrove_swamp`）；按版本组 + D 求**单方案**：覆盖数、建议 AFK 中心、覆盖小屋列表（按 `(x,z)` 升序；界面显示距 AFK）、`totalHuts`、球壳参数；默认 **D=4**（范围 4–12）；legacy 仅 1.14 及更早（24–54 近似）；1.16–1.17.41 起现代 D 模型（D=4 → 24–44；D>4 → 24–128 + chunk taxicab ≤ D−1）；Bedrock 结果表（覆盖小屋坐标 / 距 AFK / `/tp`）、AFK 复制、`/tp x ~ z`（`~` 保持当前高度）；关闭时 `coverage` 转换、`coveragePhase` 进度阶段。
+- **Bedrock 独立 DLL / cubiomes-bedrock 端口**：38 个上游 C 文件原样 vendored 到 `src/core/worldgen/cubiomes_bedrock_port/`（来源 FragrantResult186/cubiomes-bedrock，经 SlimeFinder 快照；`VENDORED.md` / `TEST_VECTORS.md`）；`cmake/Bedrock.cmake` 以 C11 构建 **`WitchFinderBedrock.dll`**，仅导出 8 个 `wf_bedrock_*`（`cubiomes_bedrock_api.*`）；`WitchFinderBedrock` 目标、测试 / exe 旁复制、打包脚本复制；缺失 DLL 时 Bedrock 搜索失败、Java 不受影响。
+- **真实群系上色地图 + 图例**：`biome_map.*` / `biome_palette.*`；按当前种子 / 平台 / 版本 / **可视范围**以 **y=63** 采样真实群系（48–96 × 48–96 网格，去抖 + 签名缓存），叠加搜索框 / 网格 / 命中点 / 覆盖球壳 / 覆盖小屋 / AFK 中心；图例取出现最多的前 8 种群系；调色板来自同作者 SlimeFinder；无种子 / 群系不可用时保留紫色底图；Bedrock「聚焦覆盖方案」、Java「聚焦命中」；0.14–0.16 近似标注。
+- **Java 热路径优化**：`estimateFrameY` 仅采样 footprint 所需 4×4 噪声单元 + `earlyStopAbove` 早退（命中仍精确；非命中以 −64 下界剪枝）；与旧实现逐位一致（测试 0 mismatch）；默认范围 12 线程中位 **1.499 s**（v0.2 4.834 s，约 **3.2×**）、no-hit 中位 1.550 s。
+- **i18n 扩展**：源文案 468 → **597 条**（三语各 597）；版本 / 范围 / 覆盖 / 地图 / 规则文案；管线、外部 `.qm`、`QQmlEngine::retranslate()` 不变。
+- **帮助 / 关于 / 条件与规则 / 更多选项 / 设置更新**：v0.3 快速开始（副题「三步」、列出 4 步）；About 版本与地图 / 架构说明；`LowYConditionOverlay` 在 Bedrock 时切为「Bedrock 覆盖规则」；`MoreOptionsOverlay` 改为「平台、版本与搜索范围已开放；其余规划中」；设置页「关于本版本」与当前平台 / 版本 / 范围 / 模型；`versionOptions`、模拟距离 D 滑块（4–12）、球壳提示。
+- **测试 / QA**：`witchfinder_tests` 重写（1743 checks）；新增 `tests/bedrock_coverage_probe.cpp`（72 checks；CTest 第 2 个测试）；`benchmark.ps1` 45 checks（Java 26.4 / Bedrock D4·D8 / 缩放 / tiny）；UI 静态 51 checks；UI env smoke 42 场景；23 个 `WITCHFINDER_*` QA 钩子（新增 `RESET_SETTINGS`、`VERSION`、`CENTER_X/Z`、`RADIUS`、`SIM_DISTANCE`）；`docs/qa-report.md` 追加第三部分 §23–§38。
+- **文档 / 决策**：README、USAGE、requirements、architecture、verification 全面更新；ADR 0001–0004 标注 v0.3 延续 / 修订；新增 **ADR 0005**（多版本 / 范围 / 群系地图 / 早退）、**ADR 0006**（Bedrock 版本组 / 覆盖 / DLL 隔离）、**ADR 0007**（C++ 为主 / Java 端口 `.cpp` / 语言统计）；`docs/research/` 保留研究记录并标 `v0.3-contract-draft.md` 为过期内部草稿；`THIRD_PARTY_NOTICES.md` 增加 cubiomes-bedrock / SlimeFinder 调色板；新增 `licenses/README.md`、`licenses/cubiomes-bedrock-MIT.txt`。
+
+### Changed
+
+- 版本号 `0.2.0` → **`0.3.0`**；`kAppVersion = "0.3.0"`、CMake `WitchFinder 0.3.0`；默认 Java 版本 `26.3` → **`26.4`**；默认 Bedrock 版本 `26.60–26.71`（此前无 Bedrock 搜索）。
+- **默认范围语义**：由固定区域 −512…511 / 1,048,576 区域 → 中心 (0,0) + R=262,144 的**含边界**正方形（区域 −512…512、**1,050,625** 区域；方块 ±262,144）。`SearchConfig` 移除 `regionMinX/MaxX/MinZ/MaxZ`，改为 `platform/versionId/centerX/centerZ/radius/bedrockSimDistance`；区域范围由 `effectiveSearchBounds` + `computeRegionBounds` 推导。
+- **搜索引擎**：改为按行分段任务（`kRegionsPerTask=1024`）、跳过有效范围外的候选原点；Java 早退；Bedrock 扫描阶段收集 huts → 覆盖求解阶段（`phase="coverage"`，进度 100%）、单方案输出；取消丢弃部分覆盖；结果排序语义保持 `(approxY,x,z)`。
+- **平台模型**：Bedrock 不再只是预览占位——有独立的版本 / 结构 / 群系门 / 球壳 / 覆盖 UI；Java 的 `低 Y 查找 / 农场规划` 分段在 Bedrock 隐藏；Bedrock 下无 Java 的 Y / 验证 / 农场列；`/tp` 的 Y 用 `~`；`bedrockSimDistance` 默认 **4**（早期契约草稿的 8 已废弃）。
+- **语言 / 构建**：Java cubiomes 端口由 `.c` 改 `.cpp` 按 **C++20** 编译；新增核心全 C++20；Bedrock 上游 C 保持 C11 并隔离为 DLL；`.gitattributes` 标 `reference/**` 与 `cubiomes_bedrock_port/**` 为 `linguist-vendored`（GitHub 语言预计转为 C++ 为主，发布后核对）；`witchfinder_core` 链接 `WitchFinderBedrock`。
+- **恢复默认设置**：现在重置浅色 + GPU 预览关闭 + 系统语言，并重置平台 / 版本 / 模式 / 中心 0/0 / 半径 262,144 / D=4，且清空当前会话（运行中不可用）。设置页文案仍写「不影响当前搜索结果」——已知滞后，以实际行为为准。
+- **文档事实**：`26.3` 不再是「最新 / 默认」；全仓用户可见标签清除 `26.66` 等旧标签（研究文档中作为「不存在 / 已修正」说明保留）；AMD 规避 / B8 / 更新检查 / GPU 预览 / 终端等 v0.2 机制延续。
+
+### Fixed
+
+- **负 chunk 边界 `floorDiv` 误编译**（coverage-dev）：MSVC `/O2` 下 `-112 % 16` 被算成 −16 → floorDiv 得 −8（应 −7），导致 x / z = −112 等负 16 倍数边界小屋漏计；改为无 `%` 的 `q*b > a ? q−1 : q`；回归锁定 x=−112/z=−112 有效、−128 无效、taxicab 边界、tie-break (−112,0)。
+- **默认版本 / 校验一致性**：`WorldGenSettings.versionId` 0 → 6、`makeCubiomesWorldGen` `MC_26_3` → `MC_26_4`；`validateSearchConfig` 增加 versionId 存在且属于平台校验（未知 / 跨平台拒绝）。
+- **Bedrock 版本事实 / 标签**：Java 默认 26.4；Bedrock 最新 `26.60–26.71`；`26.66` 移除；1.16–1.17.41 / 1.21.60–26.13 / 1.20–1.21.44 / 26.40–26.52 等修正；legacy 仅 1.14 及更早；默认 D=4。
+- 继承 v0.2 修复：AMD `amdihk64.dll` 退出规避（仍为非根因修复）、`Field.qml` 仅 `onAccepted`（B8）、`QQmlEngine::retranslate()`、非法种子 / 范围错误、i18n 回滚、`regionCount` / `threads` 校验等。
+
+### Notes / known limitations
+
+- **预览版**：真实可用 = Java 7 组单种子低 Y 搜索 + Bedrock 17 组单种子覆盖搜索 + 可调中心 / 半径 + 真实群系上色地图 + 主题 / 语言 / 持久化 / 终端 / 更新检查；**批量种子列表、Java 农场规划、真实生成验证、更多世界类型 / 线程 / 最大结果数 / 范围预设 / 耗时预测、反馈 / 日志、GPU/OpenCL 仍为占位 / 规划中**。
+- **Java 仍近似**：无 26.4 oracle；11 点 exact 8/11、#11 −9；不含 carver / 含水层 / 真实生成；不保证生成；精度与 v0.2 相同，仅性能约 3.2× 提升。
+- **Bedrock 模型近似**：结构 / 群系门来自 cubiomes-bedrock（非 BDS oracle）；覆盖是水平投影（忽略 Y、地形、洞穴、真实刷怪、农场效率）；+8 锚点；整数 ±1 格；**大簇启发式不保证全局最优**（exact 预算 64M）；legacy 24–54 仅 1.14 及更早的粗近似；1.16–1.17.41 现代 D 模型但旧群系门、含 1.16.100 前近似；pre-1.20.50 96 格未建模；D=5 规则存疑；0.14–0.16 / 26.60–26.65 / 26.40 / 1.7–1.13 等组内近似；无 BDS / 真实 AFK 实测。
+- **地图 y=63 vs Bedrock gate y≈316**：地图颜色不保证群系门通过 / 真实生成；0.14–0.16 上色为 1.0 proxy。
+- **已知小项 / 未覆盖**：恢复默认设置 UI 文案滞后；Bedrock 取消后 `coverage.totalHuts` 不保留；`bedrock_mechanics.h` 旧注释；`cubiomes_bedrock_api.h` enum 旧标签；更新检查无显式超时 / 仅实测 404；终端 `seed` 运行中提示旧值；exe 无 VERSIONINFO；CUA 不可用 → 无真实鼠标键盘输入级回归；AMD 驱动退出期规避非根治；PS7 / 4K 高 DPI / 干净 VM / 代码签名未测；CI 仍未启用；版本状态时间敏感（26.4 / 26.71 刚发布）。超上限半径已实拍核对正确（smoke-41，无并存告警）。
+- **v0.3 QA**：`docs/qa-report.md` 第三部分 §23–§38；核心 **1743 checks**、CTest **2/2**、benchmark **45 checks**、i18n **597×3**（`test_i18n.ps1` 25 checks）、UI 静态 **51 checks**、UI env smoke **42 场景 / 298 checks 全 PASS**；最终 zip 独立解压验证见 §34（zip 大小 / SHA-256 以 QA §34 与发布附件为准）。QA 结论：覆盖范围内未发现应用逻辑级阻断缺陷，**建议发布 v0.3.0**；不写「精确 / BDS 实测一致 / 所有机器 100% 稳定」。
+
 ## [0.2.0] - 2026-12-17
 
 > 预览版（preview），已合并 `main`；未上传 GitHub Release 资产，不含自动更新下载。

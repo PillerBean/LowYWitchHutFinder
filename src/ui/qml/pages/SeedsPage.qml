@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import WitchFinder
 
-// Placeholder page: batch seed screening is visible but not wired in v0.2.
+// Placeholder page: batch seed screening is visible but not wired in v0.3.
 Item {
     id: page
 
@@ -70,7 +70,7 @@ Item {
                 Text {
                     Layout.fillWidth: true
                     elide: Text.ElideRight
-                    text: qsTranslate("WitchFinder", "一次筛选多个种子，找出拥有低 Y 女巫小屋的种子（批量筛选规划中）。")
+                    text: qsTranslate("WitchFinder", "一次批量筛选多个种子，汇总各版本的低 Y 命中与覆盖结果（批量筛选规划中）。")
                     color: Theme.muted
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
@@ -120,7 +120,7 @@ Item {
                     }
                     Text {
                         Layout.fillWidth: true
-                        text: qsTranslate("WitchFinder", "以下为界面预览：可以编辑或粘贴种子列表，但不会启动批量搜索，也不会生成任何结果。当前可用的真实功能仍为「搜索工作台」的单种子搜索。")
+                        text: qsTranslate("WitchFinder", "以下为界面预览：可以编辑或粘贴种子列表，但不会启动批量搜索，也不会生成任何结果。当前可用的真实功能是「搜索工作台」的单种子搜索（Java 多版本低 Y、Bedrock 球壳覆盖与可调范围）。")
                         color: Theme.ink2
                         font.family: Theme.fontFamily
                         font.pixelSize: 10
@@ -259,7 +259,7 @@ Item {
                         AppCard {
                             Layout.fillWidth: true
                             title: qsTranslate("WitchFinder", "筛选条件")
-                            tag: qsTranslate("WitchFinder", "固定")
+                            tag: qsTranslate("WitchFinder", "跟随工作台")
                             hint: qsTranslate("WitchFinder", "与单种子一致")
 
                             RowLayout {
@@ -273,8 +273,9 @@ Item {
                                 }
                                 AppComboBox {
                                     Layout.preferredWidth: 92
-                                    model: ["26.3"]
+                                    model: [qsTranslate("WitchFinder", "跟随当前平台")]
                                     currentIndex: 0
+                                    enabled: false
                                 }
                             }
                             Rectangle {
@@ -290,7 +291,7 @@ Item {
                                     anchors.leftMargin: 9
                                     anchors.rightMargin: 9
                                     verticalAlignment: Text.AlignVCenter
-                                    text: qsTranslate("WitchFinder", "基岩版批量筛选暂未接入（界面预览）")
+                                    text: qsTranslate("WitchFinder", "Bedrock 批量筛选尚未接入（界面预览）；单种子 Bedrock 覆盖搜索已可用")
                                     color: Theme.ink2
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 9
@@ -305,14 +306,27 @@ Item {
                                 rowSpacing: 6
 
                                 Repeater {
-                                    model: [
-                                        { k: qsTranslate("WitchFinder", "世界类型"), v: qsTranslate("WitchFinder", "普通世界") },
-                                        { k: qsTranslate("WitchFinder", "版本"), v: "Java 26.3" },
-                                        { k: qsTranslate("WitchFinder", "搜索范围"), v: qsTranslate("WitchFinder", "区域 −512…511") },
-                                        { k: qsTranslate("WitchFinder", "Y 门槛"), v: qsTranslate("WitchFinder", "估算 Y ≤ −40") },
-                                        { k: qsTranslate("WitchFinder", "排序"), v: qsTranslate("WitchFinder", "估算 Y 升序") },
-                                        { k: qsTranslate("WitchFinder", "线程"), v: backend.threadCount + qsTranslate("WitchFinder", " 线程（自动）") }
-                                    ]
+                                    model: {
+                                        const _l = backend.locale
+                                        if (page.previewPlatform === 1) {
+                                            return [
+                                                { k: qsTranslate("WitchFinder", "世界类型"), v: qsTranslate("WitchFinder", "普通世界") },
+                                                { k: qsTranslate("WitchFinder", "版本"), v: qsTranslate("WitchFinder", "跟随工作台（按平台分组）") },
+                                                { k: qsTranslate("WitchFinder", "搜索范围"), v: qsTranslate("WitchFinder", "跟随工作台（自定义中心 / 半径）") },
+                                                { k: qsTranslate("WitchFinder", "覆盖模型"), v: qsTranslate("WitchFinder", "球壳 24 格内径 · 模拟距离跟随工作台") },
+                                                { k: qsTranslate("WitchFinder", "排序"), v: qsTranslate("WitchFinder", "覆盖数量优先（单方案）") },
+                                                { k: qsTranslate("WitchFinder", "线程"), v: backend.threadCount + qsTranslate("WitchFinder", " 线程（自动）") }
+                                            ]
+                                        }
+                                        return [
+                                            { k: qsTranslate("WitchFinder", "世界类型"), v: qsTranslate("WitchFinder", "普通世界") },
+                                            { k: qsTranslate("WitchFinder", "版本"), v: qsTranslate("WitchFinder", "跟随工作台（按平台分组）") },
+                                            { k: qsTranslate("WitchFinder", "搜索范围"), v: qsTranslate("WitchFinder", "跟随工作台（自定义中心 / 半径）") },
+                                            { k: qsTranslate("WitchFinder", "Y 门槛"), v: qsTranslate("WitchFinder", "估算 Y ≤ −40") },
+                                            { k: qsTranslate("WitchFinder", "排序"), v: qsTranslate("WitchFinder", "估算 Y 升序") },
+                                            { k: qsTranslate("WitchFinder", "线程"), v: backend.threadCount + qsTranslate("WitchFinder", " 线程（自动）") }
+                                        ]
+                                    }
                                     delegate: RowLayout {
                                         Layout.fillWidth: true
                                         spacing: 7
@@ -336,7 +350,7 @@ Item {
                             }
                             Text {
                                 Layout.fillWidth: true
-                                text: qsTranslate("WitchFinder", "批量筛选将复用与单种子搜索相同的近似估算与固定范围；每个种子独立按估算 Y 升序输出。")
+                                text: qsTranslate("WitchFinder", "批量筛选将复用与单种子搜索相同的平台 / 版本 / 范围与估算或覆盖规则；每个种子独立输出。")
                                 color: Theme.muted
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 9
@@ -488,7 +502,7 @@ Item {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 width: parent.width
                                 horizontalAlignment: Text.AlignHCenter
-                                text: qsTranslate("WitchFinder", "接入后，这里会显示每个种子的状态、命中数量与最低估算 Y。")
+                        text: qsTranslate("WitchFinder", "接入后，这里会显示每个种子的状态与命中 / 覆盖摘要。")
                                 color: Theme.muted
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 10
@@ -540,7 +554,7 @@ Item {
                         Layout.leftMargin: 14
                         Layout.rightMargin: 14
                         Layout.bottomMargin: 10
-                        text: qsTranslate("WitchFinder", "导出命中种子（每行一个至少命中一次的种子）与结果 CSV 均为规划中；v0.2 暂不提供批量导出。")
+                        text: qsTranslate("WitchFinder", "导出命中种子（每行一个至少命中一次的种子）与结果 CSV 均为规划中；当前版本暂不提供批量导出。")
                         color: Theme.faint
                         font.family: Theme.fontFamily
                         font.pixelSize: 9

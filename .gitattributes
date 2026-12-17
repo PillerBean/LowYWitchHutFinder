@@ -5,3 +5,7 @@
 *.jar binary
 *.lib binary
 *.exe binary
+# Reference/vendored upstream C sources are not part of the project's own
+# language statistics or licence surface for our code:
+reference/** linguist-vendored
+src/core/worldgen/cubiomes_bedrock_port/** linguist-vendored

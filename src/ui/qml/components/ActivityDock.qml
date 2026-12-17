@@ -32,10 +32,24 @@ Rectangle {
 
     function statusText() {
         const _localeTag = backend.locale
-        if (backend.running) return backend.cancelling ? qsTranslate("WitchFinder", "正在停止")
-                                                        : qsTranslate("WitchFinder", "正在搜索")
-        if (backend.phase === "completed") return qsTranslate("WitchFinder", "完成") + " · " + backend.resultCount + qsTranslate("WitchFinder", " 个结果")
-        if (backend.phase === "cancelled") return qsTranslate("WitchFinder", "已停止") + " · " + backend.resultCount + qsTranslate("WitchFinder", " 个结果")
+        if (backend.running) {
+            if (backend.cancelling) return qsTranslate("WitchFinder", "正在停止")
+            if (backend.phase === "coverage") return qsTranslate("WitchFinder", "正在计算覆盖方案…")
+            return qsTranslate("WitchFinder", "正在搜索")
+        }
+        if (backend.phase === "completed") {
+            if (backend.isBedrock) {
+                const c = backend.coverage
+                if (c && c.valid === true)
+                    return qsTranslate("WitchFinder", "完成") + " · " + qsTranslate("WitchFinder", "覆盖 %1 座").arg(c.count)
+                return qsTranslate("WitchFinder", "完成") + " · " + qsTranslate("WitchFinder", "无覆盖方案")
+            }
+            return qsTranslate("WitchFinder", "完成") + " · " + backend.resultCount + qsTranslate("WitchFinder", " 个结果")
+        }
+        if (backend.phase === "cancelled") {
+            if (backend.isBedrock) return qsTranslate("WitchFinder", "已停止") + " · " + qsTranslate("WitchFinder", "无覆盖方案")
+            return qsTranslate("WitchFinder", "已停止") + " · " + backend.resultCount + qsTranslate("WitchFinder", " 个结果")
+        }
         if (backend.phase === "failed") return qsTranslate("WitchFinder", "失败")
         return qsTranslate("WitchFinder", "就绪")
     }
@@ -188,12 +202,17 @@ Rectangle {
                         anchors.leftMargin: 10
                         anchors.top: parent.top
                         anchors.topMargin: 7
-                        text: (backend.cancelling ? qsTranslate("WitchFinder", "正在停止…")
-                                                  : qsTranslate("WitchFinder", "正在搜索"))
-                              + "  " + (backend.progress * 100).toFixed(1) + "%"
-                              + "  ·  " + qsTranslate("WitchFinder", "已扫描")
-                              + " " + root.fmtInt(backend.processed) + " / " + root.fmtInt(backend.total)
-                              + "  ·  " + root.fmtElapsed(backend.elapsedSeconds)
+                        text: backend.cancelling
+                              ? (qsTranslate("WitchFinder", "正在停止…") + "  ·  " + root.fmtElapsed(backend.elapsedSeconds))
+                              : (backend.phase === "coverage"
+                                 ? (qsTranslate("WitchFinder", "正在计算最佳覆盖方案…")
+                                    + "  ·  " + qsTranslate("WitchFinder", "已找到 %1 座小屋").arg(backend.liveHits)
+                                    + "  ·  " + root.fmtElapsed(backend.elapsedSeconds))
+                                 : (qsTranslate("WitchFinder", "正在搜索")
+                                    + "  " + (backend.progress * 100).toFixed(1) + "%"
+                                    + "  ·  " + qsTranslate("WitchFinder", "已扫描")
+                                    + " " + root.fmtInt(backend.processed) + " / " + root.fmtInt(backend.total)
+                                    + "  ·  " + root.fmtElapsed(backend.elapsedSeconds)))
                         color: Theme.ink
                         font.family: Theme.fontFamily
                         font.pixelSize: 10
@@ -208,7 +227,7 @@ Rectangle {
                         radius: 3
                         color: Theme.surface2
                         Rectangle {
-                            width: parent.width * Math.max(0, Math.min(1, backend.progress))
+                            width: parent.width * Math.max(0, Math.min(1, backend.phase === "coverage" ? 1 : backend.progress))
                             height: parent.height
                             radius: 3
                             color: Theme.brand600

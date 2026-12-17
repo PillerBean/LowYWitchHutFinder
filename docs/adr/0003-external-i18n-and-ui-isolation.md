@@ -1,13 +1,13 @@
 # ADR 0003: 外部翻译文件与 UI / 功能隔离（v0.1 起，v0.2 QML 更新）
 
-- 日期：2026-12-16（v0.1 决定）；2026-12-17 修订（v0.2 QML / 468 条源文案）
-- 状态：已接受（v0.1 起；v0.2 更新）
+- 日期：2026-12-16（v0.1 决定）；2026-12-17 修订（v0.2 QML / 468 条；v0.3 597 条）
+- 状态：已接受（v0.1 起；v0.2 更新；**v0.3 延续**：源文案 597 条；隔离边界、外部 `.qm`、`retranslate` 机制不变）
 
 ## 背景
 
 用户明确要求：“UI 与功能完全隔离；语言文件与程序完全隔离；趁早规划文件树”。
 v0.1 以 Qt Widgets 最小界面 + 外部 `.ts`/`.qm` 落地。v0.2 将界面改为 QML（照搬同作者 SlimeFinder 布局），
-文案量从 39 条增至468 条；必须继续保持「UI 不碰世界生成、翻译不进 exe、语言可独立维护/切换」的边界。
+文案量从 39 条增至 468 条（v0.3 为 597 条）；必须继续保持「UI 不碰世界生成、翻译不进 exe、语言可独立维护/切换」的边界。
 
 ## 决定
 
@@ -50,3 +50,12 @@ v0.1 以 Qt Widgets 最小界面 + 外部 `.ts`/`.qm` 落地。v0.2 将界面改
   切换用例确认（英文标签换行等布局问题由 UI 修复后复测）。
 - 许可：翻译文本为本项目原创；SlimeFinder 仅作界面布局/视觉与通用组件/图标适配（见 ADR 0004 与
   `THIRD_PARTY_NOTICES.md`）。
+
+## v0.3 复核（2026-12-17）
+
+- 隔离边界不变：`QML UI → QmlBridge → SearchJob → core`；`core` / `app` 无 Qt；QML 不直接调用世界生成 / 搜索 / 覆盖求解；
+  `QmlBridge` 是唯一 core↔QML 转换点（v0.3 新增版本 / 范围 / `biomeGrid` / `coverage`）。
+- 源文案 468→**597 条**（三语各 597；中文源 key）；`scripts/i18n_extract.py` + `translations.json` → `.ts` → `lrelease` → 外部 `.qm` 不变；
+  `QQmlEngine::retranslate()` 机制不变。2026-12-17 最终 597 条与翻译 / QA 结果见 `docs/qa-report.md` §31。
+- **QML 中文源 key 继续编入 exe**（预期）；Bedrock 上游 C 追加 `linguist-vendored`（ADR 0007），不改变翻译策略；
+  `biome_palette.cpp` 的群系英文名（canonical）与颜色不是用户 UI 文案，不走翻译。
