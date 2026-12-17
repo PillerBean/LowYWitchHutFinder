@@ -1,4 +1,7 @@
-// v0.1 core regression tests (no Qt).
+// WitchFinder v0.2 core regression tests (no Qt).
+// Core search/estimation logic is unchanged from v0.1; v0.2 renames the
+// namespace to `witchfinder`, bumps kAppVersion to 0.2.0 and hardens the issues
+// found in the v0.1 QA (fast coordinator wake-up, int64 regionCount, threads<0).
 //
 // Covers:
 //   * known structure positions + biome gate (11 public low-Y reference points)
@@ -28,7 +31,7 @@
 #include <thread>
 #include <vector>
 
-using namespace lywh;
+using namespace witchfinder;
 
 namespace {
 
@@ -201,7 +204,27 @@ void testSeedParsingAndConfig() {
     EXPECT(validateSearchConfig(world));
     EXPECT_EQ(regionCount(world), 13733027344LL);
 
-    // Threshold range is -64..320 (v0.1 fixed default is -40; tests use 320 for sorting).
+    // Extreme invalid bounds must not overflow regionCount (v0.2 hardening):
+    // INT_MIN..INT_MAX in X (2^32 columns) times a single Z region.
+    SearchConfig extreme = cfg;
+    extreme.regionMinX = std::numeric_limits<int>::min();
+    extreme.regionMaxX = std::numeric_limits<int>::max();
+    extreme.regionMinZ = 0;
+    extreme.regionMaxZ = 0;
+    EXPECT(!validateSearchConfig(extreme));
+    EXPECT_EQ(regionCount(extreme), 4294967296LL);
+
+    // Threads: 0 means auto; negative values are rejected (v0.2 hardening).
+    bad = cfg;
+    bad.threads = -1;
+    EXPECT(!validateSearchConfig(bad, &reason));
+    EXPECT(!reason.empty());
+    bad.threads = 0;
+    EXPECT(validateSearchConfig(bad));
+    bad.threads = 3;
+    EXPECT(validateSearchConfig(bad));
+
+    // Threshold range is -64..320 (v0.1/v0.2 fixed default is -40; tests use 320 for sorting).
     bad = cfg;
     bad.lowYThreshold = -65;
     EXPECT(!validateSearchConfig(bad, &reason));
@@ -221,7 +244,7 @@ void testSeedParsingAndConfig() {
     EXPECT(tpCommand(hit) == "/tp 15008 -55 -2784");
     SearchHit neg{-5, -12, 34};
     EXPECT(tpCommand(neg) == "/tp -12 -5 34");
-    EXPECT(std::string(kAppVersion) == "0.1.0");
+    EXPECT(std::string(kAppVersion) == "0.2.0");
 }
 
 // ---------------------------------------------------------------------------
@@ -814,6 +837,7 @@ int main(int argc, char** argv) {
         return outcome.error == SearchError::None && outcome.progress.completed ? 0 : 1;
     }
 
+    std::printf("WitchFinder %s core regression tests\n", kAppVersion);
     testSeedParsingAndConfig();
     testStructureAndBiome();
     testEstimateKnownPoints();

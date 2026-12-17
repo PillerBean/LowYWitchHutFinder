@@ -32,7 +32,7 @@ void check(bool condition, const QString& message) {
 
 int main(int argc, char** argv) {
     QCoreApplication app(argc, argv);
-    QCoreApplication::setApplicationName(QStringLiteral("lywh_i18n_probe"));
+    QCoreApplication::setApplicationName(QStringLiteral("witchfinder_i18n_probe"));
 
     QString expectedPath;
     for (int i = 1; i < argc; ++i) {
@@ -59,14 +59,14 @@ int main(int argc, char** argv) {
     }
     const QJsonObject root = document.object();
 
-    const QStringList locales = lywh::I18n::availableLocales();
+    const QStringList locales = witchfinder::I18n::availableLocales();
     check(locales.size() == 3, QStringLiteral("expected 3 available locales, got %1").arg(locales.size()));
     for (const char* wanted : {"zh_CN", "zh_TW", "en"}) {
         check(locales.contains(QString::fromLatin1(wanted)),
               QStringLiteral("availableLocales() is missing %1").arg(QString::fromLatin1(wanted)));
     }
 
-    lywh::I18n& i18n = lywh::I18n::instance();
+    witchfinder::I18n& i18n = witchfinder::I18n::instance();
 
     // The product calls initialize() once; it should load a catalog for the
     // detected system language from the external i18n/ directory.
@@ -119,21 +119,37 @@ int main(int argc, char** argv) {
         if (empty > 0) fail(QStringLiteral("locale %1 has %2 empty translation(s)").arg(locale).arg(empty));
     }
 
-    // Switch away and back: translators must actually be replaced.
-    const QString titleZh = root.value(QStringLiteral("zh_CN")).toObject().value(QStringLiteral("app.title")).toString();
-    const QString titleEn = root.value(QStringLiteral("en")).toObject().value(QStringLiteral("app.title")).toString();
-    check(i18n.load(QStringLiteral("zh_CN")), QStringLiteral("switch to zh_CN failed"));
-    check(i18n.t("app.title") == titleZh, QStringLiteral("zh_CN app.title mismatch after switch"));
-    check(i18n.load(QStringLiteral("en")), QStringLiteral("switch to en failed"));
-    check(i18n.t("app.title") == titleEn, QStringLiteral("en app.title mismatch after switch"));
+    // Switch away and back: translators must actually be replaced. v0.2 uses
+    // the Chinese source text as the key, so pick a key whose zh_CN and en
+    // translations differ instead of hard-coding an old v0.1 dotted key.
+    const QJsonObject tableZh = root.value(QStringLiteral("zh_CN")).toObject();
+    const QJsonObject tableEn = root.value(QStringLiteral("en")).toObject();
+    QString probeKey;
+    for (auto it = tableEn.constBegin(); it != tableEn.constEnd(); ++it) {
+        const QString zhValue = tableZh.value(it.key()).toString();
+        if (!zhValue.isEmpty() && zhValue != it.value().toString()) {
+            probeKey = it.key();
+            break;
+        }
+    }
+    check(!probeKey.isEmpty(), QStringLiteral("no distinguishing zh_CN/en key found in expected.json"));
+    if (!probeKey.isEmpty()) {
+        check(i18n.load(QStringLiteral("zh_CN")), QStringLiteral("switch to zh_CN failed"));
+        check(i18n.t(probeKey) == tableZh.value(probeKey).toString(),
+              QStringLiteral("zh_CN translation mismatch after switch (key length %1)").arg(probeKey.size()));
+        check(i18n.load(QStringLiteral("en")), QStringLiteral("switch to en failed"));
+        check(i18n.t(probeKey) == tableEn.value(probeKey).toString(),
+              QStringLiteral("en translation mismatch after switch (key length %1)").arg(probeKey.size()));
+    }
 
     // A nonexistent catalog must fail cleanly and keep the previous translator.
     const QString beforeLocale = i18n.currentLocale();
-    const QString beforeTitle = i18n.t("app.title");
+    const QString beforeValue = probeKey.isEmpty() ? i18n.t("WitchFinder") : i18n.t(probeKey);
     check(!i18n.load(QStringLiteral("xx_YY")), QStringLiteral("load(xx_YY) unexpectedly succeeded"));
     check(i18n.currentLocale() == beforeLocale,
           QStringLiteral("failed load changed currentLocale from %1 to %2").arg(beforeLocale, i18n.currentLocale()));
-    check(i18n.t("app.title") == beforeTitle, QStringLiteral("failed load changed the active translation"));
+    const QString afterValue = probeKey.isEmpty() ? i18n.t("WitchFinder") : i18n.t(probeKey);
+    check(afterValue == beforeValue, QStringLiteral("failed load changed the active translation"));
 
     if (g_failures == 0) {
         std::printf("I18N PROBE PASSED\n");

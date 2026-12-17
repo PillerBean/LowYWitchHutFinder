@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(lywh_i18n_probe LANGUAGES CXX)
+project(witchfinder_i18n_probe LANGUAGES CXX)
 
 # Standalone QA probe (not part of the product build): loads the external .qm
 # catalogs through the application's own src/ui/i18n.cpp loader and checks every

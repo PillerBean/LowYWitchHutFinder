@@ -1,32 +1,46 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-    QA checks for the external i18n layer (v0.1).
+    QA checks for WitchFinder v0.2 external i18n (Chinese source text = key).
 
 .DESCRIPTION
-    1. Parses i18n/{en,zh_CN,zh_TW}.ts and checks that the three key sets are identical.
-    2. Extracts every user-visible translation key used by src/ui and compares it with
-       the .ts key set (missing and unused keys are failures). The dynamic
-       "language.<locale>" keys are derived from I18n::availableLocales().
-    3. Checks for empty translations, placeholder consistency across locales, contiguous
-       %1..%N numbering, and that uiText("...").arg() call sites agree with the
-       translation placeholders.
-    4. Compiles each .ts with Qt's lrelease to external .qm files.
-    5. Builds tests/i18n_probe (standalone, Qt6::Core only, links the product's own
-       src/ui/i18n.cpp loader) and verifies that I18n::load() loads each .qm from an
-       external i18n/ directory and that every key translates exactly as in the .ts.
-    6. If the built product directory is present, checks that the .qm files next to the
-       exe match the fresh lrelease output and that translation values are not embedded
-       in the executable.
+    v0.2 i18n model:
+      * QML: qsTranslate("WitchFinder", "<Chinese source>")
+      * C++: I18n::t("<Chinese source>")
+      * i18n/{zh_CN,zh_TW,en}.ts use the Chinese source text as <source> (key),
+        with context "WitchFinder". zh_CN translations equal the source.
 
-    Exit code 0 = all checks passed; 1 = at least one check failed.
+    Checks:
+      1. Extract every literal source string from src/ui/qml/**/*.qml and
+         src/ui/**/*.cpp (excluding i18n.cpp), mirroring scripts/i18n_extract.py.
+         Flag non-literal qsTranslate / I18n::t calls.
+      2. Parse the three .ts catalogs (context WitchFinder): identical key sets,
+         same set as the extracted sources, no missing/unused keys, no duplicates.
+      3. Non-empty translations; zh_CN == source; placeholder (%N) multiset and
+         contiguous numbering consistent across source and locales; C++
+         I18n::t("...").arg(...) call sites match the placeholder count; no
+         placeholder-containing strings come from QML (QML uses concatenation).
+      4. Compile the .ts with Qt lrelease to external .qm files.
+      5. Build and run the standalone Qt probe (links the product's own
+         src/ui/i18n.cpp loader) and compare all keys of all locales against the
+         .ts; verify locale switching and failed-load state retention.
+      6. Compare fresh .qm against build\bin\Release\i18n and dist\WitchFinder\i18n
+         (byte-identical expected when present); scan the GUI exe for embedded
+         English / Traditional translations (external-only requirement).
+      7. If the .ts files are still the old v0.1 dotted-key catalogs, exit 3 with
+         a [PENDING] message instead of a misleading failure.
+
+    Exit codes: 0 = all passed; 3 = v0.1 old .ts still present (waiting for the
+    v0.2 catalogs); 1 = real check failure.
 #>
 [CmdletBinding()]
 param(
     [string]$RepoRoot = "",
     [string]$QtDir = "C:\Qt\6.11.2\msvc2022_64",
     [string]$BuildDir = "",
-    [string]$Cmake = ""
+    [string]$Cmake = "",
+    [string]$GuiExe = "",
+    [string]$DistDir = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -34,6 +48,8 @@ Set-StrictMode -Version Latest
 
 if (-not $RepoRoot) { $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path }
 if (-not $BuildDir) { $BuildDir = Join-Path $RepoRoot "build-qa" }
+if (-not $GuiExe) { $GuiExe = Join-Path $RepoRoot "build\bin\Release\WitchFinder.exe" }
+if (-not $DistDir) { $DistDir = Join-Path $RepoRoot "dist\WitchFinder" }
 
 function Find-CMake {
     param([string]$Requested)
@@ -50,14 +66,14 @@ function Find-CMake {
 }
 
 $script:failures = 0
+$script:checks = 0
 function Pass([string]$message) { Write-Host "[PASS] $message" -ForegroundColor Green }
 function Fail([string]$message) { Write-Host "[FAIL] $message" -ForegroundColor Red; $script:failures++ }
 function Check([bool]$condition, [string]$message) {
+    $script:checks++
     if ($condition) { Pass $message } else { Fail $message }
 }
 
-# Runs a native process, captures stdout+stderr and returns its exit code without
-# letting Windows PowerShell 5.1 turn stderr lines into terminating errors.
 function Invoke-Native {
     param([string]$FilePath, [string[]]$Arguments)
     $previous = $ErrorActionPreference
@@ -71,6 +87,29 @@ function Invoke-Native {
     return [pscustomobject]@{ Code = $exitCode; Output = $captured }
 }
 
+function ConvertFrom-CLiteral {
+    param([string]$Text)
+    $sb = New-Object System.Text.StringBuilder
+    $map = @{ "n" = "`n"; "t" = "`t"; "r" = "`r"; '"' = '"'; '\' = '\' }
+    $i = 0
+    while ($i -lt $Text.Length) {
+        if ($Text[$i] -eq '\' -and ($i + 1) -lt $Text.Length) {
+            $n = [string]$Text[$i + 1]
+            if ($map.ContainsKey($n)) {
+                [void]$sb.Append($map[$n]); $i += 2; continue
+            }
+            if ($n -eq "u" -and ($i + 5) -lt $Text.Length) {
+                try {
+                    $code = [Convert]::ToInt32($Text.Substring($i + 2, 4), 16)
+                    [void]$sb.Append([char]$code); $i += 6; continue
+                } catch { }
+            }
+        }
+        [void]$sb.Append($Text[$i]); $i++
+    }
+    return $sb.ToString()
+}
+
 function Read-TsTable {
     param([string]$Path)
     [xml]$doc = Get-Content -LiteralPath $Path -Raw -Encoding UTF8
@@ -78,9 +117,6 @@ function Read-TsTable {
     if ($null -eq $root -or $root.Name -ne "TS") { throw "not a Qt TS document: $Path" }
     $table = [ordered]@{}
     foreach ($ctx in @($root.SelectNodes("context"))) {
-        $nameNode = $ctx.SelectSingleNode("name")
-        $ctxName = if ($null -ne $nameNode) { $nameNode.InnerText } else { "" }
-        if ($ctxName -ne "Lywh") { throw "unexpected translation context '$ctxName' in $Path" }
         foreach ($m in @($ctx.SelectNodes("message"))) {
             $sourceNode = $m.SelectSingleNode("source")
             $translationNode = $m.SelectSingleNode("translation")
@@ -90,7 +126,7 @@ function Read-TsTable {
             $key = $sourceNode.InnerText
             $value = $translationNode.InnerText
             if (-not $key) { throw "empty <source> in $Path" }
-            if ($table.Contains($key)) { throw "duplicate key '$key' in $Path" }
+            if ($table.Contains($key)) { throw "duplicate key in $Path (length $($key.Length))" }
             $table[$key] = $value
         }
     }
@@ -104,111 +140,204 @@ function Get-PlaceholderNumbers {
 }
 
 # ---------------------------------------------------------------------------
-# 1. Parse the three .ts files; key sets must be identical.
+# 1. Extract source strings from QML + C++ (same literal rules as the extractor).
+# ---------------------------------------------------------------------------
+$qmlDir = Join-Path $RepoRoot "src\ui\qml"
+$uiDir = Join-Path $RepoRoot "src\ui"
+$qmlPattern = 'qsTranslate\s*\(\s*["'']WitchFinder["'']\s*,\s*"((?:[^"\\]|\\.)*)"\s*\)'
+$cppPattern = 'I18n::t\s*\(\s*"((?:[^"\\]|\\.)*)"\s*\)'
+$regexOpts = [System.Text.RegularExpressions.RegexOptions]::Singleline
+
+$sources = New-Object System.Collections.Generic.List[string]
+$origin = @{}
+$sourceIssues = New-Object System.Collections.Generic.List[string]
+$qmlFiles = @(Get-ChildItem -LiteralPath $qmlDir -Recurse -Filter "*.qml" -File | Sort-Object FullName)
+$qmlLiteralCount = 0
+$qmlCalls = 0
+foreach ($f in $qmlFiles) {
+    $text = Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8
+    foreach ($call in [regex]::Matches($text, 'qsTranslate\s*\(')) {
+        $qmlCalls++
+        $sub = $text.Substring($call.Index)
+        if (-not ([regex]::Match($sub, '^' + $qmlPattern, $regexOpts)).Success) {
+            $sourceIssues.Add("non-literal qsTranslate in $($f.Name) near offset $($call.Index)")
+        }
+    }
+    foreach ($m in [regex]::Matches($text, $qmlPattern, $regexOpts)) {
+        $qmlLiteralCount++
+        $src = ConvertFrom-CLiteral $m.Groups[1].Value
+        if (-not $origin.ContainsKey($src)) {
+            $origin[$src] = "qml"
+            $sources.Add($src)
+        }
+    }
+    if ([regex]::IsMatch($text, '\bqsTr\s*\(|\bqsTrId\s*\(')) {
+        $sourceIssues.Add("qsTr()/qsTrId() used in $($f.Name); v0.2 requires qsTranslate(""WitchFinder"", ...)")
+    }
+}
+
+$cppFiles = @()
+$cppFiles += @(Get-ChildItem -LiteralPath $uiDir -Filter "*.cpp" -File | Where-Object { $_.Name -ne "i18n.cpp" })
+$mainCpp = Join-Path $RepoRoot "src\main.cpp"
+if (Test-Path -LiteralPath $mainCpp) { $cppFiles += (Get-Item -LiteralPath $mainCpp) }
+$cppLiteralCount = 0
+$cppCalls = 0
+foreach ($f in $cppFiles) {
+    $text = Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8
+    $calls = ([regex]::Matches($text, 'I18n::t\s*\(')).Count
+    $lits = [regex]::Matches($text, $cppPattern, $regexOpts)
+    $cppCalls += $calls
+    $cppLiteralCount += $lits.Count
+    if ($calls -ne $lits.Count) {
+        $sourceIssues.Add("non-literal I18n::t(...) in $($f.Name): calls=$calls literals=$($lits.Count)")
+    }
+    foreach ($m in $lits) {
+        $src = ConvertFrom-CLiteral $m.Groups[1].Value
+        if (-not $origin.ContainsKey($src)) {
+            $origin[$src] = "cpp"
+            $sources.Add($src)
+        } elseif ($origin[$src] -ne "cpp") {
+            $origin[$src] = "both"
+        }
+    }
+}
+Write-Host "[INFO] QML files=$($qmlFiles.Count), qsTranslate calls=$qmlCalls (literal=$qmlLiteralCount); C++ I18n::t calls=$cppCalls (literal=$cppLiteralCount); unique source strings=$($sources.Count)"
+Check ($qmlLiteralCount -eq $qmlCalls) "all qsTranslate(...) calls use the literal qsTranslate(""WitchFinder"", ""..."") form ($qmlCalls calls)"
+Check ($cppCalls -eq $cppLiteralCount) "all I18n::t(...) calls in C++ use a literal Chinese source string ($cppCalls calls)"
+Check ($sourceIssues.Count -eq 0) ("no non-literal translation calls / qsTr bypass found" + $(if ($sourceIssues.Count -gt 0) { ": " + ($sourceIssues -join " | ") } else { "" }))
+
+# ---------------------------------------------------------------------------
+# 2. Parse .ts catalogs; detect the old v0.1 dotted-key catalogs.
 # ---------------------------------------------------------------------------
 $i18nDir = Join-Path $RepoRoot "i18n"
 $tsFiles = @(Get-ChildItem -LiteralPath $i18nDir -Filter "*.ts" -File | Sort-Object Name)
-Check ($tsFiles.Count -eq 3) ("three .ts catalogs found (got $($tsFiles.Count): $($tsFiles.Name -join ', '))")
+Check ($tsFiles.Count -eq 3) "three .ts catalogs found (got $($tsFiles.Count): $($tsFiles.Name -join ', '))"
 if ($tsFiles.Count -ne 3) { throw "expected exactly i18n/en.ts, zh_CN.ts, zh_TW.ts" }
-
 $tables = [ordered]@{}
 foreach ($f in $tsFiles) { $tables[$f.BaseName] = Read-TsTable -Path $f.FullName }
 $tableNames = @($tables.Keys)
 foreach ($wanted in @("en", "zh_CN", "zh_TW")) {
     Check ($tableNames -contains $wanted) "catalog $wanted.ts exists"
 }
+$allTsKeys = @($tableNames | ForEach-Object { @($tables[$_].Keys) } | Sort-Object -Unique)
+$oldStyle = @($allTsKeys | Where-Object { $_ -match '^[a-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$' }).Count
+if ($oldStyle -gt ($allTsKeys.Count / 2)) {
+    Write-Host "[PENDING] i18n/*.ts still look like the v0.1 dotted-key catalogs ($($allTsKeys.Count) keys, $oldStyle dotted). Waiting for the v0.2 Chinese-source catalogs from Lead/i18n agents." -ForegroundColor Yellow
+    exit 3
+}
+
+$ctxOk = $true
+foreach ($f in $tsFiles) {
+    $raw = Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8
+    $ctxNames = @([regex]::Matches($raw, '<name>([^<]*)</name>') | ForEach-Object { $_.Groups[1].Value })
+    if ($ctxNames.Count -ne 1 -or $ctxNames[0] -ne "WitchFinder") {
+        $ctxOk = $false
+        Write-Host "[INFO] $($f.Name) contexts: $($ctxNames -join ', ')"
+    }
+}
+Check $ctxOk "all .ts catalogs use the single translation context WitchFinder"
+
+$srcSet = @($sources | Sort-Object -Unique)
+$srcKeySet = @{}
+foreach ($s in $srcSet) { $srcKeySet[$s] = $true }
 $enKeys = @($tables["en"].Keys | Sort-Object)
 $keySetsEqual = $true
 foreach ($loc in $tableNames) {
     $diff = @(Compare-Object -ReferenceObject $enKeys -DifferenceObject @($tables[$loc].Keys | Sort-Object))
     if ($diff.Count -gt 0) {
         $keySetsEqual = $false
-        Fail "key set of $loc.ts differs from en.ts: $($diff | ForEach-Object { "$($_.SideIndicator) $($_.InputObject)" } | Select-Object -First 10 | Out-String)"
+        Fail "key set of $loc.ts differs from en.ts (first differences): $($diff | ForEach-Object { $_.InputObject.Substring(0, [Math]::Min(50, $_.InputObject.Length)) } | Select-Object -First 5 | Out-String)"
     }
 }
 Check $keySetsEqual "three .ts files have identical key sets ($($enKeys.Count) keys each)"
 $catalogCounts = ($tableNames | ForEach-Object { "$_=$($tables[$_].Count)" }) -join ", "
-Write-Host "[INFO] keys per catalog: $catalogCounts"
+Write-Host "[INFO] keys per catalog: $catalogCounts; extracted source strings: $($srcSet.Count)"
+
+$missingInTs = @($srcSet | Where-Object { -not $tables["en"].Contains($_) })
+$extraInTs = @($enKeys | Where-Object { -not $srcKeySet.ContainsKey($_) })
+Check ($missingInTs.Count -eq 0) ("every QML/C++ source string exists in the .ts catalogs (missing $($missingInTs.Count))" + $(if ($missingInTs.Count -gt 0) { ": " + (($missingInTs | Select-Object -First 8 | ForEach-Object { $_.Substring(0, [Math]::Min(60, $_.Length)) }) -join " | ") } else { "" }))
+Check ($extraInTs.Count -eq 0) ("no unused keys in the .ts catalogs (extra $($extraInTs.Count))" + $(if ($extraInTs.Count -gt 0) { ": " + (($extraInTs | Select-Object -First 8 | ForEach-Object { $_.Substring(0, [Math]::Min(60, $_.Length)) }) -join " | ") } else { "" }))
+Check ($enKeys.Count -eq $srcSet.Count) "catalog key count equals extracted unique source count ($($enKeys.Count) == $($srcSet.Count))"
 
 # ---------------------------------------------------------------------------
-# 2. Key coverage: keys used by src/ui vs keys defined in .ts.
-# ---------------------------------------------------------------------------
-$uiDir = Join-Path $RepoRoot "src/ui"
-$uiSources = @(Get-ChildItem -LiteralPath $uiDir -Filter "*.cpp" -File)
-$uiTextAll = ($uiSources | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8 }) -join "`n"
-$srcKeyLiterals = @([regex]::Matches($uiTextAll, '"([A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+)"') |
-        ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
-$i18nSource = Get-Content -LiteralPath (Join-Path $uiDir "i18n.cpp") -Raw -Encoding UTF8
-$srcLocales = @([regex]::Matches($i18nSource, 'QStringLiteral\("(zh_CN|zh_TW|en)"\)') |
-        ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
-$derivedKeys = @($srcLocales | ForEach-Object { "language.$_" })
-$usedKeys = @($srcKeyLiterals + $derivedKeys | Sort-Object -Unique)
-$missingInTs = @($usedKeys | Where-Object { -not $tables["en"].Contains($_) })
-$unusedInSource = @($enKeys | Where-Object { $_ -notin $usedKeys })
-Check ($missingInTs.Count -eq 0) ("all source-used keys exist in .ts (missing: " + ($missingInTs -join ", ") + ")")
-Check ($unusedInSource.Count -eq 0) ("no unused keys in .ts (unused: " + ($unusedInSource -join ", ") + ")")
-Write-Host "[INFO] source-used keys: $($usedKeys.Count) = $($srcKeyLiterals.Count) literals in src/ui/*.cpp + $($derivedKeys.Count) dynamic language.* keys"
-if ($missingInTs.Count -gt 0 -or $unusedInSource.Count -gt 0) {
-    Write-Host "[INFO] source keys: $($usedKeys -join ', ')"
-}
-
-# ---------------------------------------------------------------------------
-# 3. Non-empty translations, placeholder consistency, arg() counts.
+# 3. Translation structure: non-empty, placeholders, zh_CN, en CJK, .arg().
 # ---------------------------------------------------------------------------
 $textIssues = New-Object System.Collections.Generic.List[string]
-$identicalToEnglish = New-Object System.Collections.Generic.List[string]
-foreach ($key in $enKeys) {
-    $referenceNums = @(Get-PlaceholderNumbers ([string]$tables["en"][$key]) | Sort-Object)
+$identical = @{ zh_TW = [System.Collections.Generic.List[string]]::new(); en = [System.Collections.Generic.List[string]]::new() }
+$cjkInEnglish = New-Object System.Collections.Generic.List[string]
+$zhCnMismatch = New-Object System.Collections.Generic.List[string]
+$qmlPlaceholders = New-Object System.Collections.Generic.List[string]
+
+foreach ($key in $srcSet) {
+    if (-not $tables["en"].Contains($key)) { continue }
+    $sourceNums = @(Get-PlaceholderNumbers $key | Sort-Object)
+    $sourceUnique = @($sourceNums | Sort-Object -Unique)
+    if ($sourceUnique.Count -gt 0) {
+        $expectedSeq = @(1..($sourceUnique[-1]))
+        if (($sourceUnique -join ",") -ne ($expectedSeq -join ",")) {
+            $textIssues.Add("non-contiguous placeholders in source (length $($key.Length)): [$($sourceNums -join ',')]")
+        }
+        if ($origin[$key] -eq "qml") {
+            $qmlPlaceholders.Add("QML source has %N placeholder but QML has no .arg(): length $($key.Length)")
+        }
+    }
     foreach ($loc in $tableNames) {
         $value = [string]$tables[$loc][$key]
         if ([string]::IsNullOrWhiteSpace($value)) {
-            $textIssues.Add("empty translation: $loc/$key")
+            $textIssues.Add("empty translation: $loc (source length $($key.Length))")
             continue
         }
         $nums = @(Get-PlaceholderNumbers $value | Sort-Object)
-        if (($nums -join ",") -ne ($referenceNums -join ",")) {
-            $textIssues.Add("placeholder mismatch: $loc/$key en=[$($referenceNums -join ',')] $loc=[$($nums -join ',')]")
+        if (($nums -join ",") -ne ($sourceNums -join ",")) {
+            $textIssues.Add("placeholder mismatch: $loc (source length $($key.Length)) source=[$($sourceNums -join ',')] $loc=[$($nums -join ',')]")
         }
         $unique = @($nums | Sort-Object -Unique)
         if ($unique.Count -gt 0) {
             $expectedSeq = @(1..($unique[-1]))
             if (($unique -join ",") -ne ($expectedSeq -join ",")) {
-                $textIssues.Add("non-contiguous placeholders: $loc/$key [$($nums -join ',')]")
+                $textIssues.Add("non-contiguous placeholders: $loc (length $($key.Length)) [$($nums -join ',')]")
             }
         }
     }
-    if (($tableNames -contains "zh_CN") -and $tables["zh_CN"][$key] -eq $tables["en"][$key]) {
-        $identicalToEnglish.Add("zh_CN/$key")
-    }
-    if (($tableNames -contains "zh_TW") -and $tables["zh_TW"][$key] -eq $tables["en"][$key]) {
-        $identicalToEnglish.Add("zh_TW/$key")
+    if ([string]$tables["zh_CN"][$key] -ne $key) { $zhCnMismatch.Add("length $($key.Length)") }
+    if ([string]$tables["zh_TW"][$key] -eq $key) { $identical["zh_TW"].Add($key) }
+    if ([string]$tables["en"][$key] -eq $key) { $identical["en"].Add($key) }
+    if ([regex]::IsMatch([string]$tables["en"][$key], '[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]')) {
+        $cjkInEnglish.Add("length $($key.Length) -> " + [string]$tables["en"][$key])
     }
 }
-Check ($textIssues.Count -eq 0) ("translations non-empty and placeholders consistent across locales" + $(if ($textIssues.Count -gt 0) { ": " + ($textIssues -join " | ") } else { "" }))
-Write-Host "[INFO] wording identical to en (expected for symbols/language names, $($identicalToEnglish.Count)): $($identicalToEnglish -join ', ')"
+Check ($zhCnMismatch.Count -eq 0) ("zh_CN translations equal the Chinese source text (mismatches: $($zhCnMismatch.Count))")
+Check ($textIssues.Count -eq 0) ("translations non-empty and placeholder sets consistent with source" + $(if ($textIssues.Count -gt 0) { ": " + (($textIssues | Select-Object -First 8) -join " | ") } else { "" }))
+Check ($qmlPlaceholders.Count -eq 0) ("no placeholder-bearing translations originate in QML (QML uses string concatenation, not .arg())" + $(if ($qmlPlaceholders.Count -gt 0) { ": " + ($qmlPlaceholders -join " | ") } else { "" }))
+Check ($cjkInEnglish.Count -eq 0) ("en translations contain no CJK characters (remaining: $($cjkInEnglish.Count))" + $(if ($cjkInEnglish.Count -gt 0) { ": " + (($cjkInEnglish | Select-Object -First 8) -join " | ") } else { "" }))
+Write-Host "[INFO] identical to Chinese source: zh_TW=$($identical['zh_TW'].Count), en=$($identical['en'].Count) (expected: brand/technical terms, symbols, some shared CJK words)"
+if ($identical["en"].Count -gt 0) {
+    $samples = @($identical["en"] | Select-Object -First 10 | ForEach-Object { if ($_.Length -gt 36) { $_.Substring(0, 36) + "..." } else { $_ } })
+    Write-Host "[INFO] en entries identical to source (first 10): $($samples -join ' | ')"
+}
 
-# For every uiText("key").arg(...)... call site, the number of .arg() calls must
-# equal the highest placeholder index used by that key.
+# C++ .arg() counts for literal I18n::t("...") calls that carry placeholders.
 $argIssues = New-Object System.Collections.Generic.List[string]
-$mainWindowText = Get-Content -LiteralPath (Join-Path $uiDir "main_window.cpp") -Raw -Encoding UTF8
-$callList = [regex]::Matches($mainWindowText, '(?s)uiText\("([^"]+)"\)(.*?);')
-foreach ($call in $callList) {
-    $key = $call.Groups[1].Value
-    $argCount = ([regex]::Matches($call.Groups[2].Value, '\.arg\(')).Count
-    if (-not $tables["en"].Contains($key)) { $argIssues.Add("uiText key not in .ts: $key"); continue }
-    $maxPlaceholder = 0
-    foreach ($loc in $tableNames) {
-        $nums = @(Get-PlaceholderNumbers ([string]$tables[$loc][$key]))
-        if ($nums.Count -gt 0) {
-            $m = ($nums | Measure-Object -Maximum).Maximum
-            if ([int]$m -gt $maxPlaceholder) { $maxPlaceholder = [int]$m }
+$argChecked = 0
+foreach ($f in $cppFiles) {
+    $text = Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8
+    foreach ($m in [regex]::Matches($text, $cppPattern, $regexOpts)) {
+        $src = ConvertFrom-CLiteral $m.Groups[1].Value
+        $tail = $text.Substring($m.Index + $m.Length)
+        $semi = $tail.IndexOf(';')
+        $chunk = if ($semi -ge 0) { $tail.Substring(0, $semi) } else { $tail.Substring(0, [Math]::Min(300, $tail.Length)) }
+        $argCount = ([regex]::Matches($chunk, '\.arg\(')).Count
+        $nums = @(Get-PlaceholderNumbers $src)
+        $maxPh = 0
+        if ($nums.Count -gt 0) { $maxPh = [int](($nums | Measure-Object -Maximum).Maximum) }
+        if ($argCount -ne $maxPh) {
+            $argIssues.Add("$($f.Name): .arg() count=$argCount, max placeholder=$maxPh (source length $($src.Length))")
         }
-    }
-    if ($argCount -ne $maxPlaceholder) {
-        $argIssues.Add("${key}: source .arg() count=$argCount, translation max placeholder=$maxPlaceholder")
+        if ($maxPh -gt 0) { $argChecked++ }
     }
 }
-Check ($argIssues.Count -eq 0) ("$($callList.Count) uiText(...).arg() call sites match translation placeholders" + $(if ($argIssues.Count -gt 0) { ": " + ($argIssues -join " | ") } else { "" }))
+Check ($argIssues.Count -eq 0) "C++ I18n::t() placeholder messages have matching .arg() calls ($argChecked placeholder messages checked)"
+if ($argIssues.Count -gt 0) { Write-Host "[INFO] $($argIssues -join ' | ')" }
 
 # ---------------------------------------------------------------------------
 # 4. Compile .ts -> external .qm with lrelease.
@@ -229,6 +358,7 @@ foreach ($loc in $tableNames) {
     $bytesText = if (Test-Path -LiteralPath $qmPath) { "$((Get-Item -LiteralPath $qmPath).Length) bytes" } else { "missing" }
     Check $ok "lrelease $loc.ts -> external i18n/$loc.qm ($bytesText, exit $($release.Code))"
     if (-not $ok) { $release.Output | ForEach-Object { Write-Host $_ } }
+    else { $warnLines = @($release.Output | Where-Object { $_ -match 'Warning|Error' }); if ($warnLines.Count -gt 0) { Write-Host "[INFO] lrelease $loc output: $($warnLines -join ' | ')" } }
 }
 
 # Expected translation table for the Qt probe (generated from the .ts files).
@@ -268,9 +398,10 @@ if ($probeBuildResult.Code -ne 0) {
     throw "Build of tests/i18n_probe failed ($($probeBuildResult.Code))."
 }
 if (-not (Test-Path -LiteralPath $probeExe)) {
-    $probeExe = @(Get-ChildItem -LiteralPath $probeBuild -Recurse -Filter "i18n_probe.exe" -File | Select-Object -First 1).FullName
+    $found = @(Get-ChildItem -LiteralPath $probeBuild -Recurse -Filter "i18n_probe.exe" -File | Select-Object -First 1)
+    if ($found.Count -gt 0) { $probeExe = $found[0].FullName }
 }
-Check (Test-Path -LiteralPath $probeExe) "standalone i18n probe built: $probeExe"
+Check (Test-Path -LiteralPath $probeExe) "standalone i18n probe built"
 
 $oldPath = $env:Path
 $env:Path = (Join-Path $QtDir "bin") + ";" + $oldPath
@@ -289,61 +420,97 @@ $probeOut | ForEach-Object { Write-Host "  $_" }
 Check ($probeCode -eq 0) "external .qm files load via src/ui/i18n.cpp and every key matches its .ts translation (probe exit $probeCode)"
 
 # ---------------------------------------------------------------------------
-# 6. Optional: compare with build/dist artifacts and check external-ness.
+# 6. Compare with build/dist .qm and verify translations are external.
 # ---------------------------------------------------------------------------
+$qmHashes = @{}
+foreach ($loc in $tableNames) {
+    $fresh = Join-Path $qmDir "$loc.qm"
+    $qmHashes[$loc] = (Get-FileHash -Algorithm SHA256 -LiteralPath $fresh).Hash
+}
+
 $builtQmDir = Join-Path $RepoRoot "build\bin\Release\i18n"
 if (Test-Path -LiteralPath $builtQmDir) {
+    $builtAllSame = $true
+    $builtFound = 0
     foreach ($loc in $tableNames) {
-        $fresh = Join-Path $qmDir "$loc.qm"
         $built = Join-Path $builtQmDir "$loc.qm"
         if (Test-Path -LiteralPath $built) {
-            $same = (Get-FileHash -Algorithm SHA256 -LiteralPath $fresh).Hash -eq (Get-FileHash -Algorithm SHA256 -LiteralPath $built).Hash
-            if ($same) { Write-Host "[INFO] build\bin\Release\i18n\$loc.qm is byte-identical to fresh lrelease output" }
-            else { Write-Host "[INFO] build\bin\Release\i18n\$loc.qm differs from fresh lrelease output (may be a concurrent rebuild)" }
-        } else {
-            Write-Host "[INFO] build\bin\Release\i18n\$loc.qm not present"
-        }
+            $builtFound++
+            $same = (Get-FileHash -Algorithm SHA256 -LiteralPath $built).Hash -eq $qmHashes[$loc]
+            if (-not $same) { $builtAllSame = $false; Write-Host "[INFO] build\bin\Release\i18n\$loc.qm differs from fresh lrelease output (stale build?)" }
+        } else { $builtAllSame = $false }
+    }
+    if ($builtFound -eq $tableNames.Count) {
+        Check $builtAllSame "build\bin\Release\i18n\*.qm are byte-identical to fresh lrelease output"
+    } else {
+        Write-Host "[INFO] build\bin\Release\i18n has only $builtFound/$($tableNames.Count) .qm files; skipped byte comparison"
     }
 } else {
     Write-Host "[INFO] build\bin\Release\i18n not present; skipped built-artifact comparison"
 }
-$distQmDir = Join-Path $RepoRoot "dist\LowYWitchHutFinder\i18n"
-if (Test-Path -LiteralPath $distQmDir) {
+
+if (Test-Path -LiteralPath (Join-Path $DistDir "i18n")) {
+    $distAllSame = $true
+    $distFound = 0
     foreach ($loc in $tableNames) {
-        $fresh = Join-Path $qmDir "$loc.qm"
-        $dist = Join-Path $distQmDir "$loc.qm"
+        $dist = Join-Path $DistDir "i18n\$loc.qm"
+        $same = $false
         if (Test-Path -LiteralPath $dist) {
-            $same = (Get-FileHash -Algorithm SHA256 -LiteralPath $fresh).Hash -eq (Get-FileHash -Algorithm SHA256 -LiteralPath $dist).Hash
-            Write-Host "[INFO] dist\LowYWitchHutFinder\i18n\$loc.qm byte-identical to fresh lrelease output: $same"
-        }
+            $distFound++
+            $same = (Get-FileHash -Algorithm SHA256 -LiteralPath $dist).Hash -eq $qmHashes[$loc]
+            if (-not $same) { $distAllSame = $false }
+        } else { $distAllSame = $false }
+        Write-Host "[INFO] dist i18n/$loc.qm = fresh: $same"
     }
+    if ($distFound -eq $tableNames.Count) {
+        Check $distAllSame "dist i18n/*.qm are byte-identical to fresh lrelease output"
+    } else {
+        Fail "dist i18n is missing .qm files ($distFound/$($tableNames.Count))"
+    }
+    # Dist exe should also not embed translation values.
+    $distExe = Join-Path $DistDir "WitchFinder.exe"
+    if (Test-Path -LiteralPath $distExe) { $GuiExe = $distExe }
+} else {
+    Write-Host "[INFO] $DistDir not present; skipped dist i18n comparison"
 }
 
-$guiExe = Join-Path $RepoRoot "build\bin\Release\LowYWitchHutFinder.exe"
-if (Test-Path -LiteralPath $guiExe) {
+if (Test-Path -LiteralPath $GuiExe) {
     try {
-        $bytes = [System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $guiExe).Path)
+        $bytes = [System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $GuiExe).Path)
         $utf8Text = [System.Text.Encoding]::UTF8.GetString($bytes)
         $utf16Text = [System.Text.Encoding]::Unicode.GetString($bytes)
+
+        # Pick long translations that differ from the Chinese source. QML source
+        # strings may legitimately be embedded (they are the keys), but actual
+        # English / Traditional translations must not be baked into the exe.
         $needles = @()
-        foreach ($loc in @("en", "zh_CN")) {
-            if ($tables.Contains($loc)) {
-                $lit = ([regex]::Split([string]$tables[$loc]["status.completed"], '%\d+')[0]).Trim()
-                if ($lit.Length -ge 4) { $needles += $lit }
+        foreach ($loc in @("en", "zh_TW")) {
+            $candidates = @()
+            foreach ($key in $enKeys) {
+                $value = [string]$tables[$loc][$key]
+                if ($value.Length -ge 30 -and $value -ne $key) { $candidates += $value }
             }
+            $candidates = @($candidates | Sort-Object Length -Descending)
+            if ($candidates.Count -gt 0) { $needles += $candidates[0] }
         }
-        $embedded = @($needles | Where-Object { $utf8Text.Contains($_) -or $utf16Text.Contains($_) })
-        Check ($embedded.Count -eq 0) ("GUI exe does not embed translation values (checked needles: " + ($needles -join " | ") + ")")
+        $embedded = @()
+        foreach ($n in $needles) {
+            if ($utf8Text.Contains($n) -or $utf16Text.Contains($n)) { $embedded += $n }
+        }
+        Check ($embedded.Count -eq 0) "GUI exe ($(Split-Path -Leaf $GuiExe)) does not embed long English/zh_TW translation values (external .qm only; $($needles.Count) needles, lengths $((@($needles | ForEach-Object { $_.Length })) -join ','))"
+        if ($embedded.Count -gt 0) {
+            foreach ($n in $embedded) { Write-Host "[INFO] embedded needle: $($n.Substring(0, [Math]::Min(80, $n.Length)))" }
+        }
     } catch {
         Write-Host "[INFO] could not scan GUI exe for embedded translations (skipped): $($_.Exception.Message)"
     }
 } else {
-    Write-Host "[INFO] build\bin\Release\LowYWitchHutFinder.exe not present; skipped embedded-translation scan"
+    Write-Host "[INFO] GUI exe not present at $GuiExe; skipped embedded-translation scan"
 }
 
 if ($script:failures -eq 0) {
-    Write-Host "I18N TESTS PASSED" -ForegroundColor Green
+    Write-Host "I18N TESTS PASSED ($($script:checks) checks)" -ForegroundColor Green
     exit 0
 }
-Write-Host "$($script:failures) i18n check(s) FAILED" -ForegroundColor Red
+Write-Host "$($script:failures) i18n check(s) FAILED ($($script:checks) checks)" -ForegroundColor Red
 exit 1
