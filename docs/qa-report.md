@@ -487,7 +487,8 @@ ALL TESTS PASSED (某次采样 394 checks；条件断言数随取消时刻略有
 > 适用版本：**WitchFinder v0.2.0**（近似模式，未发布）；分支 `feat/witchfinder-ui`；QA 时 HEAD
 > `0cad4f5`（v0.1 main 合并点）+ 未提交的 v0.2 工作树；最终 GUI 构建 `build\bin\Release\WitchFinder.exe`
 > 时间戳 **13:34:25**（含 AMD 退出钩子规避 + 验收后 `Field.qml` 仅 Enter 修复）、`i18n\*.qm` 13:17:04
-> （Asia/Shanghai）；最终 dist 重打包 **13:34:45**（zip SHA-256 `D898351D…3A95`）。任务：共享任务 `task-9`。
+> （Asia/Shanghai）；最终 dist 重打包 **13:40:02**（zip SHA-256 `211F5232…A507`；仅同步定稿文档，exe/qm
+> 与此前 13:34:45 zip 相同）。任务：共享任务 `task-9`。
 >
 > **范围与口径**：v0.2 改名 **WitchFinder**、UI 从 Qt Widgets 换为 **QML**（紫色女巫主题，照搬
 > SlimeFinder 骨架）、i18n 改为**中文源文案作 key**、新增若干占位/预览面板；**核心搜索/精度逻辑与
@@ -504,11 +505,11 @@ ALL TESTS PASSED (某次采样 394 checks；条件断言数随取消时刻略有
 | 11 点精度 / 默认搜索 | 与 v0.1 完全一致：exact 8/11、within1 10/11、within10 11/11、#11 −9；已知种子命中 `(15008, -55, -2784)`；`123456789` 0 命中 |
 | 基准（12 线程 ×3） | 默认已知种子 **4.855 / 4.834 / 4.750 s**（中位 **4.834 s**、最好 **4.750 s**，≈0.217–0.221 M 区域/s）；无命中种子 **4.468 / 4.016 / 4.355 s**（中位 **4.355 s**、最好 **4.016 s**）；1 区域 **0.002–0.003 s**（v0.1 的 100 ms tick 已修） |
 | i18n（中文源 key，468 条） | **通过**：QML 532 处 + C++ 32 处 literal 全覆盖；3 个 `.ts` 各 468 key、三集合与源码零缺失/零多余；zh_CN==源；占位符/10 处 `.arg()` 一致；en 无 CJK；lrelease 成功；外部 `.qm` probe 三语 468 keys 0 mismatch；build 的 `.qm` 与新鲜编译字节相同；exe 未内嵌 en/zh_TW 长译文 |
-| UI env smoke | AMD 规避后 build（13:25:25）：**33/33 场景 exit 0、235 checks 全 PASS**（170.8 s）；**最终 build（13:34:25，仅 Field Enter-only 修复）从最终 zip 独立解压复跑 6 场景：45 checks 全 PASS**（known done / settings / English done / locale-switch-en / min-size-en-done / settings-en-min，43.1 s）。全部 stderr/stdout 空、截图有效且两两不同；`smoke-09-settings-page` exit 0。修复前 13:17:01 build 的 1 次退出崩溃见 §17.5 |
+| UI env smoke | AMD 规避后 build（13:25:25）：**33/33 场景 exit 0、235 checks 全 PASS**（170.8 s）；**最终 build（13:34:25，仅 Field Enter-only 修复）的 zip 独立解压复跑 6 场景：45 checks 全 PASS**（known done / settings / English done / locale-switch-en / min-size-en-done / settings-en-min，43.1 s）；13:40:02 最终 zip 仅同步文档，另解压复跑 known-done exit 0（10 checks）。全部 stderr/stdout 空、截图有效且两两不同；`smoke-09-settings-page` exit 0。修复前 13:17:01 build 的 1 次退出崩溃见 §17.5 |
 | UI 额外窄屏/英文/切换检查 | 已并入最终 33 场景（29–33，均 PASS）：English 1000×650 完成/设置/Validate、About、运行时切 zh_TW；English 1000×650 有若干省略号截断（控件不丢，见 §19 B2） |
 | 运行中语言切换 | `WITCHFINDER_LOCALE_AFTER=en` 最终 build 上**整窗英文**（初始页、运行中页）；切 zh_TW 整窗繁中；修复前旧快照确为中英混合（见 §17.4） |
 | UI 静态审阅 | **45 checks 通过**：57 个 `backend.*` 引用/3 个 Connections/5 个 handler 与 `QmlBridge` 一致；仅 2 个固定 GitHub URL；无 QML 网络 API；更新仅按钮触发；404→noRelease；占位 117 处标记；SeedsPage 不读 hits/不 start；结果仅来自 `outcome.hits`；copy `/tp` 路径完整；`Field.qml` 仅 `onAccepted`（Enter）触发；9 条终端命令存在；17 个 env hook 齐全 |
-| 打包验证（dist/zip） | **通过（最终 zip）**：**36,469,068 B / SHA-256 `D898351D2408F38DE8EED96D48AA47F0ABF838EB4207353A1FB6E5906B743A95`**；1,424 文件 ≈92 MB；exe SHA-256 **`44A62927CA867B1704BB7CF50BFE6526687FCAA61D426574E19287FC2B88F334`** 与 build 一致；`WitchFinder\qmldir`+src 副本、3 个 `.qm`（与新鲜编译字节相同）、Qt Quick/QML 模块、VC runtime、README/CHANGELOG/USAGE 与根一致；最终 zip 独立解压跑 6 场景 45 checks 全 PASS；更早版本 zip 曾跑 12 场景 / 3 场景全 PASS（见 §18） |
+| 打包验证（dist/zip） | **通过（最终 zip）**：**36,470,090 B / SHA-256 `211F52323CA7F534F1D4C2290570846F0F4C1C50A8799BAF8FF2E83BCEBCA507`**；1,424 文件 ≈92 MB；exe SHA-256 **`44A62927CA867B1704BB7CF50BFE6526687FCAA61D426574E19287FC2B88F334`** 与 build 一致；`WitchFinder\qmldir`+src 副本、3 个 `.qm`（与新鲜编译字节相同）、Qt Quick/QML 模块、VC runtime、README/CHANGELOG/USAGE 与根 SHA 一致；13:34:45 zip 独立解压跑 6 场景 45 checks 全 PASS；**13:40:02 最终 zip 仅同步文档**（与前一 zip 文件列表相同，只有 README/CHANGELOG/USAGE 改变），另解压复跑 known-done exit 0；更早版本 zip 曾跑 12 场景 / 3 场景全 PASS（见 §18） |
 | 阻断性缺陷 | 在 QA 覆盖范围内**未发现**应用逻辑级阻断缺陷；残余风险见 §19（AMD 第三方钩子退出崩溃已规避但仍属驱动级残余；English 最小窗口省略号；update 无显式超时等） |
 | 发布建议 | **建议可按 v0.2.0 发布**（保持「近似模式/进游戏确认」声明；占位功能已显著标注）；发布说明应保留 §19 的残余风险，不写「全 UI/所有机器 100% 稳定」 |
 
@@ -524,7 +525,7 @@ ALL TESTS PASSED (某次采样 394 checks；条件断言数随取消时刻略有
 | Qt | 6.11.2 `msvc2022_64`（Quick / QuickControls2 / QuickLayouts / Svg / Network / LinguistTools；Basic style） |
 | Shell | Windows PowerShell 5.1.26100.10248（`pwsh` 未安装；新增脚本均为 ASCII、PS 5.1 语法） |
 | 分支 / HEAD | `feat/witchfinder-ui` / `0cad4f5` + 未提交 v0.2 工作树（QA 时 `git status` 54 项变更） |
-| 最终 GUI 构建 | `build\bin\Release\WitchFinder.exe` **13:34:25**（3,665,920 B，SHA-256 `44A62927CA867B17…F334`，含 AMD 退出钩子规避 + 验收后 `Field.qml` `onAccepted` 修复；AMD 规避前 13:17:01 构建的崩溃证据见 §17.5）；`i18n\*.qm` 13:17:04；`WitchFinder\qmldir` 13:17:04；最终 dist 13:34:45 |
+| 最终 GUI 构建 | `build\bin\Release\WitchFinder.exe` **13:34:25**（3,665,920 B，SHA-256 `44A62927CA867B17…F334`，含 AMD 退出钩子规避 + 验收后 `Field.qml` `onAccepted` 修复；AMD 规避前 13:17:01 构建的崩溃证据见 §17.5）；`i18n\*.qm` 13:17:04；`WitchFinder\qmldir` 13:17:04；最终 dist 13:40:02（仅文档同步） |
 | QA 独立构建 | `build-qa`（重新创建；`WITCHFINDER_BUILD_GUI=OFF`、`WITCHFINDER_BUILD_TESTS=ON`） |
 
 ### 13.2 构建与警告
@@ -702,9 +703,11 @@ wall 4.3–10.8 s（搜索约 5 s + 启动/延时），其余 2.6–6.2 s。
 > 快照上 28/28 exit 0。详见 §17.5。
 >
 > 最终 build 增量复验：13:34:25 仅把 `Field.qml` 的 TextInput 由 `onEditingFinished` 改为
-> `onAccepted`（Enter/Return only；i18n 468 条与核心均未变）。从最终 zip 独立解压后复跑 6 场景
+> `onAccepted`（Enter/Return only；i18n 468 条与核心均未变）。从 13:34:45 zip（运行时同最终版）独立解压后复跑 6 场景
 > （03 known done、09 settings、18 English done、27 locale-switch-en、29 min-size-en-done、
-> 30 settings-en-min）：**全部 exit 0、45 checks 全 PASS、43.1 s、stderr 空、PNG 有效**（§18）。
+> 30 settings-en-min）：**全部 exit 0、45 checks 全 PASS、43.1 s、stderr 空、PNG 有效**。13:40:02
+> 最终 zip 仅同步定稿文档（exe/qm/qmldir 哈希同前），另解压复跑 `smoke-03-done-known` exit 0
+> （10 checks 全 PASS；§18）。
 
 ### 17.3 截图目检结论（QA 实际查看）
 
@@ -736,7 +739,7 @@ wall 4.3–10.8 s（搜索约 5 s + 启动/延时），其余 2.6–6.2 s。
 - **AMD 规避后 build**（exe 13:25:25；`retranslate` 修复自 13:12 起已包含）：`smoke-27`（初始页 zh_CN→en）目检**整窗英文**（侧栏、标题、
   卡片、地图空态、结果空态、状态/底栏/语言分段均英文）；`smoke-28`（搜索运行中 3000 ms 切 en）
   目检**整窗英文**，进度/取消/活动栏/地图状态文字全部切换；`smoke-33`（新增，切 zh_TW）整窗繁中。
-  三场景 exit 0、stderr 空。最终 13:34:25 build 的最终 zip 解压版复跑 `smoke-27` 仍 exit 0、PNG 301,371 B
+  三场景 exit 0、stderr 空。13:34:45 zip 解压版（运行时同最终版）复跑 `smoke-27` 仍 exit 0、PNG 301,371 B
   （sha `55CACFCA76D8`）；静态检查确认 retranslate connect 存在于 `main.cpp`。
 
 ### 17.5 AMD 钩子退出崩溃：WER 证据、规避与最终复测（重点）
@@ -762,9 +765,10 @@ wall 4.3–10.8 s（搜索约 5 s + 启动/延时），其余 2.6–6.2 s。
 - **复测**：Lead 报告模块枚举确认加载、30 次混合页面（含 1/3 暗色、1/4 settings）全部 exit 0、同一时段
   无新的 `WitchFinder + amdihk64` WER 事件。QA 最终复测：新 build（13:25:25，SHA-256 `8514393F…6B9B`）
   上 **33/33 场景 exit 0、235 checks 全 PASS**（`smoke-09` exit 0、2.9 s、PNG 165,968 B）；13:25:30
-  之后 Application 日志中 WitchFinder 1000/1001 事件数为 **0**；最终 zip 的独立解压版再跑
-  known/settings/locale-switch 3 场景也 exit 0；最终 13:34:25 build（仅 Field 修复）的最终 zip 解压版
-  复跑 6 场景（含 `smoke-09-settings-page` exit 0、2.9 s、165,879 B）全部 exit 0，仍未出现新 WER 事件。
+  之后 Application 日志中 WitchFinder 1000/1001 事件数为 **0**；13:32/13:34 zip 的独立解压版再跑
+  known/settings/locale-switch 3 场景也 exit 0；13:34:45 zip 解压版复跑 6 场景（含
+  `smoke-09-settings-page` exit 0、2.9 s、165,879 B）全部 exit 0，仍未出现新 WER 事件；13:40:02
+  最终 zip 仅同步文档，另解压复跑 `smoke-03-done-known` exit 0（10 checks）。
 - **残余风险**：规避只在检测到 `amdihk64.dll` 时跳过所有 DLL detach；若其它 AMD 版本/其它第三方
   注入钩子在不同模块崩溃、或进程在 `app.exec()` 内部崩溃，则不在规避范围；该做法跳过了正常 CRT
   detach（应用层清理已完成，未见数据丢失）。因此**不宣称 100% 稳定**；发布说明保留「AMD 驱动
@@ -824,17 +828,18 @@ wall 4.3–10.8 s（搜索约 5 s + 启动/延时），其余 2.6–6.2 s。
 
 ## 18. 打包验证（dist / zip）
 
-最终打包由 Lead 于 **13:34:45** 完成（旧 `dist\LowYWitchHutFinder*` 已删除；本报告 §18 校验基于该最终 zip：
-13:34:25 最终 build，含 AMD 规避 + `Field.qml` 仅 Enter 修复）：
+最终打包由 Lead 于 **13:40:02** 完成（旧 `dist\LowYWitchHutFinder*` 已删除；本报告 §18 校验基于该最终 zip：
+13:34:25 最终 build，含 AMD 规避 + `Field.qml` 仅 Enter 修复；13:40:02 仅同步定稿文档，exe/qm/qmldir 未变）：
 
 | 检查 | 实测结果 |
 |---|---|
-| 最终 zip | `dist\WitchFinder-v0.2.0-win64.zip`：**36,469,068 B**，SHA-256 **`D898351D2408F38DE8EED96D48AA47F0ABF838EB4207353A1FB6E5906B743A95`**（与 Lead 最终值一致） |
+| 最终 zip | `dist\WitchFinder-v0.2.0-win64.zip`：**36,470,090 B**，SHA-256 **`211F52323CA7F534F1D4C2290570846F0F4C1C50A8799BAF8FF2E83BCEBCA507`**（13:40:02 定稿文档重打包，与 Lead 最终值一致） |
 | exe | `dist\WitchFinder\WitchFinder.exe` 3,665,920 B；SHA-256 **`44A62927CA867B1704BB7CF50BFE6526687FCAA61D426574E19287FC2B88F334`**，与 `build\bin\Release\WitchFinder.exe` 相同（含 AMD 规避 + Field Enter-only） |
 | 内容 | **1,424 文件 ≈92 MB**：exe；`WitchFinder\qmldir` + `src`（qml）副本；`i18n\en.qm` 77,407 B / `zh_CN.qm` 52,595 B / `zh_TW.qm` 52,649 B（均与新鲜 lrelease **字节相同**）；Qt6Quick / Qt6Qml / Qt6QuickControls2 / Qt6Network / Qt6Svg / Qt6Gui 等 DLL；`qml\QtQuick`、`qml\QtQml`、`qml\QML` 模块；`platforms\qwindows.dll`、imageformats/iconengines/networkinformation 等插件；VC runtime（msvcp140/vcruntime140/concrt140 等）；README、CHANGELOG、LICENSE、THIRD_PARTY_NOTICES、docs\USAGE.md、licenses（cubiomes-MIT / Qt-LGPLv3 / GPLv3） |
-| 文档一致 | README 37,573 B、CHANGELOG 13,124 B、THIRD_PARTY_NOTICES 2,324 B、LICENSE 4,676 B、docs/USAGE.md 49,923 B，与仓库根目录文件 **SHA-256 相同** |
-| 最终 zip 独立解压复测 | 解压到 `build-qa\dist-final2-unzip`（**1,424 files**）；exe SHA-256 = `44A62927…F334`、三 `.qm` 与新鲜编译字节相同、与 dist/build 一致。从解压目录（非仓库 build）运行 env smoke **6 场景**：`smoke-03-done-known` exit 0、10.9 s、PNG 322,028 B；`smoke-09-settings-page` exit 0、2.9 s、165,879 B；`smoke-18-english-done` exit 0、10.6 s、309,147 B；`smoke-27-locale-switch-en` exit 0、5.3 s、301,371 B；`smoke-29-min-size-en-done` exit 0、10.4 s、210,325 B；`smoke-30-settings-en-min` exit 0、2.6 s、144,521 B → **45 checks 全 PASS**（43.1 s，stderr 全空；`build-qa\dist-final2-shots\` / `final2-zip-smoke.json`） |
-| 版本历史（均独立解压验证） | 13:27 的 `36,466,245 B` / `C1F3F1A7…4E9C`（exe `8514393F…6B9B`）：解压到 `build-qa\dist-unzip` 跑 **12 场景 / 88 checks 全 PASS**（84.5 s：initial、known done、no-hit、invalid、settings、English done、terminal、update-check noRelease、dark done、locale switch en、min-size-en done、settings-en-min）；13:32 的 `36,468,935 B` / `E4292919…F67F`（exe 同上）：解压到 `build-qa\dist-final-unzip` 跑 3 场景（known/settings/locale-switch）24 checks 全 PASS。最终 zip 仅增加 Field Enter-only 修复（exe `44A62927…F334`）并重打包；核心/i18n 不变，故 12+3 场景结果继续代表运行时，最终 zip 另跑 6 场景复核 |
+| 文档一致 | README **38,216 B**、CHANGELOG **13,855 B**、THIRD_PARTY_NOTICES 2,324 B、LICENSE 4,676 B、docs/USAGE.md **50,825 B**，与仓库根目录文件 **SHA-256 相同** |
+| 最终 zip 独立解压复测 | 13:40:02 最终 zip 解压到 `build-qa\dist-final3-unzip`（**1,424 files**）：exe SHA-256 = `44A62927…F334`；与 13:34:45 前一 zip 文件列表相同（1424→1424，0 增删），逐文件哈希仅 `README.md`、`CHANGELOG.md`、`docs/USAGE.md` 改变；exe、`WitchFinder\qmldir`、三 `.qm`、Qt/VC 运行库均未变；三 `.qm` 与新鲜编译字节相同、与 dist/build 一致。从该解压目录（非仓库 build）复跑 `smoke-03-done-known`（已知种子 autostart）：**exit 0、10.7 s、PNG 322,021 B、stderr 空 → 10 checks 全 PASS**（`build-qa\dist-final3-shots\` / `final3-zip-smoke.json`） |
+| 最终 zip 独立解压复测（13:34:45 运行时同版） | 解压到 `build-qa\dist-final2-unzip`（**1,424 files**）；exe SHA-256 = `44A62927…F334`（与最终 zip 相同）、三 `.qm` 与新鲜编译字节相同。从解压目录运行 env smoke **6 场景**：`smoke-03-done-known` exit 0、10.9 s、PNG 322,028 B；`smoke-09-settings-page` exit 0、2.9 s、165,879 B；`smoke-18-english-done` exit 0、10.6 s、309,147 B；`smoke-27-locale-switch-en` exit 0、5.3 s、301,371 B；`smoke-29-min-size-en-done` exit 0、10.4 s、210,325 B；`smoke-30-settings-en-min` exit 0、2.6 s、144,521 B → **45 checks 全 PASS**（43.1 s，stderr 全空；`build-qa\dist-final2-shots\` / `final2-zip-smoke.json`）。最终 zip 仅同步文档，exe/qm/qmldir 哈希与此版相同 |
+| 版本历史（均独立解压验证） | 13:27 的 `36,466,245 B` / `C1F3F1A7…4E9C`（exe `8514393F…6B9B`）：解压到 `build-qa\dist-unzip` 跑 **12 场景 / 88 checks 全 PASS**（84.5 s：initial、known done、no-hit、invalid、settings、English done、terminal、update-check noRelease、dark done、locale switch en、min-size-en done、settings-en-min）；13:32 的 `36,468,935 B` / `E4292919…F67F`（exe 同上）：解压到 `build-qa\dist-final-unzip` 跑 3 场景（known/settings/locale-switch）24 checks 全 PASS；13:34:45 的 `36,469,068 B` / `D898351D…3A95`（exe `44A62927…F334`，含 Field 修复）：解压到 `build-qa\dist-final2-unzip` 跑 6 场景 45 checks 全 PASS；13:40:02 的 `36,470,090 B` / `211F5232…A507`（同一 exe，仅定稿文档）：解压到 `build-qa\dist-final3-unzip` 跑 known-done 10 checks 全 PASS。核心/i18n/运行时自 13:34:25 起未变 |
 | 独立目录/中文路径 | Lead 已将 zip 解压到 `D:\DeepSeek harness\_wf_dist_verify\WitchFinder 测试`（中文+空格）、工作目录设为 `C:\Windows\Temp`，env 已知种子 + autostart + shot：exit 0、13.5 s、PNG 321,917 B、stderr 空、搜索完成（`build\final-shots-v2\dist-extract-result.png`，为 AMD 规避后构建）；QA 的独立解压目录为 `build-qa\dist-final2-unzip` |
 
 未做：干净虚拟机 / 无 VC 运行库机器、代码签名、安装器、其它 OS；zip 内容与独立解压启动已验证。
@@ -848,9 +853,9 @@ wall 4.3–10.8 s（搜索约 5 s + 启动/延时），其余 2.6–6.2 s。
   `0xc0000005`/`amdihk64.dll_unloaded`/偏移 `0x6e9c`；同一场景重跑 3/3 正常、非 settings 专属。
   Lead 13:25:25 build 在 `main.cpp` 加规避：`app.exec()` 返回后若 `GetModuleHandleW(L"amdihk64.dll")`
   非空则 `fflush + TerminateProcess(rc)`；Lead 30 次混合页面全部 exit 0、无新 WER；QA 最终
-  **33/33 场景 exit 0**、无新 WER；13:34:25 最终 build（仅 Field 修复）的最终 zip 解压版复跑 6 场景
-  也全部 exit 0。**非根因修复**：第三方 AMD 驱动风险仍在，若其它钩子/其它版本或 exec 内崩溃不在
-  规避范围；发布说明不写「100% 稳定」，详见 §17.5。
+  **33/33 场景 exit 0**、无新 WER；13:34:45 zip 解压版复跑 6 场景也全部 exit 0，13:40:02 最终 zip
+  （同一 exe）复跑 known-done 1 场景 exit 0。**非根因修复**：第三方 AMD 驱动风险仍在，若其它钩子/
+  其它版本或 exec 内崩溃不在规避范围；发布说明不写「100% 稳定」，详见 §17.5。
 - **B2（低，cosmetic）English 1000×650 最小窗口多处省略号截断**：`Low-Y se...`、`Farm plan...`、
   `Bedrock E...`、`Platform, version and s...`、副标题、地图坐标胶囊在 1000×650 英文完成态被
   elide；控件均在、无重叠/越界/丢失，1280×860 英文无截断，中文/繁中 1000×650 正常。建议后续为
@@ -865,8 +870,9 @@ wall 4.3–10.8 s（搜索约 5 s + 启动/延时），其余 2.6–6.2 s。
 - **B8（已修）种子输入框失焦误触发搜索**：QA 静态发现 `Field.qml` 的 TextInput 用
   `onEditingFinished`（失焦也触发）→ `SearchPage.qml:430` 会在有效种子失焦时 `backend.start()`；
   Lead 在验收后 13:34:25 build 改为 **`onAccepted: root.editingFinished()`**（仅 Enter/Return；
-  失焦不再触发），i18n 468 条未变；QA 静态脚本新增 3 项断言（45 checks 全 PASS），最终 zip 解压版
-  复跑 6 场景 exit 0。README「输入框内按 Enter 开始」现准确。详见 §17.7。
+  失焦不再触发），i18n 468 条未变；QA 静态脚本新增 3 项断言（45 checks 全 PASS），13:34:45 zip
+  解压版复跑 6 场景 exit 0，13:40:02 最终 zip 仅文档并复跑 known-done exit 0。README「输入框内按 Enter
+  开始」现准确。详见 §17.7。
 - **B5（低，元数据）exe 无 Windows 版本资源**：`resources/app.rc` 只有图标，`WitchFinder.exe` 的
   FileVersion/ProductVersion 为空（WER 显示 0.0.0.0）；应用内标题/Qt.application.version 为 0.2.0，
   设置/关于正确。可选：在 `.rc` 加 VERSIONINFO，便于文件属性/安装器/WER 识别。
@@ -894,8 +900,9 @@ wall 4.3–10.8 s（搜索约 5 s + 启动/延时），其余 2.6–6.2 s。
   1/4/12 缩放与 1 区域；未测默认范围 1/4 线程、更多种子、长时稳定性/内存；GPU 仅 UI 预览，搜索
   始终 CPU（`searchUsesGpu()` 恒 false）。
 - **崩溃**：修复前 3 次 AMD 钩子退出期 WER 崩溃（§17.5），Lead 已作针对性规避；规避后 QA 33/33
-  场景 exit 0、无新 WER，最终 zip 解压版 6 场景（含 settings）exit 0；未做重复 100 次启停压力、
-  未采集完整 dump、未在无 AMD 驱动/其它 AMD 版本/其它 GPU 机器验证。
+  场景 exit 0、无新 WER，13:34:45 zip 解压版 6 场景（含 settings）exit 0，13:40:02 最终 zip
+  （同一 exe，仅文档）解压后 known-done exit 0；未做重复 100 次启停压力、未采集完整 dump、未在
+  无 AMD 驱动/其它 AMD 版本/其它 GPU 机器验证。
 - **i18n**：lrelease 无 warning 输出检查仅看 exit code/输出中 Warning；未验证 `.qm` 损坏/缺失时
   的 QML 实际显示（仅 loader 单元行为）；未验证系统语言自动选择（本机 zh_CN，probe 的 initialize
   选中 zh_CN；`WITCHFINDER_LOCALE` 显式覆盖已测）。
