@@ -78,13 +78,21 @@ Window {
         const _localeTag = backend.locale
         if (backend.running) {
             if (backend.cancelling) return qsTranslate("WitchFinder", "正在停止")
+            if (backend.phase === "coverage") return qsTranslate("WitchFinder", "正在计算覆盖方案…")
             return qsTranslate("WitchFinder", "正在搜索") + " " + Math.round(backend.progress * 100) + "%"
         }
         if (backend.phase === "completed") {
+            if (backend.isBedrock) {
+                const c = backend.coverage
+                if (c && c.valid === true)
+                    return qsTranslate("WitchFinder", "完成") + " · " + qsTranslate("WitchFinder", "覆盖 %1 座").arg(c.count)
+                return qsTranslate("WitchFinder", "完成") + " · " + qsTranslate("WitchFinder", "无覆盖方案")
+            }
             return qsTranslate("WitchFinder", "完成") + " · " + backend.resultCount + qsTranslate("WitchFinder", " 个结果")
         }
         if (backend.phase === "failed") return qsTranslate("WitchFinder", "失败")
         if (backend.phase === "cancelled") {
+            if (backend.isBedrock) return qsTranslate("WitchFinder", "已停止") + " · " + qsTranslate("WitchFinder", "无覆盖方案")
             return qsTranslate("WitchFinder", "已停止") + " · " + backend.resultCount + qsTranslate("WitchFinder", " 个结果")
         }
         return qsTranslate("WitchFinder", "就绪")

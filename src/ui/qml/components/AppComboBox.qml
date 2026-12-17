@@ -10,6 +10,23 @@ ComboBox {
     font.family: Theme.fontFamily
     font.pixelSize: 12
 
+    function optionText(data) {
+        if (data === null || data === undefined) return ""
+        if (root.textRole.length > 0 && typeof data === "object" && data[root.textRole] !== undefined)
+            return String(data[root.textRole])
+        if (typeof data === "object") return data.label !== undefined ? String(data.label) : ""
+        return String(data)
+    }
+
+    function currentLabel() {
+        const m = root.model
+        const idx = root.currentIndex
+        if (idx < 0 || m === null || m === undefined) return ""
+        if (typeof m === "number") return String(idx)
+        if (idx >= m.length) return ""
+        return root.optionText(m[idx])
+    }
+
     opacity: enabled ? 1.0 : 0.6
     Behavior on opacity { NumberAnimation { duration: Theme.motionFast } }
 
@@ -31,7 +48,7 @@ ComboBox {
         leftPadding: 9
         rightPadding: 22
         verticalAlignment: Text.AlignVCenter
-        text: root.displayText
+        text: root.currentLabel()
         color: Theme.ink
         font: root.font
         elide: Text.ElideRight
@@ -90,7 +107,7 @@ ComboBox {
         height: 28
         hoverEnabled: false
         contentItem: Text {
-            text: modelData
+            text: root.optionText(modelData)
             color: root.currentIndex === index ? Theme.brandText : Theme.ink2
             font.family: Theme.fontFamily
             font.pixelSize: 11
@@ -103,8 +120,10 @@ ComboBox {
         }
         highlighted: root.highlightedIndex === index
         onClicked: {
-            root.currentIndex = index
             root.popup.close()
+            // Controlled usage: the parent owns currentIndex (e.g. via
+            // backend.versionId) and updates it through `activated`.
+            root.activated(index)
         }
     }
 }

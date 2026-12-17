@@ -1,14 +1,38 @@
 #include "core/model/types.h"
 
+#include <algorithm>
 #include <charconv>
 #include <limits>
 
-namespace witchfinder {
+#include "core/worldgen/version_registry.h"
 
+namespace witchfinder {
 namespace {
 
-constexpr int kWorldMinRegion = -58594;
-constexpr int kWorldMaxRegion = 58593;
+int floorDiv64(std::int64_t value, int divisor) {
+    std::int64_t q = value / divisor;
+    std::int64_t r = value % divisor;
+    if (r != 0 && ((r < 0) != (divisor < 0))) --q;
+    return static_cast<int>(q);
+}
+
+bool parseInt64(const std::string& text, std::int64_t& out, bool allowPlus) {
+    auto isSpace = [](unsigned char c) {
+        return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\v' || c == '\f';
+    };
+    const char* first = text.data();
+    const char* last = first + text.size();
+    while (first < last && isSpace(static_cast<unsigned char>(*first))) ++first;
+    while (last > first && isSpace(static_cast<unsigned char>(*(last - 1)))) --last;
+    if (first == last) return false;
+    if (allowPlus && *first == '+') ++first;
+    if (first == last) return false;
+    std::int64_t value = 0;
+    auto result = std::from_chars(first, last, value, 10);
+    if (result.ec != std::errc() || result.ptr != last) return false;
+    out = value;
+    return true;
+}
 
 }  // namespace
 
@@ -16,13 +40,56 @@ SearchConfig defaultSearchConfig() {
     return SearchConfig{};
 }
 
-std::int64_t regionCount(const SearchConfig& config) {
-    if (config.regionMaxX < config.regionMinX || config.regionMaxZ < config.regionMinZ) {
-        return 0;
+int radiusMaxForPlatform(Platform platform) {
+    return platform == Platform::Bedrock ? kBedrockMaxRadius : kJavaMaxRadius;
+}
+
+int simDistanceForConfig(const SearchConfig& config) {
+    return std::clamp(config.bedrockSimDistance, kMinBedrockSimDistance, kMaxBedrockSimDistance);
+}
+
+BlockBounds effectiveSearchBounds(const SearchConfig& config) {
+    BlockBounds b;
+    if (config.centerX < -kWorldBorder || config.centerX > kWorldBorder ||
+        config.centerZ < -kWorldBorder || config.centerZ > kWorldBorder || config.radius < 0) {
+        return b;
     }
-    // Cast before subtracting so even extreme invalid inputs cannot overflow int.
-    return (static_cast<std::int64_t>(config.regionMaxX) - config.regionMinX + 1) *
-           (static_cast<std::int64_t>(config.regionMaxZ) - config.regionMinZ + 1);
+    const std::int64_t loX = std::max<std::int64_t>(config.centerX - config.radius, -kWorldBorder);
+    const std::int64_t hiX = std::min<std::int64_t>(config.centerX + config.radius, kWorldBorder);
+    const std::int64_t loZ = std::max<std::int64_t>(config.centerZ - config.radius, -kWorldBorder);
+    const std::int64_t hiZ = std::min<std::int64_t>(config.centerZ + config.radius, kWorldBorder);
+    if (loX > hiX || loZ > hiZ) return b;
+    b.minX = static_cast<int>(loX);
+    b.maxX = static_cast<int>(hiX);
+    b.minZ = static_cast<int>(loZ);
+    b.maxZ = static_cast<int>(hiZ);
+    return b;
+}
+
+void computeRegionBounds(const BlockBounds& bounds, int& minX, int& maxX, int& minZ, int& maxZ) {
+    if (!bounds.valid()) {
+        minX = 1;
+        maxX = 0;
+        minZ = 1;
+        maxZ = 0;
+        return;
+    }
+    minX = floorDiv64(bounds.minX, 512);
+    maxX = floorDiv64(bounds.maxX, 512);
+    minZ = floorDiv64(bounds.minZ, 512);
+    maxZ = floorDiv64(bounds.maxZ, 512);
+}
+
+std::int64_t countRegions(const BlockBounds& bounds) {
+    if (!bounds.valid()) return 0;
+    int minX = 0, maxX = 0, minZ = 0, maxZ = 0;
+    computeRegionBounds(bounds, minX, maxX, minZ, maxZ);
+    return (static_cast<std::int64_t>(maxX) - minX + 1) *
+           (static_cast<std::int64_t>(maxZ) - minZ + 1);
+}
+
+std::int64_t regionCount(const SearchConfig& config) {
+    return countRegions(effectiveSearchBounds(config));
 }
 
 bool validateSearchConfig(const SearchConfig& config, std::string* reason) {
@@ -30,18 +97,30 @@ bool validateSearchConfig(const SearchConfig& config, std::string* reason) {
         if (reason) *reason = message;
         return false;
     };
-    if (config.regionMinX > config.regionMaxX || config.regionMinZ > config.regionMaxZ) {
-        return fail("region min must not exceed max");
+    if (config.platform != Platform::Java && config.platform != Platform::Bedrock) {
+        return fail("unknown platform");
     }
-    if (config.regionMinX < kWorldMinRegion || config.regionMaxX > kWorldMaxRegion ||
-        config.regionMinZ < kWorldMinRegion || config.regionMaxZ > kWorldMaxRegion) {
-        return fail("region bounds outside world border");
+    const VersionInfo* version = findVersion(config.versionId);
+    if (!version || version->platform != config.platform) {
+        return fail("version does not belong to platform");
     }
+    if (config.centerX < -kWorldBorder || config.centerX > kWorldBorder ||
+        config.centerZ < -kWorldBorder || config.centerZ > kWorldBorder) {
+        return fail("search center outside world border");
+    }
+    if (config.radius < 0) return fail("radius must be >= 0");
+    if (config.radius > radiusMaxForPlatform(config.platform)) {
+        return fail(config.platform == Platform::Bedrock ? "Bedrock radius exceeds 2,097,152"
+                                                         : "Java radius exceeds 30,000,000");
+    }
+    if (!effectiveSearchBounds(config).valid()) return fail("empty search area");
     if (config.lowYThreshold < -64 || config.lowYThreshold > 320) {
         return fail("lowYThreshold out of range");
     }
-    if (config.threads < 0) {
-        return fail("threads must be >= 0 (0 means auto)");
+    if (config.threads < 0) return fail("threads must be >= 0 (0 means auto)");
+    if (config.bedrockSimDistance < kMinBedrockSimDistance ||
+        config.bedrockSimDistance > kMaxBedrockSimDistance) {
+        return fail("simulation distance must be in 4..12");
     }
     return true;
 }
@@ -52,21 +131,11 @@ std::string tpCommand(const SearchHit& hit) {
 }
 
 bool parseSeed(const std::string& text, std::int64_t& out) {
-    auto isSpace = [](unsigned char c) {
-        return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\v' || c == '\f';
-    };
-    const char* first = text.data();
-    const char* last = first + text.size();
-    while (first < last && isSpace(static_cast<unsigned char>(*first))) ++first;
-    while (last > first && isSpace(static_cast<unsigned char>(*(last - 1)))) --last;
-    if (first == last) return false;
-    if (*first == '+') ++first;
-    if (first == last) return false;
-    std::int64_t value = 0;
-    auto result = std::from_chars(first, last, value, 10);
-    if (result.ec != std::errc() || result.ptr != last) return false;
-    out = value;
-    return true;
+    return parseInt64(text, out, true);
+}
+
+bool parseBlockInt(const std::string& text, std::int64_t& out) {
+    return parseInt64(text, out, true);
 }
 
 }  // namespace witchfinder

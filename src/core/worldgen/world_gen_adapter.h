@@ -3,6 +3,8 @@
 #include <cstdint>
 #include <memory>
 
+#include "core/model/types.h"
+
 namespace witchfinder {
 
 struct StructurePosition {
@@ -10,9 +12,17 @@ struct StructurePosition {
     int z = 0;
 };
 
+struct WorldGenSettings {
+    std::int64_t seed = 0;
+    Platform platform = Platform::Java;
+    int versionId = 6;  // default: Java 26.4 (matches SearchConfig)
+    int bedrockSimDistance = kDefaultBedrockSimDistance;
+};
+
 /// Boundary between the search/ranking logic and the world-generation
-/// implementation. v0.1 uses an independent cubiomes-algorithm port; later
-/// accuracy milestones can replace the implementation without touching the UI.
+/// implementation. v0.3 supports one adapter per (platform, version group):
+/// Java through the C++-compiled cubiomes port, Bedrock through the isolated
+/// cubiomes-bedrock DLL wrapper.
 class WorldGenAdapter {
 public:
     virtual ~WorldGenAdapter() = default;
@@ -20,14 +30,22 @@ public:
     /// Candidate swamp-hut chunk origin for structure region (regionX, regionZ).
     virtual StructurePosition structurePosition(int regionX, int regionZ) const = 0;
 
-    /// Biome gate: whether the candidate is in a swamp biome (26.3 normal world).
+    /// Biome gate: whether the candidate is in a swamp biome.
     virtual bool isViableSwampHut(int x, int z) const = 0;
 
-    /// Approximate footprint average terrain height for v0.1 ranking.
-    virtual int estimateFrameY(int x, int z) const = 0;
+    /// Approximate footprint average terrain height (Java low-Y ranking only).
+    /// When `earlyStopAbove` is finite, an implementation may return any value
+    /// greater than it once it can prove the final average is above it (such
+    /// candidates are not hits, so the exact rank value is not needed).
+    virtual int estimateFrameY(int x, int z, int earlyStopAbove = 0x7fffffff) const = 0;
+
+    /// Surface biome at a block position (used by the biome-coloured map).
+    virtual int biomeAt(int blockX, int blockY, int blockZ) const = 0;
 };
 
-/// Creates the v0.1 adapter for Minecraft Java 26.3, normal world preset.
-std::unique_ptr<WorldGenAdapter> makeCubiomesWorldGen(std::int64_t seed);
+/// Creates an adapter for the requested platform/version group and seed.
+/// Returns nullptr when the version id is not valid for the platform or the
+/// generator could not be initialized (e.g. Bedrock DLL unavailable).
+std::unique_ptr<WorldGenAdapter> makeWorldGen(const WorldGenSettings& settings);
 
 }  // namespace witchfinder

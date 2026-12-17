@@ -6,43 +6,104 @@
 
 namespace witchfinder {
 
-constexpr const char* kAppVersion = "0.2.0";
+constexpr const char* kAppVersion = "0.3.0";
 
-/// Search configuration. The v0.2 UI exposes the seed and platform toggle; the
-/// other fields are fixed for now and exist so later milestones can narrow a run.
+/// Java-sized border used for both editions: Java's actual world border is at
+/// +/-29,999,984 (the hard world limit is 30,000,000). Bedrock searches are
+/// capped far below this, but the same clipping keeps every query inside the
+/// world. The square bounds are inclusive block coordinates.
+constexpr int kWorldBorder = 29999984;
+constexpr int kWorldRegionMin = -58594;
+constexpr int kWorldRegionMax = 58593;
+
+constexpr int kJavaMaxRadius = 30000000;      ///< user-facing input cap (blocks, half side)
+constexpr int kBedrockMaxRadius = 2097152;    ///< user-facing input cap (blocks, half side)
+constexpr int kDefaultRadius = 262144;        ///< half side; square side 524,289 blocks
+constexpr int kDefaultBedrockSimDistance = 4;  // Bedrock's in-game default since 1.17.10
+constexpr int kMinBedrockSimDistance = 4;
+constexpr int kMaxBedrockSimDistance = 12;
+
+enum class Platform : int {
+    Java = 0,
+    Bedrock = 1,
+};
+
+/// Search configuration shared by the core, the Qt bridge and tests.
+///
+/// The search area is a square centred on (centerX, centerZ) with half-side
+/// `radius` blocks: |x-centerX| <= radius and |z-centerZ| <= radius, clipped
+/// to the world border. Candidate swamp-hut structure origins are included
+/// only when they fall inside that effective square.
 struct SearchConfig {
     std::int64_t seed = 0;
-    int regionMinX = -512;
-    int regionMaxX = 511;
-    int regionMinZ = -512;
-    int regionMaxZ = 511;
-    int lowYThreshold = -40;
-    int threads = 0;  ///< 0 => hardware concurrency
+    Platform platform = Platform::Java;
+    int versionId = 6;                 ///< id from version_registry() (default: Java 26.4)
+    std::int64_t centerX = 0;
+    std::int64_t centerZ = 0;
+    std::int64_t radius = kDefaultRadius;
+    int lowYThreshold = -40;           ///< Java only
+    int threads = 0;                   ///< 0 => hardware concurrency
+    int bedrockSimDistance = kDefaultBedrockSimDistance;
+};
+
+struct BlockBounds {
+    int minX = 0;
+    int maxX = -1;
+    int minZ = 0;
+    int maxZ = -1;
+
+    bool valid() const { return minX <= maxX && minZ <= maxZ; }
+    std::int64_t width() const { return valid() ? static_cast<std::int64_t>(maxX) - minX + 1 : 0; }
+    std::int64_t height() const { return valid() ? static_cast<std::int64_t>(maxZ) - minZ + 1 : 0; }
 };
 
 struct SearchHit {
-    int approxY = 0;  ///< approximate footprint average height (v0.1)
+    int approxY = 0;  ///< approximate footprint average height (Java low-Y mode)
     int x = 0;
     int z = 0;
+};
+
+struct BedrockHut {
+    int x = 0;
+    int z = 0;
+};
+
+/// Single best Bedrock coverage plan (the UI intentionally exposes one plan;
+/// richer top-N output is left for a later milestone).
+struct BedrockCoverage {
+    bool valid = false;
+    int count = 0;
+    int centerX = 0;                  ///< suggested AFK center (block coords)
+    int centerZ = 0;
+    std::vector<BedrockHut> huts;     ///< covered swamp-hut structure origins
+    int totalHuts = 0;                ///< swamp huts found in the search square
+    int innerRadius = 24;
+    int outerRadius = 0;              ///< effective Euclidean spawn-shell radius
+    int simDistance = kDefaultBedrockSimDistance;
+    int chunkTaxicabLimit = 0;        ///< 0 = no chunk taxicab constraint
+    bool legacySpawn = false;         ///< version < 1.18: fixed 24..54, D ignored
 };
 
 struct SearchProgress {
     std::int64_t processedRegions = 0;
     std::int64_t totalRegions = 0;
-    int hits = 0;
+    int hits = 0;                     ///< Java hits (threshold) or Bedrock swamp huts found
     bool completed = false;
     bool cancelled = false;
+    bool coveragePhase = false;       ///< Bedrock: region scan done, solving coverage
 };
 
 enum class SearchError {
     None = 0,
     InitializationFailed = 1,
     InternalError = 2,
+    InvalidConfiguration = 3,
 };
 
 struct SearchOutcome {
     SearchConfig config;
-    std::vector<SearchHit> hits;
+    std::vector<SearchHit> hits;      ///< Java only (sorted by approxY, x, z)
+    BedrockCoverage coverage;         ///< Bedrock only
     SearchProgress progress;
     SearchError error = SearchError::None;
     bool cancelled = false;
@@ -50,9 +111,22 @@ struct SearchOutcome {
 };
 
 SearchConfig defaultSearchConfig();
+int radiusMaxForPlatform(Platform platform);
+int simDistanceForConfig(const SearchConfig& config);
+
+/// Computes the effective, world-border-clipped square for `config`.
+BlockBounds effectiveSearchBounds(const SearchConfig& config);
+
+/// Region range (inclusive) whose 512-block regions intersect `bounds`.
+void computeRegionBounds(const BlockBounds& bounds, int& minX, int& maxX, int& minZ, int& maxZ);
+
+std::int64_t countRegions(const BlockBounds& bounds);
 std::int64_t regionCount(const SearchConfig& config);
+
 bool validateSearchConfig(const SearchConfig& config, std::string* reason = nullptr);
+
 std::string tpCommand(const SearchHit& hit);
 bool parseSeed(const std::string& text, std::int64_t& out);
+bool parseBlockInt(const std::string& text, std::int64_t& out);
 
 }  // namespace witchfinder

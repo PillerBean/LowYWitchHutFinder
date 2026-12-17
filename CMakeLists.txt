@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(WitchFinder VERSION 0.2.0 LANGUAGES C CXX)
+project(WitchFinder VERSION 0.3.0 LANGUAGES C CXX)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -17,19 +17,19 @@ option(WITCHFINDER_BUILD_TESTS "Build native tests" ON)
 
 # ---------------------------------------------------------------------------
 # cubiomes algorithm port (MIT; see src/core/worldgen/cubiomes_port/PORT_NOTES.md)
-# This is compiled in as an independently maintained C11 unit. reference/cubiomes
-# is only a read-only submodule and is NOT built.
+# v0.3: the Java port is compiled as C++20 translation units (C-style faithful
+# math, C++ language); reference/cubiomes is a read-only reference and NOT built.
 # ---------------------------------------------------------------------------
 set(CUBIOMES_PORT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/core/worldgen/cubiomes_port")
 add_library(witchfinder_cubiomes_port STATIC
-  "${CUBIOMES_PORT_DIR}/biomes.c"
-  "${CUBIOMES_PORT_DIR}/biomenoise.c"
-  "${CUBIOMES_PORT_DIR}/generator.c"
-  "${CUBIOMES_PORT_DIR}/layers.c"
-  "${CUBIOMES_PORT_DIR}/noise.c"
-  "${CUBIOMES_PORT_DIR}/terrainnoise.c"
-  "${CUBIOMES_PORT_DIR}/sin.c"
-  "${CUBIOMES_PORT_DIR}/xrms.c"
+    "${CUBIOMES_PORT_DIR}/biomes.cpp"
+    "${CUBIOMES_PORT_DIR}/biomenoise.cpp"
+    "${CUBIOMES_PORT_DIR}/generator.cpp"
+    "${CUBIOMES_PORT_DIR}/layers.cpp"
+    "${CUBIOMES_PORT_DIR}/noise.cpp"
+    "${CUBIOMES_PORT_DIR}/terrainnoise.cpp"
+    "${CUBIOMES_PORT_DIR}/sin.cpp"
+    "${CUBIOMES_PORT_DIR}/xrms.cpp"
 )
 target_include_directories(witchfinder_cubiomes_port PUBLIC "${CUBIOMES_PORT_DIR}")
 if(MSVC)
@@ -40,15 +40,29 @@ else()
 endif()
 
 # ---------------------------------------------------------------------------
+# Bedrock cubiomes port (MIT) — isolated DLL; exports only wf_bedrock_*.
+# It shares C global symbol names with the Java port, so it must stay a
+# separate shared library. See cmake/Bedrock.cmake and VENDORED.md.
+# ---------------------------------------------------------------------------
+include(cmake/Bedrock.cmake)
+
+# ---------------------------------------------------------------------------
 # core: pure C++20, no Qt
 # ---------------------------------------------------------------------------
 add_library(witchfinder_core STATIC
   src/core/model/types.cpp
+  src/core/worldgen/version_registry.cpp
   src/core/worldgen/cubiomes_adapter.cpp
+  src/core/worldgen/bedrock_adapter.cpp
+  src/core/worldgen/world_gen_factory.cpp
+  src/core/worldgen/biome_palette.cpp
+  src/core/worldgen/biome_map.cpp
+  src/core/search/bedrock_mechanics.cpp
+  src/core/search/bedrock_coverage.cpp
   src/core/search/search_engine.cpp
 )
 target_include_directories(witchfinder_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_link_libraries(witchfinder_core PUBLIC witchfinder_cubiomes_port)
+target_link_libraries(witchfinder_core PUBLIC witchfinder_cubiomes_port WitchFinderBedrock)
 find_package(Threads REQUIRED)
 target_link_libraries(witchfinder_core PUBLIC Threads::Threads)
 if(MSVC)
@@ -80,15 +94,32 @@ if(WITCHFINDER_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_co
   set_target_properties(witchfinder_tests PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
   )
+  witchfinder_bedrock_copy_dll(witchfinder_tests)
   if(MSVC)
     target_compile_options(witchfinder_tests PRIVATE /utf-8 /W3)
   endif()
   add_test(NAME witchfinder_core_tests COMMAND witchfinder_tests)
+
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/bedrock_coverage_probe.cpp")
+    add_executable(witchfinder_coverage_probe tests/bedrock_coverage_probe.cpp)
+    target_link_libraries(witchfinder_coverage_probe PRIVATE witchfinder_core)
+    set_target_properties(witchfinder_coverage_probe PROPERTIES
+      RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+    )
+    if(MSVC)
+      target_compile_options(witchfinder_coverage_probe PRIVATE /utf-8 /W3)
+    endif()
+    witchfinder_bedrock_copy_dll(witchfinder_coverage_probe)
+    add_test(NAME witchfinder_bedrock_coverage_probe COMMAND witchfinder_coverage_probe)
+  endif()
 endif()
 
 # ---------------------------------------------------------------------------
-# Qt 6 QML desktop application (WitchFinder v0.2)
+# Qt 6 QML desktop application (WitchFinder v0.3)
 # ---------------------------------------------------------------------------
 if(WITCHFINDER_BUILD_GUI)
   include(cmake/QmlUi.cmake)
+  if(TARGET WitchFinderApp)
+    witchfinder_bedrock_copy_dll(WitchFinderApp)
+  endif()
 endif()

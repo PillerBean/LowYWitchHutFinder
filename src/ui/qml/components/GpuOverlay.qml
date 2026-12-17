@@ -85,7 +85,7 @@ AppModal {
 
     Text {
         Layout.fillWidth: true
-        text: qsTranslate("WitchFinder", "v0.2 使用 CPU 多线程搜索；OpenCL 后端尚未移植，GPU 开关不会启用任何 GPU 计算。待准确性里程碑完成后再评估 GPU 加速。")
+        text: qsTranslate("WitchFinder", "v0.3 的 Java 与 Bedrock 搜索都使用 CPU 多线程；OpenCL 后端尚未移植，GPU 开关不会启用任何 GPU 计算。待准确性里程碑完成后再评估 GPU 加速。")
         color: Theme.ink2
         font.family: Theme.fontFamily
         font.pixelSize: 10

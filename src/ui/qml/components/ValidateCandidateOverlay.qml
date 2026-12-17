@@ -32,7 +32,7 @@ AppModal {
     }
 
     title: qsTranslate("WitchFinder", "验证候选")
-    subtitle: qsTranslate("WitchFinder", "真实生成验证 · 规划中")
+    subtitle: qsTranslate("WitchFinder", "Java 低 Y 候选 · 真实生成验证 · 规划中")
     iconName: "target"
     cardWidth: 600
     cardHeight: 600
@@ -145,7 +145,7 @@ AppModal {
                 }
                 Text {
                     Layout.fillWidth: true
-                    text: qsTranslate("WitchFinder", "v0.2 只提供估算 Y 与群系门 / 地形估算；官方 26.3 oracle 真实生成验证尚未接入。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。")
+                    text: qsTranslate("WitchFinder", "v0.3 的 Java 结果仍只提供估算 Y 与群系门 / 地形估算；官方生成 oracle 的真实生成验证尚未接入（Bedrock 的覆盖结果同样是几何模型，不估算 Y）。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。")
                     color: Theme.ink2
                     font.family: Theme.fontFamily
                     font.pixelSize: 10
@@ -160,7 +160,7 @@ AppModal {
         heading: qsTranslate("WitchFinder", "接入后将检查")
         lines: [
             qsTranslate("WitchFinder", "候选原点是否属于该区域、群系门是否通过、雕刻与含水层后的真实 footprint 高度，以及结构 piece 是否能实际生成。"),
-            qsTranslate("WitchFinder", "验证结果会与本页的估算 Y 并列展示；在此之前，结果表中的「验证」列仅表示「估算」。")
+            qsTranslate("WitchFinder", "验证会按当前所选版本组进行；验证结果将与本页的估算 Y 并列展示；在此之前，结果表中的「验证」列仅表示「估算」。")
         ]
     }
 }

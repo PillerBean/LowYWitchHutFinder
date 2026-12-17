@@ -2,7 +2,11 @@
 
 #include <cstdint>
 #include <cstring>
+#include <array>
 #include <memory>
+#include <vector>
+
+#include "core/worldgen/version_registry.h"
 
 extern "C" {
 #include "cubiomes_port/biomes.h"
@@ -14,12 +18,10 @@ extern "C" {
 namespace witchfinder {
 namespace {
 
-constexpr int kMcVersion = MC_26_3;
-constexpr int kWorldMinY = -64;
 constexpr int kColYMin = 0;
 constexpr int kColYMax = 48;
 
-// Swamp_Hut structure config for 1.13+ (WorldGen 26.3 uses the same values).
+// Swamp_Hut structure config for 1.13+ (unchanged through 26.4).
 constexpr std::uint64_t kSwampHutSalt = 14357620ULL;
 constexpr std::uint64_t kStructureSpacing = 32ULL;
 constexpr std::uint64_t kStructureSeparation = 24ULL;
@@ -72,10 +74,8 @@ StructurePosition swampHutPosition(std::int64_t worldSeed, int regX, int regZ) {
     return pos;
 }
 
-// Orientation used by the SwampHut piece placement (Java WorldgenRandom
-// setLargeFeatureSeed(worldSeed, chunkX, chunkZ).nextInt(4), with
-// 0=N, 1=E, 2=S, 3=W). This is the same construction as cubiomes'
-// chunkGenerateRnd(), followed by nextInt(4).
+// Orientation used by the SwampHut piece placement, matching cubiomes'
+// chunkGenerateRnd(worldSeed, chunkX, chunkZ).nextInt(4).
 int hutOrientation(std::int64_t worldSeed, int x, int z) {
     const std::uint64_t seed = static_cast<std::uint64_t>(worldSeed);
     const int chunkX = floorDiv(x, 16);
@@ -96,19 +96,18 @@ struct CubiomesWorldGen::State {
     Generator biome;
     TerrainNoise terrain;
     std::int64_t seed = 0;
+    int mc = 0;
+    bool terrainReady = false;
 };
 
-CubiomesWorldGen::CubiomesWorldGen(std::int64_t seed) : state_(std::make_unique<State>()) {
+CubiomesWorldGen::CubiomesWorldGen(std::int64_t seed, int javaMc)
+    : state_(std::make_unique<State>()), mc_(javaMc) {
     state_->seed = seed;
+    state_->mc = javaMc;
     const std::uint64_t worldSeed = static_cast<std::uint64_t>(seed);
 
-    setupGenerator(&state_->biome, kMcVersion, 0);
+    setupGenerator(&state_->biome, javaMc, 0);
     applySeed(&state_->biome, DIM_OVERWORLD, worldSeed);
-
-    // Zero-initialize the terrain noise before setup, as required by cubiomes.
-    std::memset(&state_->terrain, 0, sizeof(state_->terrain));
-    setupTerrainNoise(&state_->terrain, kMcVersion, 0);
-    initTerrainNoise(&state_->terrain, worldSeed, DIM_OVERWORLD);
 }
 
 CubiomesWorldGen::~CubiomesWorldGen() = default;
@@ -118,9 +117,10 @@ StructurePosition CubiomesWorldGen::structurePosition(int regionX, int regionZ) 
 }
 
 bool CubiomesWorldGen::isViableSwampHut(int x, int z) const {
-    // Equivalent to cubiomes' 26.3 Swamp_Hut viability check: sample the
+    // Equivalent to cubiomes' 1.18+ Swamp_Hut viability check: sample the
     // multi-noise biome at the chunk centre, quart coordinates (chunk*4+2),
-    // at y-quart 319>>2, and require swamp.
+    // at y-quart 319>>2, and require swamp. The 1.21-26.4 swamp-hut config and
+    // gate are unchanged across the supported Java groups.
     const int chunkX = floorDiv(x, 16);
     const int chunkZ = floorDiv(z, 16);
     const int quartX = chunkX * 4 + 2;
@@ -131,54 +131,107 @@ bool CubiomesWorldGen::isViableSwampHut(int x, int z) const {
     return biome == swamp;
 }
 
-int CubiomesWorldGen::estimateFrameY(int x, int z) const {
-    // v0.1 approximation: average the terrain-noise surface height over the
-    // oriented footprint anchored at the hut origin. dir 0/2 -> 7(x) x 9(z),
-    // dir 1/3 -> 9(x) x 7(z). A footprint can span up to four chunks; generate
-    // each required chunk's 16x16 column heights once.
+int CubiomesWorldGen::estimateFrameY(int x, int z, int earlyStopAbove) const {
+    // Same approximation as v0.1/v0.2 (average terrain-noise surface height
+    // over the oriented footprint), but v0.3 computes only the footprint
+    // columns. The old path generated four full 16x16 chunk regions (1,024
+    // columns, including all noise cells and block interpolation) to read 63
+    // values; this path samples just the 4x4 noise cells needed by those 63
+    // columns and calls the exact same generateColumn() interpolation. The
+    // result is bit-for-bit identical (verified by test_core).
+    //
+    // dir 0/2 -> 7(x) x 9(z), dir 1/3 -> 9(x) x 7(z).
+    if (!state_->terrainReady) {
+        // Lazy: map-only adapters never need terrain noise, and constructing it
+        // is much more expensive than constructing the biome generator.
+        std::memset(&state_->terrain, 0, sizeof(state_->terrain));
+        setupTerrainNoise(&state_->terrain, state_->mc, 0);
+        initTerrainNoise(&state_->terrain, static_cast<std::uint64_t>(state_->seed), DIM_OVERWORLD);
+        state_->terrainReady = true;
+    }
     const int direction = hutOrientation(state_->seed, x, z);
     const int sizeX = (direction == 0 || direction == 2) ? 7 : 9;
     const int sizeZ = (direction == 0 || direction == 2) ? 9 : 7;
 
-    using HeightMap = int[16 * 16];
-    HeightMap maps[2][2];
-    bool loaded[2][2] = {{false, false}, {false, false}};
-
-    const int baseChunkX = floorDiv(x, 16);
-    const int baseChunkZ = floorDiv(z, 16);
-    const int maxChunkX = floorDiv(x + sizeX - 1, 16);
-    const int maxChunkZ = floorDiv(z + sizeZ - 1, 16);
-    const int nx = maxChunkX - baseChunkX + 1;
-    const int nz = maxChunkZ - baseChunkZ + 1;
-
-    for (int ix = 0; ix < nx; ++ix) {
-        for (int iz = 0; iz < nz; ++iz) {
-            generateRegion(&state_->terrain, baseChunkX + ix, baseChunkZ + iz, 1, 1,
-                           nullptr, kColYMin, kColYMax, maps[ix][iz], 1);
-            loaded[ix][iz] = true;
+    constexpr int kCellWidth = 4;
+    constexpr int kCellHeight = 8;
+    constexpr int kWorldMinY = -64;
+    constexpr int kCols = kColYMax - kColYMin + 1;
+    constexpr int kInterp118 = 1;  // INTERP_1_18 from terrainnoise.h
+    struct Cell {
+        int cx = 0;
+        int cz = 0;
+        std::array<double, kCols> values{};
+    };
+    std::vector<Cell> cells;
+    cells.reserve(24);
+    auto columnFor = [&](int cx, int cz) -> const Cell& {
+        for (const Cell& c : cells) {
+            if (c.cx == cx && c.cz == cz) return c;
         }
-    }
+        Cell c;
+        c.cx = cx;
+        c.cz = cz;
+        sampleNoiseColumn(&state_->terrain, cx, cz, kColYMin, kColYMax, c.values.data());
+        cells.push_back(c);
+        return cells.back();
+    };
 
     std::int64_t sum = 0;
+    int processed = 0;
+    const int total = sizeX * sizeZ;
     for (int bx = 0; bx < sizeX; ++bx) {
         for (int bz = 0; bz < sizeZ; ++bz) {
             const int wx = x + bx;
             const int wz = z + bz;
-            const int cx = floorDiv(wx, 16);
-            const int cz = floorDiv(wz, 16);
-            const int ix = cx - baseChunkX;
-            const int iz = cz - baseChunkZ;
-            const int lx = wx - cx * 16;
-            const int lz = wz - cz * 16;
-            (void)loaded;  // all required maps were generated above
-            sum += maps[ix][iz][lx * 16 + lz];
+            const int cellX = floorDiv(wx, kCellWidth);
+            const int cellZ = floorDiv(wz, kCellWidth);
+            const double percentX = (wx - cellX * kCellWidth) / static_cast<double>(kCellWidth);
+            const double percentZ = (wz - cellZ * kCellWidth) / static_cast<double>(kCellWidth);
+            const Cell& c00 = columnFor(cellX, cellZ);
+            const Cell& c01 = columnFor(cellX, cellZ + 1);
+            const Cell& c10 = columnFor(cellX + 1, cellZ);
+            const Cell& c11 = columnFor(cellX + 1, cellZ + 1);
+            const int y = generateColumn(nullptr, c00.values.data(), c01.values.data(),
+                                         c10.values.data(), c11.values.data(), kColYMin,
+                                         kColYMax, kCellHeight, percentX, percentZ,
+                                         kInterp118, kWorldMinY, 1);
+            sum += y;
+            ++processed;
+            // Early rejection for low-Y search: surface height is always at
+            // least kWorldMinY, so if even the minimum possible remaining
+            // columns cannot bring the average down to the threshold, this
+            // candidate is not a hit. Hits are still computed exactly.
+            if (earlyStopAbove < 0x7fffffff && processed < total) {
+                const std::int64_t remaining = total - processed;
+                const std::int64_t minFinal = sum + remaining * kWorldMinY;
+                if (static_cast<int>(minFinal / total) > earlyStopAbove) {
+                    return earlyStopAbove + 1;
+                }
+            }
         }
     }
     return static_cast<int>(sum / (sizeX * sizeZ));
 }
 
+int CubiomesWorldGen::biomeAt(int blockX, int blockY, int blockZ) const {
+    // Map colours are sampled at 1:4 biome-cell resolution. sampleBiomeNoise
+    // expects quart coordinates for x/z and a quart y (same convention as the
+    // swamp-hut gate above); y=63 blocks -> quart 15 (surface layer).
+    const int qx = floorDiv(blockX, 4);
+    const int qy = floorDiv(blockY, 4);
+    const int qz = floorDiv(blockZ, 4);
+    return sampleBiomeNoise(&state_->biome.bn, nullptr, qx, qy, qz, nullptr, 0);
+}
+
 std::unique_ptr<WorldGenAdapter> makeCubiomesWorldGen(std::int64_t seed) {
-    return std::make_unique<CubiomesWorldGen>(seed);
+    return std::make_unique<CubiomesWorldGen>(seed, MC_26_4);
+}
+
+std::unique_ptr<WorldGenAdapter> makeCubiomesWorldGenForVersion(std::int64_t seed, int versionId) {
+    const VersionInfo* info = findVersion(versionId);
+    if (!info || info->platform != Platform::Java) return nullptr;
+    return std::make_unique<CubiomesWorldGen>(seed, info->javaMc);
 }
 
 }  // namespace witchfinder

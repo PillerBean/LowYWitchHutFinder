@@ -219,8 +219,10 @@ Item {
                         }
                         SettingsRow {
                             title: qsTranslate("WitchFinder", "结果说明")
-                            hint: qsTranslate("WitchFinder", "估算 Y 为近似值；真实生成验证与农场评分规划中")
-                            StatusPill { text: qsTranslate("WitchFinder", "估算模式"); tone: "amber" }
+                            hint: backend.isBedrock
+                                  ? qsTranslate("WitchFinder", "刷怪球壳覆盖为几何模型；真实生成验证与农场评分规划中")
+                                  : qsTranslate("WitchFinder", "估算 Y 为近似值；真实生成验证与农场评分规划中")
+                            StatusPill { text: backend.isBedrock ? qsTranslate("WitchFinder", "几何模型") : qsTranslate("WitchFinder", "估算模式"); tone: "amber" }
                         }
                         SettingsRow {
                             title: qsTranslate("WitchFinder", "更新通道")
@@ -243,12 +245,12 @@ Item {
                         Layout.fillWidth: true
                         visible: page.category === 0
                         title: qsTranslate("WitchFinder", "关于本版本")
-                        tag: "v0.2"
+                        tag: "v" + Qt.application.version
                         hint: qsTranslate("WitchFinder", "预览版")
 
                         Text {
                             Layout.fillWidth: true
-                            text: qsTranslate("WitchFinder", "WitchFinder v0.2 聚焦单种子 Java 26.3 搜索与全新的紫色女巫主题界面。以下是当前各模块的开放状态：")
+                            text: qsTranslate("WitchFinder", "WitchFinder v0.3 支持 Java 多版本低 Y 筛选、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：")
                             color: Theme.ink2
                             font.family: Theme.fontFamily
                             font.pixelSize: 10
@@ -258,21 +260,34 @@ Item {
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 6
-                            RowLayout {
+                            // Flows instead of fixed rows so the availability pills
+                            // wrap inside the card on 1000x650 English windows.
+                            Flow {
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 0
+                                Layout.preferredWidth: 0
+                                Layout.preferredHeight: childrenRect.height
                                 spacing: 6
                                 StatusPill { text: qsTranslate("WitchFinder", "单种子搜索 · 可用"); tone: "ok"; dot: true }
+                                StatusPill { text: qsTranslate("WitchFinder", "多版本与范围 · 可用"); tone: "ok"; dot: true }
+                                StatusPill { text: qsTranslate("WitchFinder", "群系上色地图 · 可用"); tone: "ok"; dot: true }
+                                StatusPill { text: qsTranslate("WitchFinder", "Bedrock 覆盖 · 可用"); tone: "ok"; dot: true }
+                            }
+                            Flow {
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 0
+                                Layout.preferredWidth: 0
+                                Layout.preferredHeight: childrenRect.height
+                                spacing: 6
                                 StatusPill { text: qsTranslate("WitchFinder", "种子列表 · 预览"); tone: "amber" }
                                 StatusPill { text: qsTranslate("WitchFinder", "农场规划 · 预览"); tone: "amber" }
-                            }
-                            RowLayout {
-                                spacing: 6
                                 StatusPill { text: qsTranslate("WitchFinder", "真实生成验证 · 规划中"); tone: "amber" }
                                 StatusPill { text: qsTranslate("WitchFinder", "GPU / OpenCL · 评估中"); tone: "amber" }
                             }
                         }
                         Text {
                             Layout.fillWidth: true
-                            text: qsTranslate("WitchFinder", "估算 Y 由 cubiomes 等效地形噪声按 footprint 平均地表高度计算，并非官方精确结构高度；结果仅供候选筛选参考。")
+                            text: qsTranslate("WitchFinder", "Java 的估算 Y 由 cubiomes 等效地形噪声按 footprint 平均地表高度计算；Bedrock 的覆盖按刷怪球壳几何模型估算。两者都并非官方精确结果，仅供筛选参考。")
                             color: Theme.muted
                             font.family: Theme.fontFamily
                             font.pixelSize: 9
@@ -285,9 +300,9 @@ Item {
                     AppCard {
                         Layout.fillWidth: true
                         visible: page.category === 1
-                        title: qsTranslate("WitchFinder", "默认搜索设置")
-                        tag: qsTranslate("WitchFinder", "只读")
-                        hint: qsTranslate("WitchFinder", "当前由固定配置决定")
+                        title: qsTranslate("WitchFinder", "当前搜索设置")
+                        tag: qsTranslate("WitchFinder", "跟随工作台")
+                        hint: qsTranslate("WitchFinder", "可编辑项在搜索工作台")
 
                         SettingsRow {
                             title: qsTranslate("WitchFinder", "默认线程数")
@@ -304,28 +319,57 @@ Item {
                             }
                         }
                         SettingsRow {
-                            title: qsTranslate("WitchFinder", "默认范围预设")
-                            hint: qsTranslate("WitchFinder", "区域 −512…511，约 ±262,144 方块；其他预设规划中")
-                            StatusPill { text: qsTranslate("WitchFinder", "固定 · 全局"); tone: "brand" }
+                            title: qsTranslate("WitchFinder", "搜索范围")
+                            hint: qsTranslate("WitchFinder", "中心 X/Z 与半径 R 可在「搜索范围」中自定义；超出世界边界自动裁剪，预设档位规划中")
+                            RowLayout {
+                                spacing: 6
+                                Text {
+                                    Layout.maximumWidth: 260
+                                    text: backend.scopeSummary
+                                    color: Theme.ink2
+                                    font.family: Theme.monoFamily
+                                    font.pixelSize: 10
+                                    elide: Text.ElideMiddle
+                                }
+                                StatusPill { text: qsTranslate("WitchFinder", "可调"); tone: "brand" }
+                            }
                         }
                         SettingsRow {
-                            title: qsTranslate("WitchFinder", "世界类型与版本")
-                            hint: qsTranslate("WitchFinder", "普通世界 · Minecraft Java 26.3")
+                            title: qsTranslate("WitchFinder", "平台与版本")
+                            hint: qsTranslate("WitchFinder", "按群系算法变化分组；切换平台后版本列表与默认版本自动切换")
+                            RowLayout {
+                                spacing: 6
+                                Text {
+                                    text: (backend.isBedrock ? "Bedrock" : "Java") + " · " + backend.versionLabel
+                                    color: Theme.ink2
+                                    font.family: Theme.monoFamily
+                                    font.pixelSize: 11
+                                }
+                                StatusPill { text: qsTranslate("WitchFinder", "可选"); tone: "brand" }
+                            }
+                        }
+                        SettingsRow {
+                            title: qsTranslate("WitchFinder", "世界类型")
+                            hint: qsTranslate("WitchFinder", "普通世界；其他世界类型规划中")
                             StatusPill { text: qsTranslate("WitchFinder", "固定"); tone: "brand" }
                         }
                         SettingsRow {
                             title: qsTranslate("WitchFinder", "精度模式")
-                            hint: qsTranslate("WitchFinder", "地形估算；不含雕刻、含水层与真实生成")
-                            StatusPill { text: qsTranslate("WitchFinder", "估算"); tone: "amber" }
+                            hint: backend.isBedrock
+                                  ? qsTranslate("WitchFinder", "刷怪球壳几何模型；不模拟真实刷怪、不估算 Y")
+                                  : qsTranslate("WitchFinder", "地形估算；不含雕刻、含水层与真实生成")
+                            StatusPill { text: backend.isBedrock ? qsTranslate("WitchFinder", "模型") : qsTranslate("WitchFinder", "估算"); tone: "amber" }
                         }
                         SettingsRow {
                             title: qsTranslate("WitchFinder", "最大结果数")
-                            hint: qsTranslate("WitchFinder", "返回全部估算 Y ≤ −40 的候选")
-                            StatusPill { text: qsTranslate("WitchFinder", "全部"); tone: "brand" }
+                            hint: backend.isBedrock
+                                  ? qsTranslate("WitchFinder", "只输出覆盖数量最多的一个 AFK 中心方案")
+                                  : qsTranslate("WitchFinder", "返回全部估算 Y ≤ −40 的候选")
+                            StatusPill { text: backend.isBedrock ? qsTranslate("WitchFinder", "最佳单方案") : qsTranslate("WitchFinder", "全部"); tone: "brand" }
                         }
                         Text {
                             Layout.fillWidth: true
-                            text: qsTranslate("WitchFinder", "搜索参数当前在「搜索工作台」中按 v0.2 固定配置运行；此页仅展示当前值，编辑能力规划中。")
+                            text: qsTranslate("WitchFinder", "搜索参数在「搜索工作台」中按当前平台 / 版本 / 范围实时设置；此页展示当前值与固定约定，更多编辑能力（范围预设、线程数等）规划中。")
                             color: Theme.muted
                             font.family: Theme.fontFamily
                             font.pixelSize: 9
@@ -413,7 +457,7 @@ Item {
                         }
                         Text {
                             Layout.fillWidth: true
-                            text: qsTranslate("WitchFinder", "v0.2 不写入日志文件，也不收集遥测。搜索过程可在活动栏 → 进度 / 命令终端查看。")
+                            text: qsTranslate("WitchFinder", "当前版本不写入日志文件，也不收集遥测。搜索过程可在活动栏 → 进度 / 命令终端查看。")
                             color: Theme.muted
                             font.family: Theme.fontFamily
                             font.pixelSize: 9
@@ -438,7 +482,7 @@ Item {
                         }
                         SettingsRow {
                             title: qsTranslate("WitchFinder", "当前版本")
-                            hint: qsTranslate("WitchFinder", "WitchFinder v0.2 预览版")
+                            hint: qsTranslate("WitchFinder", "WitchFinder v") + Qt.application.version + qsTranslate("WitchFinder", " 预览版")
                             Text {
                                 text: "v" + Qt.application.version
                                 color: Theme.ink2
@@ -448,7 +492,7 @@ Item {
                         }
                         SettingsRow {
                             title: qsTranslate("WitchFinder", "配置存储")
-                            hint: qsTranslate("WitchFinder", "仅用本机 QSettings 保存主题、语言与 GPU 预览开关")
+                            hint: qsTranslate("WitchFinder", "仅用本机 QSettings 保存主题、语言、平台、版本、搜索范围与 GPU 预览开关")
                             StatusPill { text: qsTranslate("WitchFinder", "本地"); tone: "brand" }
                         }
                         Text {

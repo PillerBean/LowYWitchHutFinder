@@ -20,29 +20,50 @@ namespace witchfinder {
 
 class ResourceMonitor;
 
-/// Qt/QML presentation adapter for WitchFinder v0.2.
+/// Qt/QML presentation adapter for WitchFinder v0.3.
 ///
-/// owns the SearchJob and all UI-facing state. The core/app layers stay free of
+/// Owns the SearchJob and all UI-facing state. The core/app layers stay free of
 /// Qt: this class is the only place where core types are turned into QML
 /// properties/signals. QML binds to the context property named "backend".
 class QmlBridge : public QObject {
     Q_OBJECT
 
-    // ---- Fixed v0.2 search scope (mirrors defaultSearchConfig) ----
+    // ---- Search inputs / scope ----
     Q_PROPERTY(QString seed READ seed WRITE setSeed NOTIFY seedChanged)
     Q_PROPERTY(int platform READ platform WRITE setPlatform NOTIFY platformChanged)  // 0 Java, 1 Bedrock
-    Q_PROPERTY(QString version READ version CONSTANT)                                // game version "26.3"
-    Q_PROPERTY(int mode READ mode WRITE setMode NOTIFY modeChanged)                  // 0 low-Y, 1 farm planning preview
+    Q_PROPERTY(int versionId READ versionId WRITE setVersionId NOTIFY versionChanged)
+    Q_PROPERTY(QVariantList versionOptions READ versionOptions NOTIFY versionChanged)
+    Q_PROPERTY(QString versionLabel READ versionLabel NOTIFY versionChanged)
+    Q_PROPERTY(QString version READ versionLabel NOTIFY versionChanged)  // v0.2 alias; prefer versionLabel
+    Q_PROPERTY(int mode READ mode WRITE setMode NOTIFY modeChanged)  // 0 low-Y/coverage, 1 farm planning preview (Java)
     Q_PROPERTY(int threshold READ threshold CONSTANT)
-    Q_PROPERTY(int regionMinX READ regionMinX CONSTANT)
-    Q_PROPERTY(int regionMaxX READ regionMaxX CONSTANT)
-    Q_PROPERTY(int regionMinZ READ regionMinZ CONSTANT)
-    Q_PROPERTY(int regionMaxZ READ regionMaxZ CONSTANT)
-    Q_PROPERTY(int regionCount READ regionCount CONSTANT)
-    Q_PROPERTY(int blockExtent READ blockExtent CONSTANT)
-    Q_PROPERTY(int gridColumns READ gridColumns CONSTANT)
+    Q_PROPERTY(QString centerX READ centerX WRITE setCenterX NOTIFY rangeChanged)
+    Q_PROPERTY(QString centerZ READ centerZ WRITE setCenterZ NOTIFY rangeChanged)
+    Q_PROPERTY(QString radius READ radius WRITE setRadius NOTIFY rangeChanged)
+    Q_PROPERTY(int radiusMax READ radiusMax NOTIFY rangeChanged)
+    Q_PROPERTY(bool radiusClipped READ radiusClipped NOTIFY rangeChanged)
+    Q_PROPERTY(QString scopeSummary READ scopeSummary NOTIFY rangeChanged)
+    Q_PROPERTY(int searchMinX READ searchMinX NOTIFY rangeChanged)
+    Q_PROPERTY(int searchMaxX READ searchMaxX NOTIFY rangeChanged)
+    Q_PROPERTY(int searchMinZ READ searchMinZ NOTIFY rangeChanged)
+    Q_PROPERTY(int searchMaxZ READ searchMaxZ NOTIFY rangeChanged)
+    Q_PROPERTY(int searchWidth READ searchWidth NOTIFY rangeChanged)
+    Q_PROPERTY(int searchHeight READ searchHeight NOTIFY rangeChanged)
+    Q_PROPERTY(int searchCenterX READ searchCenterX NOTIFY rangeChanged)
+    Q_PROPERTY(int searchCenterZ READ searchCenterZ NOTIFY rangeChanged)
+    Q_PROPERTY(int regionMinX READ regionMinX NOTIFY rangeChanged)
+    Q_PROPERTY(int regionMaxX READ regionMaxX NOTIFY rangeChanged)
+    Q_PROPERTY(int regionMinZ READ regionMinZ NOTIFY rangeChanged)
+    Q_PROPERTY(int regionMaxZ READ regionMaxZ NOTIFY rangeChanged)
+    Q_PROPERTY(qint64 regionCount READ regionCount NOTIFY rangeChanged)
+    Q_PROPERTY(int blockExtent READ blockExtent NOTIFY rangeChanged)
+    Q_PROPERTY(int gridColumns READ gridColumns NOTIFY rangeChanged)
     Q_PROPERTY(int threadCount READ threadCount CONSTANT)
     Q_PROPERTY(int hardwareThreads READ hardwareThreads CONSTANT)
+    Q_PROPERTY(int bedrockSimDistance READ bedrockSimDistance WRITE setBedrockSimDistance NOTIFY bedrockSimDistanceChanged)
+    Q_PROPERTY(QString bedrockSpawnHint READ bedrockSpawnHint NOTIFY bedrockSimDistanceChanged)
+    Q_PROPERTY(bool isBedrock READ isBedrock NOTIFY platformChanged)
+    Q_PROPERTY(bool supportsLowY READ supportsLowY NOTIFY platformChanged)
 
     // ---- Appearance / language ----
     Q_PROPERTY(bool dark READ dark WRITE setDark NOTIFY darkChanged)
@@ -64,6 +85,7 @@ class QmlBridge : public QObject {
     Q_PROPERTY(double elapsedSeconds READ elapsedSeconds NOTIFY progressChanged)
     Q_PROPERTY(int resultCount READ resultCount NOTIFY hitsChanged)
     Q_PROPERTY(QVariantList hits READ hits NOTIFY hitsChanged)
+    Q_PROPERTY(QVariantMap coverage READ coverage NOTIFY coverageChanged)
 
     // ---- Activity dock ----
     Q_PROPERTY(QString progressLog READ progressLog NOTIFY progressLogChanged)
@@ -71,7 +93,7 @@ class QmlBridge : public QObject {
     Q_PROPERTY(QString logText READ logText NOTIFY logTextChanged)
     Q_PROPERTY(QString terminalBuffer READ terminalBuffer NOTIFY terminalBufferChanged)
 
-    // ---- GPU / hardware panel (OpenCL backend is preview-only in v0.2) ----
+    // ---- GPU / hardware panel (OpenCL backend is preview-only) ----
     Q_PROPERTY(bool gpuEnabled READ gpuEnabled WRITE setGpuEnabled NOTIFY gpuChanged)
     Q_PROPERTY(bool gpuProbing READ gpuProbing NOTIFY gpuChanged)
     Q_PROPERTY(bool gpuAvailable READ gpuAvailable NOTIFY gpuChanged)
@@ -91,24 +113,49 @@ public:
     explicit QmlBridge(QObject* parent = nullptr);
     ~QmlBridge() override;
 
-    // -- fixed inputs / scope --
+    // -- inputs / scope --
     QString seed() const { return seed_; }
     void setSeed(const QString& value);
     int platform() const { return platform_; }
     void setPlatform(int value);
-    QString version() const;
+    int versionId() const { return versionId_; }
+    void setVersionId(int value);
+    QVariantList versionOptions() const;
+    QString versionLabel() const;
     int mode() const { return mode_; }
     void setMode(int value);
     int threshold() const;
+    QString centerX() const { return centerX_; }
+    QString centerZ() const { return centerZ_; }
+    QString radius() const { return radius_; }
+    void setCenterX(const QString& value);
+    void setCenterZ(const QString& value);
+    void setRadius(const QString& value);
+    int radiusMax() const;
+    bool radiusClipped() const;
+    QString scopeSummary() const;
+    int searchMinX() const;
+    int searchMaxX() const;
+    int searchMinZ() const;
+    int searchMaxZ() const;
+    int searchWidth() const;
+    int searchHeight() const;
+    int searchCenterX() const;
+    int searchCenterZ() const;
     int regionMinX() const;
     int regionMaxX() const;
     int regionMinZ() const;
     int regionMaxZ() const;
-    int regionCount() const;
+    qint64 regionCount() const;
     int blockExtent() const;
     int gridColumns() const;
     int threadCount() const;
     int hardwareThreads() const;
+    int bedrockSimDistance() const { return bedrockSimDistance_; }
+    void setBedrockSimDistance(int value);
+    QString bedrockSpawnHint() const;
+    bool isBedrock() const { return platform_ == 1; }
+    bool supportsLowY() const { return platform_ == 0; }
 
     // -- appearance / language --
     bool dark() const { return dark_; }
@@ -130,6 +177,7 @@ public:
     double elapsedSeconds() const { return elapsed_; }
     int resultCount() const { return hits_.size(); }
     QVariantList hits() const { return hits_; }
+    QVariantMap coverage() const { return coverage_; }
 
     // -- activity --
     QString progressLog() const { return progressLog_; }
@@ -168,17 +216,22 @@ public:
     Q_INVOKABLE void openReleasesPage();
     Q_INVOKABLE QString runCommand(const QString& line);
     Q_INVOKABLE QVariantMap completeCommand(const QString& text, int cursor) const;
+    Q_INVOKABLE QVariantMap biomeGrid(int x0, int z0, int x1, int z1, int cols, int rows);
     Q_INVOKABLE bool shutdown();
 
 signals:
     void seedChanged();
     void platformChanged();
+    void versionChanged();
     void modeChanged();
+    void rangeChanged();
+    void bedrockSimDistanceChanged();
     void darkChanged();
     void localeChanged();
     void stateChanged();
     void progressChanged();
     void hitsChanged();
+    void coverageChanged();
     void progressLogChanged();
     void feedbackLogChanged();
     void logTextChanged();
@@ -195,6 +248,12 @@ private:
     void updateResourceUsage();
     void applyUpdateReply(QNetworkReply* reply);
     QString seedError(const QString& text) const;
+    SearchConfig buildConfig(bool* ok = nullptr) const;
+    bool parseCenterRadius(qint64* cx, qint64* cz, qint64* rad) const;
+    BlockBounds scopeBounds() const;
+    void persistScope();
+    void loadScope();
+    QVariantMap coverageToVariant(const BedrockCoverage& c) const;
 
     SearchJob job_;
     bool running_ = false;
@@ -204,9 +263,17 @@ private:
     QString seed_;
     QString lastSearchedSeed_;
     int platform_ = 0;
+    int versionId_ = 0;
+    int versionIdJava_ = 0;
+    int versionIdBedrock_ = 100;
     int mode_ = 0;
+    QString centerX_ = QStringLiteral("0");
+    QString centerZ_ = QStringLiteral("0");
+    QString radius_ = QStringLiteral("262144");
+    int bedrockSimDistance_ = kDefaultBedrockSimDistance;
 
     QVariantList hits_;
+    QVariantMap coverage_;
     double progress_ = 0.0;
     qint64 processed_ = 0;
     qint64 total_ = 0;
@@ -240,6 +307,7 @@ private:
     bool updateInFlight_ = false;
 
     int lastLogMilestone_ = -1;
+    bool lastCoveragePhase_ = false;
 };
 
 }  // namespace witchfinder
