@@ -9,10 +9,10 @@
 
 #include <memory>
 
-namespace lywh {
+namespace witchfinder {
 namespace {
 
-constexpr const char* kContext = "Lywh";
+constexpr const char* kContext = "WitchFinder";
 
 QString localeFromSystem() {
     const QString name = QLocale::system().name();  // e.g. "zh_CN", "en_US"
@@ -110,4 +110,4 @@ QString I18n::t(const QString& key) {
     return QCoreApplication::translate(kContext, raw.c_str());
 }
 
-}  // namespace lywh
+}  // namespace witchfinder

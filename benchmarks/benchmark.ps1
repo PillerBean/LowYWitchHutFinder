@@ -1,7 +1,7 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-    Reproducible v0.1 performance + determinism benchmark for lywh_tests (build-qa).
+    Reproducible v0.2 performance + determinism benchmark for witchfinder_tests (build-qa).
 
 .DESCRIPTION
     Scenarios (defaults):
@@ -11,7 +11,9 @@
       * thread consistency: known seed, patch -20..19, threshold 320, 1/4/12 threads:
         identical hit sets and ordering (33 hits).
       * scaling: known seed, regions -200..199, threshold -40, 1/4/12 threads once.
-      * tiny single-region search x3: shows the fixed ~100 ms coordinator tick floor.
+      * tiny single-region search x3: short-task latency regression check (v0.1
+        had a fixed ~100 ms coordinator tick; v0.2 wakes the coordinator as soon
+        as the last worker finishes, so 1 region should take well under 0.5 s).
     -Quick runs one repetition for the default/no-hit scenarios.
     -FullScaling additionally runs the full default range at 1/4/12 threads (slow:
     ~30 s single-threaded on the reference machine).
@@ -34,9 +36,9 @@ $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
 
 $root = Split-Path -Parent $PSScriptRoot
-if (-not $Exe) { $Exe = Join-Path $root "build-qa\bin\Release\lywh_tests.exe" }
+if (-not $Exe) { $Exe = Join-Path $root "build-qa\bin\Release\witchfinder_tests.exe" }
 if (-not (Test-Path -LiteralPath $Exe)) {
-    throw "lywh_tests.exe not found at '$Exe'. Build it first: cmake --build build-qa --config Release --target lywh_tests"
+    throw "witchfinder_tests.exe not found at '$Exe'. Build it first: cmake --build build-qa --config Release --target witchfinder_tests"
 }
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
 if ($Quick) { $Repeat = 1; $NoHitRepeat = 1 }
@@ -133,7 +135,7 @@ function Hit-Key {
 }
 
 $logicalCpus = [Environment]::ProcessorCount
-Write-Host "== LowYWitchHutFinder v0.1 benchmark =="
+Write-Host "== WitchFinder v0.2 benchmark =="
 Write-Host "[INFO] exe=$Exe"
 Write-Host "[INFO] logical CPUs=$logicalCpus; repeat=$Repeat; noHitRepeat=$NoHitRepeat"
 Write-Host "[INFO] date=$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss'))"
@@ -285,7 +287,7 @@ if (-not $SkipScaling) {
         rows = $scaleRows
     }
 
-    Write-Host "`n-- 5) tiny search floor: known seed, region (29,-6), threshold -40, single thread, x3 --"
+    Write-Host "`n-- 5) tiny search latency: known seed, region (29,-6), threshold -40, single thread, x3 --"
     $tiny = Invoke-Bench -Label "tiny single region" -BenchArgs @(
         "--min-x", "29", "--max-x", "29", "--min-z", "-6", "--max-z", "-6",
         "--threads", "1", "--threshold", "-40", "--repeat", "3", "--dump")
@@ -294,6 +296,8 @@ if (-not $SkipScaling) {
             Write-Host ("  run: {0} s  hits={1}" -f (Invariant $run.Elapsed), $run.Hits)
         }
         Check ($tiny.Hits.Count -eq 1 -and $tiny.Hits[0].Y -eq -55 -and $tiny.Hits[0].X -eq 15008 -and $tiny.Hits[0].Z -eq -2784) "tiny: still finds the hit"
+        $tinySlow = @($tiny.Runs | Where-Object { $_.Elapsed -ge 0.5 })
+        Check ($tinySlow.Count -eq 0) "tiny: every 1-region run completes in < 0.5 s (no fixed 100 ms coordinator-tick floor)"
         $summary.scenarios += [pscustomobject]@{
             name = "tiny-single-region"
             seed = -143551518615525778

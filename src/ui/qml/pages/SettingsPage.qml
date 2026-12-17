@@ -1,0 +1,512 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import WitchFinder
+
+Item {
+    id: page
+
+    property int category: 0
+    readonly property var localeCodes: ["zh_CN", "zh_TW", "en"]
+    readonly property var categoryDefs: [
+        { icon: "sliders", label: qsTranslate("WitchFinder", "通用") },
+        { icon: "search", label: qsTranslate("WitchFinder", "搜索") },
+        { icon: "target", label: qsTranslate("WitchFinder", "后端与 GPU") },
+        { icon: "log", label: qsTranslate("WitchFinder", "日志") },
+        { icon: "settings", label: qsTranslate("WitchFinder", "高级") }
+    ]
+
+    function selectCategory(index) {
+        if (page.category === index) return
+        page.category = index
+        settingsFlick.contentY = 0
+    }
+
+    function resetDefaults() {
+        backend.resetPreferences()
+        toast.show(qsTranslate("WitchFinder", "已恢复默认设置"),
+                   qsTranslate("WitchFinder", "浅色主题 · GPU 预览关闭 · 系统语言"), "success")
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.leftMargin: 16
+        anchors.rightMargin: 16
+        anchors.topMargin: 12
+        anchors.bottomMargin: 8
+        spacing: 8
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 10
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                spacing: 1
+                Text {
+                    text: qsTranslate("WitchFinder", "设置")
+                    color: Theme.ink
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 21
+                    font.weight: Font.DemiBold
+                }
+                Text {
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    text: qsTranslate("WitchFinder", "主题、语言与实验性功能；部分设置将在后续版本开放。")
+                    color: Theme.muted
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 11
+                }
+            }
+            StatusPill { text: qsTranslate("WitchFinder", "本地保存"); tone: "brand"; dot: true }
+            Text {
+                text: "v" + Qt.application.version
+                color: Theme.faint
+                font.family: Theme.monoFamily
+                font.pixelSize: 10
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 10
+
+            // -------- category rail --------
+            Rectangle {
+                Layout.preferredWidth: 196
+                Layout.minimumWidth: 196
+                Layout.maximumWidth: 196
+                Layout.fillHeight: true
+                color: Theme.surface
+                radius: Theme.radius
+                border.width: 1
+                border.color: Theme.line
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 10
+                    spacing: 4
+
+                    Text {
+                        text: qsTranslate("WitchFinder", "设置分类")
+                        color: Theme.muted
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 9
+                        leftPadding: 6
+                        topPadding: 2
+                        bottomPadding: 4
+                    }
+                    Repeater {
+                        model: page.categoryDefs
+                        Rectangle {
+                            Layout.fillWidth: true
+                            height: 38
+                            radius: 8
+                            color: index === page.category ? Theme.brand50
+                                                           : (catMouse.containsMouse ? Theme.surface2 : "transparent")
+                            border.width: index === page.category ? 1 : 0
+                            border.color: Theme.lineStrong
+                            Behavior on color { ColorAnimation { duration: Theme.motionFast } }
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 9
+                                anchors.rightMargin: 7
+                                spacing: 8
+
+                                AppIcon {
+                                    name: modelData.icon
+                                    iconSize: 15
+                                    tone: "auto"
+                                    opacity: index === page.category ? 1 : 0.7
+                                }
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: modelData.label
+                                    color: index === page.category ? Theme.brandText : Theme.ink2
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 11
+                                    font.weight: index === page.category ? Font.DemiBold : Font.Normal
+                                    elide: Text.ElideRight
+                                }
+                                AppIcon {
+                                    name: "chevron-right"
+                                    iconSize: 10
+                                    tone: "auto"
+                                    opacity: index === page.category ? 0.7 : 0.35
+                                }
+                            }
+                            MouseArea {
+                                id: catMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: page.selectCategory(index)
+                            }
+                        }
+                    }
+                    Item { Layout.fillHeight: true }
+                    Rectangle { Layout.fillWidth: true; height: 1; color: Theme.line; opacity: 0.7 }
+                    Text {
+                        Layout.fillWidth: true
+                        text: qsTranslate("WitchFinder", "设置仅保存在本机（QSettings），不联网、不收集遥测。")
+                        color: Theme.faint
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 9
+                        wrapMode: Text.Wrap
+                        lineHeight: 1.4
+                        leftPadding: 4
+                        topPadding: 3
+                        bottomPadding: 2
+                    }
+                }
+            }
+
+            // -------- content --------
+            Flickable {
+                id: settingsFlick
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                contentWidth: width
+                contentHeight: settingsCol.implicitHeight + 2
+                boundsBehavior: Flickable.StopAtBounds
+                interactive: contentHeight > height
+
+                WheelHandler {
+                    onWheel: (event) => {
+                        const maxY = Math.max(0, settingsFlick.contentHeight - settingsFlick.height)
+                        settingsFlick.contentY = Math.max(0, Math.min(maxY, settingsFlick.contentY - event.angleDelta.y * 0.6))
+                        event.accepted = true
+                    }
+                }
+                ScrollBar.vertical: AppScrollBar { policy: ScrollBar.AsNeeded }
+
+                ColumnLayout {
+                    id: settingsCol
+                    width: settingsFlick.width - 9
+                    spacing: 10
+
+                    // ================= 通用 =================
+                    AppCard {
+                        Layout.fillWidth: true
+                        visible: page.category === 0
+                        title: qsTranslate("WitchFinder", "外观与语言")
+                        tag: qsTranslate("WitchFinder", "可用")
+                        hint: qsTranslate("WitchFinder", "即时生效")
+
+                        SettingsRow {
+                            title: qsTranslate("WitchFinder", "界面主题")
+                            hint: qsTranslate("WitchFinder", "浅色为默认；深色保留同一套紫色强调色与深紫侧栏")
+                            SegmentedControl {
+                                options: [qsTranslate("WitchFinder", "浅色"), qsTranslate("WitchFinder", "深色")]
+                                currentIndex: backend.dark ? 1 : 0
+                                onActivated: function(index) { backend.dark = (index === 1) }
+                            }
+                        }
+                        SettingsRow {
+                            title: qsTranslate("WitchFinder", "界面语言")
+                            hint: qsTranslate("WitchFinder", "切换后立即应用；翻译文件由外部 .qm 提供")
+                            SegmentedControl {
+                                // Language names stay in their own language (also keeps the
+                                // segmented control compact in every UI locale).
+                                options: ["简体中文", "繁體中文", "English"]
+                                currentIndex: Math.max(0, page.localeCodes.indexOf(backend.locale))
+                                onActivated: function(index) { backend.setLocale(page.localeCodes[index]) }
+                            }
+                        }
+                        SettingsRow {
+                            title: qsTranslate("WitchFinder", "结果说明")
+                            hint: qsTranslate("WitchFinder", "估算 Y 为近似值；真实生成验证与农场评分规划中")
+                            StatusPill { text: qsTranslate("WitchFinder", "估算模式"); tone: "amber" }
+                        }
+                        SettingsRow {
+                            title: qsTranslate("WitchFinder", "更新通道")
+                            hint: qsTranslate("WitchFinder", "只访问 GitHub Releases，不使用其他更新源")
+                            StatusPill { text: "GitHub-only"; tone: "brand" }
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTranslate("WitchFinder", "主题与语言会立即生效并保存在本机；不会上传任何数据。")
+                            color: Theme.muted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 9
+                            wrapMode: Text.Wrap
+                            lineHeight: 1.4
+                            topPadding: 2
+                        }
+                    }
+
+                    AppCard {
+                        Layout.fillWidth: true
+                        visible: page.category === 0
+                        title: qsTranslate("WitchFinder", "关于本版本")
+                        tag: "v0.2"
+                        hint: qsTranslate("WitchFinder", "预览版")
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTranslate("WitchFinder", "WitchFinder v0.2 聚焦单种子 Java 26.3 搜索与全新的紫色女巫主题界面。以下是当前各模块的开放状态：")
+                            color: Theme.ink2
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 10
+                            wrapMode: Text.Wrap
+                            lineHeight: 1.45
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 6
+                            RowLayout {
+                                spacing: 6
+                                StatusPill { text: qsTranslate("WitchFinder", "单种子搜索 · 可用"); tone: "ok"; dot: true }
+                                StatusPill { text: qsTranslate("WitchFinder", "种子列表 · 预览"); tone: "amber" }
+                                StatusPill { text: qsTranslate("WitchFinder", "农场规划 · 预览"); tone: "amber" }
+                            }
+                            RowLayout {
+                                spacing: 6
+                                StatusPill { text: qsTranslate("WitchFinder", "真实生成验证 · 规划中"); tone: "amber" }
+                                StatusPill { text: qsTranslate("WitchFinder", "GPU / OpenCL · 评估中"); tone: "amber" }
+                            }
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTranslate("WitchFinder", "估算 Y 由 cubiomes 等效地形噪声按 footprint 平均地表高度计算，并非官方精确结构高度；结果仅供候选筛选参考。")
+                            color: Theme.muted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 9
+                            wrapMode: Text.Wrap
+                            lineHeight: 1.4
+                        }
+                    }
+
+                    // ================= 搜索 =================
+                    AppCard {
+                        Layout.fillWidth: true
+                        visible: page.category === 1
+                        title: qsTranslate("WitchFinder", "默认搜索设置")
+                        tag: qsTranslate("WitchFinder", "只读")
+                        hint: qsTranslate("WitchFinder", "当前由固定配置决定")
+
+                        SettingsRow {
+                            title: qsTranslate("WitchFinder", "默认线程数")
+                            hint: qsTranslate("WitchFinder", "自动使用全部逻辑核心；自定义线程数规划中")
+                            RowLayout {
+                                spacing: 6
+                                Text {
+                                    text: backend.threadCount + qsTranslate("WitchFinder", " 线程")
+                                    color: Theme.ink2
+                                    font.family: Theme.monoFamily
+                                    font.pixelSize: 11
+                                }
+                                StatusPill { text: qsTranslate("WitchFinder", "自动"); tone: "brand" }
+                            }
+                        }
+                        SettingsRow {
+                            title: qsTranslate("WitchFinder", "默认范围预设")
+                            hint: qsTranslate("WitchFinder", "区域 −512…511，约 ±262,144 方块；其他预设规划中")
+                            StatusPill { text: qsTranslate("WitchFinder", "固定 · 全局"); tone: "brand" }
+                        }
+                        SettingsRow {
+                            title: qsTranslate("WitchFinder", "世界类型与版本")
+                            hint: qsTranslate("WitchFinder", "普通世界 · Minecraft Java 26.3")
+                            StatusPill { text: qsTranslate("WitchFinder", "固定"); tone: "brand" }
+                        }
+                        SettingsRow {
+                            title: qsTranslate("WitchFinder", "精度模式")
+                            hint: qsTranslate("WitchFinder", "地形估算；不含雕刻、含水层与真实生成")
+                            StatusPill { text: qsTranslate("WitchFinder", "估算"); tone: "amber" }
+                        }
+                        SettingsRow {
+                            title: qsTranslate("WitchFinder", "最大结果数")
+                            hint: qsTranslate("WitchFinder", "返回全部估算 Y ≤ −40 的候选")
+                            StatusPill { text: qsTranslate("WitchFinder", "全部"); tone: "brand" }
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTranslate("WitchFinder", "搜索参数当前在「搜索工作台」中按 v0.2 固定配置运行；此页仅展示当前值，编辑能力规划中。")
+                            color: Theme.muted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 9
+                            wrapMode: Text.Wrap
+                            lineHeight: 1.4
+                            topPadding: 2
+                        }
+                    }
+
+                    // ================= 后端与 GPU =================
+                    AppCard {
+                        Layout.fillWidth: true
+                        visible: page.category === 2
+                        title: qsTranslate("WitchFinder", "后端与 GPU")
+                        tag: qsTranslate("WitchFinder", "预览")
+                        hint: qsTranslate("WitchFinder", "OpenCL 评估中")
+
+                        SettingsRow {
+                            title: qsTranslate("WitchFinder", "GPU 预览开关")
+                            hint: qsTranslate("WitchFinder", "仅保存界面预览状态；搜索始终使用 CPU，不会改变结果或速度")
+                            AppSwitch {
+                                checked: backend.gpuEnabled
+                                enabled: !backend.running
+                                onToggled: backend.gpuEnabled = nextChecked
+                            }
+                        }
+                        SettingsRow {
+                            title: qsTranslate("WitchFinder", "当前搜索后端")
+                            hint: qsTranslate("WitchFinder", "多线程 CPU，自动选择线程数；搜索中模式锁定为 CPU")
+                            StatusPill { text: qsTranslate("WitchFinder", "CPU 使用中"); tone: "ok"; dot: true }
+                        }
+                        SettingsRow {
+                            title: qsTranslate("WitchFinder", "OpenCL / GPU 加速")
+                            hint: qsTranslate("WitchFinder", "尚未接入；当前不影响搜索结果与速度")
+                            StatusPill { text: qsTranslate("WitchFinder", "评估中"); tone: "amber" }
+                        }
+                        SettingsRow {
+                            title: qsTranslate("WitchFinder", "逻辑核心 / 搜索线程")
+                            hint: qsTranslate("WitchFinder", "由硬件与运行时自动决定")
+                            Text {
+                                text: backend.hardwareThreads + " / " + backend.threadCount
+                                color: Theme.ink2
+                                font.family: Theme.monoFamily
+                                font.pixelSize: 11
+                            }
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTranslate("WitchFinder", "实时资源：") + backend.resourceText
+                            color: Theme.muted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 9
+                            wrapMode: Text.Wrap
+                            topPadding: 2
+                        }
+                    }
+
+                    // ================= 日志 =================
+                    AppCard {
+                        Layout.fillWidth: true
+                        visible: page.category === 3
+                        title: qsTranslate("WitchFinder", "日志与反馈")
+                        tag: qsTranslate("WitchFinder", "规划中")
+                        hint: qsTranslate("WitchFinder", "当前不写入文件")
+
+                        SettingsRow {
+                            title: qsTranslate("WitchFinder", "启用日志")
+                            hint: qsTranslate("WitchFinder", "把搜索诊断写入本地日志文件（规划中）")
+                            AppSwitch { checked: false; enabled: false }
+                        }
+                        SettingsRow {
+                            title: qsTranslate("WitchFinder", "日志目录")
+                            hint: qsTranslate("WitchFinder", "未启用日志；自定义目录规划中")
+                            Text { text: "—"; color: Theme.faint; font.family: Theme.monoFamily; font.pixelSize: 11 }
+                        }
+                        SettingsRow {
+                            title: qsTranslate("WitchFinder", "反馈面板")
+                            hint: qsTranslate("WitchFinder", "活动栏 → 反馈（规划中）")
+                            StatusPill { text: qsTranslate("WitchFinder", "规划中"); tone: "amber" }
+                        }
+                        SettingsRow {
+                            title: qsTranslate("WitchFinder", "命令终端")
+                            hint: qsTranslate("WitchFinder", "活动栏 → 命令终端（help / status / version / seed / start / cancel / clear / theme / language）")
+                            StatusPill { text: qsTranslate("WitchFinder", "可用"); tone: "ok" }
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTranslate("WitchFinder", "v0.2 不写入日志文件，也不收集遥测。搜索过程可在活动栏 → 进度 / 命令终端查看。")
+                            color: Theme.muted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 9
+                            wrapMode: Text.Wrap
+                            lineHeight: 1.4
+                            topPadding: 2
+                        }
+                    }
+
+                    // ================= 高级 =================
+                    AppCard {
+                        Layout.fillWidth: true
+                        visible: page.category === 4
+                        title: qsTranslate("WitchFinder", "更新与版本")
+                        tag: qsTranslate("WitchFinder", "部分可用")
+                        hint: qsTranslate("WitchFinder", "GitHub-only")
+
+                        SettingsRow {
+                            title: qsTranslate("WitchFinder", "检查更新源")
+                            hint: qsTranslate("WitchFinder", "仅 GitHub Releases；不使用其他更新源")
+                            StatusPill { text: "GitHub-only"; tone: "brand" }
+                        }
+                        SettingsRow {
+                            title: qsTranslate("WitchFinder", "当前版本")
+                            hint: qsTranslate("WitchFinder", "WitchFinder v0.2 预览版")
+                            Text {
+                                text: "v" + Qt.application.version
+                                color: Theme.ink2
+                                font.family: Theme.monoFamily
+                                font.pixelSize: 11
+                            }
+                        }
+                        SettingsRow {
+                            title: qsTranslate("WitchFinder", "配置存储")
+                            hint: qsTranslate("WitchFinder", "仅用本机 QSettings 保存主题、语言与 GPU 预览开关")
+                            StatusPill { text: qsTranslate("WitchFinder", "本地"); tone: "brand" }
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTranslate("WitchFinder", "检查更新可前往侧栏「检查更新」；更新只访问 GitHub Releases。")
+                            color: Theme.muted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 9
+                            wrapMode: Text.Wrap
+                            lineHeight: 1.4
+                            topPadding: 2
+                        }
+                    }
+
+                    AppCard {
+                        Layout.fillWidth: true
+                        visible: page.category === 4
+                        title: qsTranslate("WitchFinder", "恢复默认设置")
+                        tag: qsTranslate("WitchFinder", "可用")
+                        hint: qsTranslate("WitchFinder", "不影响当前搜索结果")
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTranslate("WitchFinder", "恢复浅色主题、关闭 GPU 预览并恢复系统语言；不会清空当前搜索结果或中断正在进行的搜索。")
+                            color: Theme.ink2
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 10
+                            wrapMode: Text.Wrap
+                            lineHeight: 1.45
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            AppButton {
+                                text: qsTranslate("WitchFinder", "恢复默认设置")
+                                iconName: "refresh"
+                                onClicked: page.resetDefaults()
+                            }
+                            Item { Layout.fillWidth: true }
+                            Text {
+                                text: qsTranslate("WitchFinder", "主题 · GPU 预览 · 界面语言")
+                                color: Theme.faint
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 9
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    ChatToast {
+        id: toast
+        parent: Overlay.overlay
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 56
+        width: 360
+    }
+}

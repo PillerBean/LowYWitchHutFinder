@@ -4,7 +4,7 @@
 #include <QStringList>
 #include <memory>
 
-namespace lywh {
+namespace witchfinder {
 
 /// Loads external Qt translation files (i18n/<locale>.qm) from disk. No
 /// translations are embedded in the executable. UI text is referenced by keys.
@@ -36,4 +36,4 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 
-}  // namespace lywh
+}  // namespace witchfinder

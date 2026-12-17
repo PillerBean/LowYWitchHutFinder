@@ -11,7 +11,7 @@
 
 #include "core/worldgen/world_gen_adapter.h"
 
-namespace lywh {
+namespace witchfinder {
 namespace {
 
 constexpr int kProgressIntervalMs = 100;
@@ -202,4 +202,4 @@ SearchOutcome runSearch(const SearchConfig& config,
     return outcome;
 }
 
-}  // namespace lywh
+}  // namespace witchfinder

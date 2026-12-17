@@ -7,7 +7,7 @@
 
 #include "core/search/search_engine.h"
 
-namespace lywh {
+namespace witchfinder {
 
 struct SearchJob::Impl {
     std::mutex lifecycle;
@@ -96,4 +96,4 @@ SearchOutcome SearchJob::takeOutcome() {
     return result;
 }
 
-}  // namespace lywh
+}  // namespace witchfinder

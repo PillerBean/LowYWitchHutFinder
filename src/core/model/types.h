@@ -4,12 +4,12 @@
 #include <string>
 #include <vector>
 
-namespace lywh {
+namespace witchfinder {
 
-constexpr const char* kAppVersion = "0.1.0";
+constexpr const char* kAppVersion = "0.2.0";
 
-/// v0.1 search configuration. The UI only exposes the seed; the other fields are
-/// fixed defaults and exist so tests/future milestones can narrow or widen a run.
+/// Search configuration. The v0.2 UI exposes the seed and platform toggle; the
+/// other fields are fixed for now and exist so later milestones can narrow a run.
 struct SearchConfig {
     std::int64_t seed = 0;
     int regionMinX = -512;
@@ -55,4 +55,4 @@ bool validateSearchConfig(const SearchConfig& config, std::string* reason = null
 std::string tpCommand(const SearchHit& hit);
 bool parseSeed(const std::string& text, std::int64_t& out);
 
-}  // namespace lywh
+}  // namespace witchfinder

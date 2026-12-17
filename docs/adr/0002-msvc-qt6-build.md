@@ -1,22 +1,42 @@
-# ADR 0002: v0.1 使用 MSVC + Qt 6.11.2 msvc2022_64
+# ADR 0002: Windows 构建链 —— MSVC + CMake + Qt 6.11.2（v0.2 起含 Qt Quick/QML）
 
-- 日期：2026-12-16
-- 状态：已接受（v0.1）
+- 日期：2026-12-16（v0.1 决定）；2026-12-17 修订（v0.2 QML）
+- 状态：已接受（v0.1 起；v0.2 更新）
 
 ## 背景
 
-最初计划因直接编译 cubiomes 而选用 MinGW/Clang。随后确认 v0.1 仅做 cubiomes 的
-等效移植，且本机没有 Clang/GCC/MSYS2，Qt 仅有 msvc2022_64 套件；用户同意改用
-现成 MSVC + Qt 6.11.2。
+v0.1 因 cubiomes 等效移植与现成 Qt 套件，采用 MSVC + Qt 6.11.2 `msvc2022_64`（原计划因直接编译 cubiomes
+考虑 MinGW/Clang，后放弃）。v0.2 将界面改为 Qt Quick / QML（照搬同作者 SlimeFinder 的 QML 布局），因此
+构建链在原有 C++20 核心之外新增 Qt Quick、Quick Controls 2、Quick Layouts、Svg、Network 与 QML 模块
+部署；v0.1/v0.2 的本机环境仍是 VS 18 2026 + Qt 6.11.2 `msvc2022_64`，继续沿用。
 
 ## 决定
 
-- v0.1 构建链：Visual Studio 2026 + MSVC C++20 + CMake + Qt 6.11.2 msvc2022_64。
-- C++ 源码保持标准可移植（无 MSVC 专属扩展）；cubiomes 移植模块的 MSVC 兼容改动
-  单独记录在 `PORT_NOTES.md`。
-- 后续若恢复 MinGW/Clang 要求，可替换工具链与构建脚本，不改动架构边界。
+1. 构建链：**Visual Studio 18 2026 / MSVC C++20（cl 19.51.36257）+ CMake ≥ 3.21（实测 4.3.1）+
+   Qt 6.11.2 `msvc2022_64`**；Windows 10/11 x64。
+2. v0.2 GUI 目标为 `WitchFinderApp`（输出 `WitchFinder.exe`），链接 Qt6 **Quick / QuickControls2 /
+   QuickLayouts / Svg / Network / Gui**，需要 `Qt6::LinguistTools` 的 `lrelease`；核心/测试目标不链接 Qt。
+3. QML 通过 `cmake/QmlUi.cmake` 的 `qt_add_qml_module(... URI WitchFinder VERSION 1.0 ...)` 编入 exe 资源；
+   其 `qmldir`/`qmltypes` 元数据由后置步骤（及 `scripts/package.ps1`）复制到 exe 旁 `WitchFinder/`；
+   图标资源以 `qt_add_resources` 编入；外部 `.qm` 复制到 exe 旁 `i18n/`。
+4. 构建选项：`WITCHFINDER_BUILD_GUI`（默认 ON）、`WITCHFINDER_BUILD_TESTS`（默认 ON）。只构建核心/测试
+   （`-DWITCHFINDER_BUILD_GUI=OFF`）不需要 Qt；CI 示例即采用此方式。
+5. 脚本：`scripts/build.ps1`（探测 CMake / VS 生成器 2026/2022/2019 / Qt；`-NoGui`、`-SkipTests`、`-QtPrefix`）
+   与 `scripts/package.ps1`（`windeployqt --qmldir src/ui/qml`、`WitchFinder/` 元数据、`.qm`、VC 运行库、许可/文档）；
+   以 **Windows PowerShell 5.1** 编写与验证；**PowerShell 7 未实测**。
+6. C++ 源码保持标准可移植（无 MSVC 专属扩展，除编译选项 `/utf-8`、`/fp:precise` 等）；cubiomes 移植模块的
+   MSVC 兼容改动单独记录在 `PORT_NOTES.md`。浮点仍用 `/fp:precise`（非 MSVC 的 port 用 `-ffp-contract=off`），
+   不启用 `/fp:fast`。
+7. `reference/cubiomes` 仍不参与构建；`tests/i18n_probe` 是独立 Qt6::Core 小工程（不进入产品 target）。
+8. 后续若恢复 MinGW/Clang 或需要 Windows ARM64，可替换工具链与脚本；QML 模块可用性需另验证。
 
 ## 后果
 
-- 优点：无需补装工具链，能立即开发；Qt 版本现成；调试方便。
-- 风险：GitHub Actions `windows-latest` 的 VS 版本与本地不同；CI 需装 Qt 或仅跑核心。
+- 优点：复用现有工具链（VS + Qt 6.11.2 msvc2022_64），QML 界面直接构建/部署；核心测试仍无需 Qt；与
+  SlimeFinder 的 QML 组件/图标适配无需额外依赖。
+- 风险：GitHub Actions `windows-latest` 的 VS 版本与本地不同，且当前 CI 示例只跑 core + tests（不装 Qt → 不构建
+  QML UI）；`WitchFinder/` 元数据、Qt QML 运行库与插件必须随包分发；QML 版本/模块缺失会导致 `QML root failed
+  to load`；PowerShell 7 未实测。
+- 许可：Qt 6.11.2 以 LGPLv3 / GPLv3 / 商业许可提供；动态分发 Qt 库/QML 模块/插件，许可文本见
+  `licenses/Qt-LGPLv3.txt`（含 `licenses/GPLv3.txt` 引用），详见 `THIRD_PARTY_NOTICES.md`。
+- CI：工作流示例保存在 `scripts/github-actions-ci.yml.example`；**因推送 token 缺 `workflow` scope 尚未启用**。

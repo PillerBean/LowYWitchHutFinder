@@ -4,8 +4,8 @@
 
 .DESCRIPTION
     Output:
-      dist\LowYWitchHutFinder\LowYWitchHutFinder.exe   (portable folder)
-      dist\LowYWitchHutFinder-v0.1.0-win64.zip
+      dist\WitchFinder\WitchFinder.exe   (portable folder)
+      dist\WitchFinder-v0.2.0-win64.zip
     The folder contains Qt DLLs/plugins, external i18n\*.qm, VC runtime DLLs,
     README/LICENSE/NOTICES and docs\USAGE.md.
 #>
@@ -41,11 +41,11 @@ function Find-QtPrefix {
 }
 
 $qt = Find-QtPrefix -Requested $QtPrefix
-$exe = Join-Path $BuildDir "bin\Release\LowYWitchHutFinder.exe"
+$exe = Join-Path $BuildDir "bin\Release\WitchFinder.exe"
 if (-not (Test-Path -LiteralPath $exe)) { throw "Executable missing: $exe. Build first." }
 
 $distRoot = Join-Path $root "dist"
-$appName = "LowYWitchHutFinder"
+$appName = "WitchFinder"
 $appDir = Join-Path $distRoot $appName
 if (Test-Path -LiteralPath $appDir) {
     $resolved = (Resolve-Path -LiteralPath $appDir).Path
@@ -59,10 +59,18 @@ Write-Host "==> Staging $appDir"
 
 Copy-Item -LiteralPath $exe -Destination (Join-Path $appDir "$appName.exe") -Force
 
+# The QML module's qmldir/qmltypes metadata is loaded from a "WitchFinder"
+# directory next to the executable (QML code itself is embedded in the exe).
+$moduleDir = Join-Path $BuildDir "WitchFinder"
+if (-not (Test-Path -LiteralPath $moduleDir)) {
+    throw "QML module metadata missing: $moduleDir. Build first."
+}
+Copy-Item -LiteralPath $moduleDir -Destination (Join-Path $appDir $appName) -Recurse -Force
+
 $windeployqt = Join-Path $qt "bin\windeployqt.exe"
 $previousErrorAction = $ErrorActionPreference
 $ErrorActionPreference = "Continue"
-$deployOutput = & $windeployqt --release --no-translations --no-system-d3d-compiler --no-opengl-sw --dir $appDir (Join-Path $appDir "$appName.exe") 2>&1
+$deployOutput = & $windeployqt --release --no-translations --qmldir "$root\src\ui\qml" --dir $appDir (Join-Path $appDir "$appName.exe") 2>&1
 $deployCode = $LASTEXITCODE
 $ErrorActionPreference = $previousErrorAction
 $deployOutput | ForEach-Object { Write-Host $_ }
@@ -109,7 +117,7 @@ if (Test-Path (Join-Path $root "licenses")) {
     Copy-Item -LiteralPath (Join-Path $root "licenses") -Destination $appDir -Recurse -Force
 }
 
-$version = "0.1.0"
+$version = "0.2.0"
 $zip = Join-Path $distRoot "$appName-v$version-win64.zip"
 if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
 Compress-Archive -Path (Join-Path $appDir "*") -DestinationPath $zip -CompressionLevel Optimal

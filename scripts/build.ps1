@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Configure, build and test LowYWitchHutFinder (v0.1).
+    Configure, build and test WitchFinder (v0.2).
 
 .DESCRIPTION
     Windows + MSVC + Qt 6 (msvc2022_64). The cubiomes algorithm port is compiled
@@ -83,7 +83,7 @@ Write-Host "==> Generator: $Generator"
 
 $configureArgs = @("-S", $root, "-B", $BuildDir, "-G", $Generator, "-A", "x64")
 if ($NoGui) {
-    $configureArgs += "-DLYWH_BUILD_GUI=OFF"
+    $configureArgs += "-DWITCHFINDER_BUILD_GUI=OFF"
 } else {
     $qt = Find-QtPrefix -Requested $QtPrefix
     if (-not $qt) {
@@ -92,7 +92,7 @@ if ($NoGui) {
     Write-Host "==> Qt: $qt"
     $configureArgs += "-DCMAKE_PREFIX_PATH=$qt"
 }
-$configureArgs += "-DLYWH_BUILD_TESTS=ON"
+$configureArgs += "-DWITCHFINDER_BUILD_TESTS=ON"
 
 & $cmake @configureArgs
 if ($LASTEXITCODE -ne 0) { throw "CMake configure failed ($LASTEXITCODE)." }
@@ -101,10 +101,10 @@ if ($LASTEXITCODE -ne 0) { throw "CMake configure failed ($LASTEXITCODE)." }
 if ($LASTEXITCODE -ne 0) { throw "CMake build failed ($LASTEXITCODE)." }
 
 if (-not $SkipTests) {
-    $tests = Join-Path $BuildDir "bin\Release\lywh_tests.exe"
+    $tests = Join-Path $BuildDir "bin\Release\witchfinder_tests.exe"
     if (-not (Test-Path -LiteralPath $tests)) { throw "Test executable missing: $tests" }
     & $tests
-    if ($LASTEXITCODE -ne 0) { throw "lywh_tests failed ($LASTEXITCODE)." }
+    if ($LASTEXITCODE -ne 0) { throw "witchfinder_tests failed ($LASTEXITCODE)." }
 }
 
 Write-Host "==> Build complete: $BuildDir"
