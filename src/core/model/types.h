@@ -6,7 +6,7 @@
 
 namespace witchfinder {
 
-constexpr const char* kAppVersion = "0.3.0";
+constexpr const char* kAppVersion = "0.3.1";
 
 /// Java-sized border used for both editions: Java's actual world border is at
 /// +/-29,999,984 (the hard world limit is 30,000,000). Bedrock searches are
@@ -58,7 +58,10 @@ struct BlockBounds {
 };
 
 struct SearchHit {
-    int approxY = 0;  ///< approximate footprint average height (Java low-Y mode)
+    /// Footprint average height (Java low-Y mode).  Exact (`avg_y`) when the
+    /// group is served by the LowYSwampHut tier (see lowyswamphut_engine.h),
+    /// otherwise the cubiomes equivalent-terrain estimate.
+    int approxY = 0;
     int x = 0;
     int z = 0;
 };
@@ -102,7 +105,7 @@ enum class SearchError {
 
 struct SearchOutcome {
     SearchConfig config;
-    std::vector<SearchHit> hits;      ///< Java only (sorted by approxY, x, z)
+    std::vector<SearchHit> hits;      ///< Java only (sorted by Y, x, z; Y exact for supported groups)
     BedrockCoverage coverage;         ///< Bedrock only
     SearchProgress progress;
     SearchError error = SearchError::None;

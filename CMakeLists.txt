@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(WitchFinder VERSION 0.3.0 LANGUAGES C CXX)
+project(WitchFinder VERSION 0.3.1 LANGUAGES C CXX)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -47,6 +47,13 @@ endif()
 include(cmake/Bedrock.cmake)
 
 # ---------------------------------------------------------------------------
+# LowYSwampHut 2.0.3 (MIT) — Java exact precision tier, static C11 library.
+# Used only by the supported Java groups in search_engine (see
+# third_party/lowyswamphut/VENDORED.md); the Bedrock DLL does not link it.
+# ---------------------------------------------------------------------------
+include(cmake/LowYSwampHut.cmake)
+
+# ---------------------------------------------------------------------------
 # core: pure C++20, no Qt
 # ---------------------------------------------------------------------------
 add_library(witchfinder_core STATIC
@@ -59,10 +66,15 @@ add_library(witchfinder_core STATIC
   src/core/worldgen/biome_map.cpp
   src/core/search/bedrock_mechanics.cpp
   src/core/search/bedrock_coverage.cpp
+  src/core/search/lowyswamphut_engine.cpp
   src/core/search/search_engine.cpp
 )
 target_include_directories(witchfinder_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_link_libraries(witchfinder_core PUBLIC witchfinder_cubiomes_port WitchFinderBedrock)
+target_link_libraries(witchfinder_core PUBLIC
+  witchfinder_cubiomes_port
+  WitchFinderBedrock
+  WitchFinderLowYSwampHut
+)
 find_package(Threads REQUIRED)
 target_link_libraries(witchfinder_core PUBLIC Threads::Threads)
 if(MSVC)

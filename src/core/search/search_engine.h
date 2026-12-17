@@ -10,10 +10,18 @@ namespace witchfinder {
 using SearchProgressCallback = std::function<void(const SearchProgress&)>;
 
 /// Synchronous search entry point. Enumerates all structure regions in the
-/// configured bounds, calls the WorldGenAdapter and returns results sorted by
-/// (approxY, x, z). The optional cancel flag is polled between regions; the
-/// optional progress callback is invoked from a coordinator thread roughly
-/// every 100 ms (never concurrently with itself).
+/// configured bounds, keeps candidate origins inside the effective search
+/// square, and returns results sorted by (Y, x, z). Supported Java version
+/// groups are served by the MIT LowYSwampHut exact tier
+/// (core/search/lowyswamphut_engine.h): SearchHit::approxY then carries the
+/// exact footprint average height. All other groups -- including 1.21.4,
+/// 1.21-1.21.3, 26.4 and every Bedrock group -- keep the cubiomes-based
+/// approximation.
+///
+/// The optional cancel flag is polled between work units. The optional progress
+/// callback is invoked serially (never concurrently with itself): roughly every
+/// 100 ms on the cubiomes path, and at start / after each Z band / at the end
+/// on the exact path.
 SearchOutcome runSearch(const SearchConfig& config,
                         const std::atomic<bool>* cancelRequested = nullptr,
                         const SearchProgressCallback& onProgress = {});

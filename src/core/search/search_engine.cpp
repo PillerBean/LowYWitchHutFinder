@@ -13,6 +13,7 @@
 
 #include "core/search/bedrock_coverage.h"
 #include "core/search/bedrock_mechanics.h"
+#include "core/search/lowyswamphut_engine.h"
 #include "core/worldgen/version_registry.h"
 #include "core/worldgen/world_gen_adapter.h"
 
@@ -89,6 +90,14 @@ SearchOutcome runSearch(const SearchConfig& config,
     if (!version || version->platform != config.platform) {
         outcome.error = SearchError::InvalidConfiguration;
         return outcome;
+    }
+
+    // Java exact precision tier (v0.3.1): supported Java version groups are
+    // served by the vendored MIT LowYSwampHut 2.0.3 engine, which computes the
+    // exact footprint average height + aquifer/carver/true-biome gates.  All
+    // other groups (and Bedrock) keep the cubiomes-based path below.
+    if (config.platform == Platform::Java && lowyExactSupported(config.versionId)) {
+        return runLowyExactSearch(config, cancelRequested, onProgress);
     }
 
     const BlockBounds bounds = effectiveSearchBounds(config);
@@ -256,8 +265,14 @@ SearchOutcome runSearch(const SearchConfig& config,
             phase.completed = false;
             reportProgress(phase);
 
-            const BedrockSpawnModel model = bedrockSpawnModel(version->legacySpawn,
-                                                             config.bedrockSimDistance);
+            // Whole pre-1.20.50 groups: 1.16-1.17.41 (index 7), 1.18 (8), 1.19 (9).
+            // The mixed 1.20-1.21.44 group (index 10) stays modern; see
+            // bedrock_mechanics.h and docs/research.
+            const bool pre12050Limit =
+                version->bedrockIndex >= 7 && version->bedrockIndex <= 9;
+            const BedrockSpawnModel model =
+                bedrockSpawnModel(version->legacySpawn, config.bedrockSimDistance,
+                                  pre12050Limit);
             BedrockCoverage result =
                 findBestBedrockCoverage(huts, bounds, model, cancelRequested);
             if (cancelRequested && cancelRequested->load(std::memory_order_relaxed)) {

@@ -38,6 +38,17 @@ struct BedrockCoverageOptions {
 ///       |floorDiv(hx,16) - floorDiv(cx,16)|
 ///     + |floorDiv(hz,16) - floorDiv(cz,16)| <= chunkTaxicabLimit
 ///     (floorDiv rounds toward negative infinity, i.e. it is the chunk index);
+///   * when pre12050HorizontalLimit is set (Mojira MCPE-102197: pre-1.20.50
+///     groups with simulation distance D >= 6), additionally the hut chunk's
+///     NW-centre block
+///       ccx = floorDiv(hx,16)*16 + 7,  ccz = floorDiv(hz,16)*16 + 7
+///     must lie within Euclidean distance 96 blocks of the center:
+///       (ccx-cx)^2 + (ccz-cz)^2 <= 96^2   (boundary inclusive).
+///     This is modelled exactly (not as an "effective outer radius 96"): it
+///     intersects the 24..outerRadius annulus, the taxicab chunk diamond and
+///     the search square. The solver honours the flag literally, regardless
+///     of version; bedrockSpawnModel() only sets it for non-legacy D>=6
+///     pre-1.20.50 models (D<=5 and modern groups leave it false);
 ///   * every distinct hut origin is counted at most once (duplicate input
 ///     entries are collapsed; they still count toward totalHuts);
 ///   * a hut is only counted if covered; the returned `huts` vector contains
@@ -71,8 +82,15 @@ struct BedrockCoverageOptions {
 /// Small/medium cluster domains use an exact column sweep; large clusters use
 /// candidate centers (hut rings, pairwise circle intersections, midpoints,
 /// chunk/taxicab boundaries, square candidates, local hill-climb / window /
-/// focus refinement). The heuristic is not proven optimal for large dense
-/// clusters; the exact scan budget bounds the optimal part deterministically.
+/// focus refinement). With the pre-1.20.50 horizontal limit enabled the
+/// solver also adds ring points / intersections / square-edge hits / taxicab
+/// snaps for the 96-block circle around each hut's chunk NW-centre, tightens
+/// clustering to 208-block Chebyshev cells (two covered chunk NW-centres are
+/// at most 192 apart per axis; arbitrary origins inside a chunk add up to 15
+/// blocks of slack) and tightens the exact-scan domain to the union of
+/// 96-disks. The heuristic is not proven optimal for large
+/// dense clusters; the exact scan budget bounds the optimal part
+/// deterministically.
 ///
 /// `cancel` (optional) is polled periodically. On cancellation the function
 /// returns promptly with the best plan found so far; inspect the cancel flag
