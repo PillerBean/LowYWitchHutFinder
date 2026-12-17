@@ -52,3 +52,15 @@ v0.1/v0.2 的 Java cubiomes 移植是 C 源（`.c`，C11 编译），新代码�
   GitHub linguist 统计可能受缓存 / 规则影响，需发布后确认；Bedrock 上游 C 的编译警告不进入本项目 `/W4`（/W0）——依赖上游正确性测试。
 - 后续：发布后在 GitHub 仓库确认语言占比（C++ 为主）；如需可补充 `.gitattributes`（但不应把项目自有 C++ 误标 vendored）；
   继续保持新代码 C++20、上游 vendored 文件不变；`VENDORED.md` / `PORT_NOTES.md` 随上游更新而更新。
+
+## v0.3.1 修订（2026-12-17 晚，新增 LowYSwampHut vendored C）
+
+- v0.3.1 为 Java 精确档新增第二份 vendored C：**LowYSwampHutFinderBase 2.0.3**（MIT；`third_party/lowyswamphut/`，44 文件，
+  17 `.c` + 24 `.h`/表 + README/LICENSE/VENDORED；原样、未改）。以 C11 静态库 `WitchFinderLowYSwampHut` 只链入 `witchfinder_core`
+  （不链入 Bedrock DLL、不导出）；`cmake/LowYSwampHut.cmake`；MSVC `/W0 /fp:precise /source-charset:utf-8`，非 MSVC `-O2 -w -ffp-contract=off`。
+- `.gitattributes`：`third_party/lowyswamphut/** -text linguist-vendored`（保留字节 / CRLF，排除语言统计）；`VENDORED.md` 记录来源
+  commit `89df28b5…` 与许可；`licenses/lowyswamphut-MIT.txt` + THIRD_PARTY_NOTICES 署名（Copyright (c) 2026 M33Galaxy, SunnySlopes）。
+- **项目自有代码仍 C++20 为主**；新增 C 仅为原样 vendored 上游（cubiomes-bedrock 38 文件 + LowYSwampHut 41 源文件）与薄包装
+  `cubiomes_bedrock_api.c`；这些 vendored C 不计语言统计。发布后仍需核对 GitHub 语言占比（预期 C++ 为主）。
+- 许可 / 归属：LowYSwampHut 的 MIT 义务不因 `linguist-vendored` 而消失；其算法依据 / 验证 / 限制见 research 与上游 README；
+  精确档仍不是官方 oracle，不改变「不写 100% 精确」的声明。

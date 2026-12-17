@@ -94,3 +94,18 @@ v0.2 只提供 Java 低 Y 查找，Bedrock 只是一个「基岩版暂未接入�
   上游 26.70 / 26.71 无独立 enum；覆盖求解在极端密集簇可能变慢（probe 有性能 case，但未做任意输入保证）。
 - 后续：BDS oracle 对拍（位置 / gate / 真实生成 / 刷怪）、按 1.16.100 的细粒度 era、pre-1.20.50 96 格、D=5 实测、大簇更优求解、
   Y / 洞穴 / 地表名额 / 农场效率建模；确认 26.4.1 / 27.0 后更新 Bedrock enum 与版本表。
+
+## v0.3.1 修订（2026-12-17 晚，pre-1.20.50 96 格模型）
+
+- **旧限制已部分落实**：v0.3.0「pre-1.20.50 96 格未建模」→ v0.3.1 对 **1.16–1.17.41（index 7）、1.18（8）、1.19（9）** 在 **D≥6** 时
+  精确建模 MCPE-102197：小屋 chunk NW 中心 block `(floorDiv(x,16)*16+7, floorDiv(z,16)*16+7)` 距 AFK 整数中心欧氏距离 ≤ **96**（含端点），
+  与 `24–128` 球壳 + chunk taxicab ≤ D−1 同时成立才覆盖。`BedrockSpawnModel.pre12050HorizontalLimit`（`bedrockSpawnModel(legacy,D,flag)`）；
+  D=4/5、legacy、现代 26.x 不受影响。
+- **混合组**：`1.20–1.21.44`（index 10）保持现代模型（1.20.50+ 无 96 条件）；其中 **1.20–1.20.41 子集仍未建模**（不拆组），
+  hint、README、USAGE、限制、research 均写明；`bedrockSpawnHint` 对 idx 10 D≥6 仍显示未建模，对 idx 7–9 D≥6 显示「已建模」。
+- **求解器**：96 条件进入 cover predicate；单小屋 x 扫描、精确列扫描域（环 ∪ 96 圆盘）、候选（96 环 / 交点 / 方边 / taxicab 吸附）、
+  簇大小 **≤208**（origin 对最大轴距 207 = 2×96+15）、upper bound、covered 重算 / tie；`exactScanWorkBudget` 默认 **128,000,000**
+  （原 64M）；大簇仍为启发式、不保证最优；取消 / 确定性规则不变。
+- **验证**：probe **134 checks**（原 72 + 62，0 fail）：19 定向 96 case；随机 pre12050 **615** cases（含 240 固定 D=8）+ chunk-edge 120
+  cases 对独立穷举 0 mismatch；单调性 120 / 0 violations / 9 strictly reduced；默认 26.60 / D=4 结果不变；受影响组覆盖可能下降（更准）。
+  详见 [ADR 0008](0008-v031-exact-tier-and-pre12050-limit.md) 与 `docs/research/v0.3.1-precision-and-map-fixes.md`。

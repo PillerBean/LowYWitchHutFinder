@@ -5,6 +5,58 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-17
+
+> 预览版（preview）；已合并到 `main`、打 `v0.3.1` 标签；未上传 GitHub Release 资产，不含自动更新下载。
+> **默认 Java 26.4 仍是近似档**；**26.3 虽走精确引擎但沿用上游 26.2–26.3 btree262 参数树，仍属近似**；精确档只覆盖 26.3 / 26.2 / 1.21.6–26.1.2 / 1.21.5（仅普通世界）。
+> Bedrock 96 格限制仅 `1.16–1.17.41` / `1.18` / `1.19` 且 D≥6 已精确建模；`1.20–1.21.44` 混合组的 1.20–1.20.41 子集仍未建模。
+> QA 第四部分（§39–§53）与最终截图 / zip 结果见 [docs/qa-report.md](docs/qa-report.md)；本文 v0.3.0 记录保留为历史。
+
+### Added
+
+- **Java 第三方精确档（LowYSwampHutFinderBase 2.0.3，MIT）**：
+  - 原样 vendored `third_party/lowyswamphut/`（44 文件：17 `.c` + 24 `.h`/数据表 + README / LICENSE / `VENDORED.md`；上游 `M33Galaxy/LowYSwampHutFinderBase` @ `89df28b501c5adc7e9d62cbb2d593acee7caf427`；Copyright (c) 2026 M33Galaxy, SunnySlopes）；`licenses/lowyswamphut-MIT.txt`；`.gitattributes` `third_party/lowyswamphut/** -text linguist-vendored`。
+  - `cmake/LowYSwampHut.cmake` → 静态 C11 **`WitchFinderLowYSwampHut`**（17 TUs；`/fp:precise /source-charset:utf-8`；非 MSVC `-ffp-contract=off`）；只链入 `witchfinder_core`，不进 Bedrock DLL。
+  - `lowyswamphut_engine.{h,cpp}` + `runSearch()` 自动路由：Java versionIds 0–3（26.3 / 26.2 / 1.21.6–26.1.2 / 1.21.5）→ 精确档；其余（26.4 默认、1.21.4、1.21–1.21.3、全部 Bedrock）保持 cubiomes 近似。26.3 无上游独立分支（`V26_2_26_3` / `biome_tree_262.h`）→ 仍标近似；26.4 上游不支持。
+  - 精确档语义：阶段 1 完整检查（气候门 / 洞穴梯子 / 大陆性 / 含水层 floodedness）+ 阶段 2 精确 footprint 平均高度（63 列、7×9 / 9×7、`MOTION_BLOCKING_NO_LEAVES`、整数截断）+ 雕刻层（Cave + Canyon）+ 灌水判定 + 真实 swamp 群系门（按版本 tree）；`SearchHit::approxY` 在精确档下承载精确 `avg_y`。仅普通世界（Normal）；不是官方游戏内实测 / 真实结构生成。
+  - 验证：**11 个参考点 11/11**（26.2；Y 表见 README / research）；4 个支持组默认范围均 1 hit `(15008, −54, −2784)`、**Y −54**；26.4 fallback 仍 `(15008, −55, −2784)`；1/4/12 线程一致；取消 / 回调抛异常 / 非法配置；默认范围 best **0.144 s** / median **0.155 s** vs 近似 median **1.574 s**（约 **10×**；QA benchmark 60 checks）。
+  - UI：`QmlBridge` 增 `javaExact` / `javaPrecisionHint` / `versionOptions[].exact`；开始日志「精确档 LowYSwampHut · 精确 Y ≤」；SearchPage「第三方精确档」/「近似估算」徽标与精度提示、低 Y 卡「精确 Y 门槛 / 精确 footprint 高度 + 含水层/雕刻」、结果表「小屋精确坐标 (X / 精确 Y / Z)」「精确」徽标、详情 / 空态 / 地图提示条件化；Help / 低 Y 条件 / 更多选项 / 设置加入「Java 精度档（v0.3.1）」与 26.3 例外。
+- **Bedrock pre-1.20.50 96 格水平限制（v0.3.1，MCPE-102197）**：
+  - 规则：对 `1.16–1.17.41`（idx 7）/ `1.18`（8）/ `1.19`（9）整组且 **D≥6**，在 24–128 球壳 + chunk taxicab ≤ D−1 之外，要求小屋 chunk NW 中心 block `(floorDiv(x,16)*16+7, floorDiv(z,16)*16+7)` 到 AFK 整数中心欧氏距离 ≤ **96**（含端点）。D=4/5、legacy、现代 26.x 不受影响；`1.20–1.21.44` 混合组保持现代模型（1.20–1.20.41 子集未建模）。
+  - 求解器：96 进入 cover predicate；单小屋 x 扫描 / 精确列扫描域（环 ∪ 96 圆盘）/ 候选生成（96 环、交点、方边、taxicab 吸附）/ 聚类与 upper-bound cell **208**（origin 对最大轴距 207）/ covered 重算 / tie；`exactScanWorkBudget` **128,000,000**（原 64M）；大簇仍为启发式。
+  - 验证：probe **134 checks**（原 72 + 62）：19 定向 96 case；随机 pre12050 **615** cases（含 240 固定 D=8）+ chunk-edge 120 cases 对独立穷举 **0 mismatch**；heuristic-only 0 mismatch；单调性 120 / 0 violations / 9 strictly reduced；默认 26.60 / D=4 结果不变。受影响组覆盖可能下降（更准、不再高估）。
+  - Hint：受影响组 D≥6「chunk 中心(+7) 距玩家 ≤96 格限制已建模」；混合组 D≥6 仍「1.20.50 前 D≥6 的 96 格限制未建模」；1.16 组保留「1.16.100 前为近似」；legacy「旧版忽略 D」保留。Help / LowY 规则 / 设置同步。
+- **地图矩形铺满 + fit 感知缩放（v0.3.1）**：plot 填满地图卡内容矩形（SearchPage 左右 12 px；plotY=4、plotH=height−8）；`aspect=plotW/plotH`、`pxPerBlock=plotH/curSpanZ`、`spanX=spanZ×aspect` → 世界比例不拉伸、圆仍正圆；适配 `fitSpanZ=max(searchSpanZ, searchSpanX/aspect)` 保证完整范围可见；搜索框 / 网格 / 球壳 / 标记 / biomeGrid（**48–128** 网格）/ 刻度 / 浮层矩形化。
+  - 缩放参考 SlimeFinder `MapPreviewWidget` 的 **0.5–8.0 px/block**：`fitScale=plotH/fitSpanZ`、`minScale=min(0.5,fitScale)`、`maxScale=max(8.0,fitScale)`；大范围最远=适配，小范围可到 0.5 px/block；最多放大 8 px/block；滚轮 ×1.25 / 按钮与聚焦 ×1.45 共用限；`−` 最小缩放变暗禁用；读数相对 fit（<1× 更远）；`atFit` 禁拖；平移 / 聚焦受世界边境钳制；刻度移入图内胶囊（种子条居中、读数右上）。
+- **模拟距离 D 行 / 刻度**：去掉重复「D」与截断「范围 4–12」；左「模拟距离 D」/ 右「= N」；4..12 九刻度按滑块柄心显式对齐（4 左端、8 居中、12 右端），当前值高亮加粗；legacy「旧版忽略 D」保留。
+- **测试 / 文档 / 许可**：`witchfinder_tests` **2479 checks**（+736；原 1743 全保留）；probe **134**；CTest 2/2；UI 静态 **73 checks**；UI env smoke **52 场景 / 368 checks 全 PASS**；benchmark **60 checks**；v0.3.1 13 张截图（11 同名重拍 + `screenshot-java-exact.png` + `screenshot-bedrock-96.png`）；i18n 新增精确档 / 96 等文案（642 条 × 3；以最终 `.ts` / QA §39–§53 为准）；新增 [ADR 0008](docs/adr/0008-v031-exact-tier-and-pre12050-limit.md)、[research v0.3.1](docs/research/v0.3.1-precision-and-map-fixes.md)，ADR 0005/0006/0007 补 v0.3.1 修订；`THIRD_PARTY_NOTICES.md` / `licenses/README.md` 加 LowYSwampHut；`docs/qa-report.md` 追加第四部分 §39–§53（QA 写）。
+
+### Changed
+
+- 版本 `0.3.0` → **`0.3.1`**（CMake、`kAppVersion`、`package.ps1`、tests）；zip `WitchFinder-v0.3.1-win64.zip`。
+- Java 默认 **26.4 明确为近似档**（Y −55；`javaPrecisionHint` 提示「当前版本 26.4 暂无第三方精确引擎」）；26.2 / 26.3 默认种子 Y 由近似 −55 → 精确 **−54**；**26.3 仍标近似**（btree262）。
+- Bedrock 1.16–1.17.41 / 1.18 / 1.19（D≥6）覆盖按 96 条件重算（可能下降；更准）；`1.20–1.21.44` 仍按现代模型；默认 26.60 / D=4 不变。
+- 地图由卡片中央方形 → 矩形铺满；缩放由相对 fitSpan / 最小跨度 256 → 绝对 0.5–8 px/block + fit 感知；缩放读数相对 fit；网格 48–96 → 48–128；种子条 / 刻度 / 浮层布局随之调整；D 行 / 刻度重排。
+- `exactScanWorkBudget` 64,000,000 → **128,000,000**；96 模式聚类 cell 208；probe 72 → 134 checks；core 1743 → 2479 checks。
+- 帮助 / 低 Y 条件 / MoreOptions / Settings 的精度文案：`javaExact` 区分「第三方精确档」/「近似估算」；结果表「验证」列为「精确」（第三方，不代表进游戏验证）或「估算」；设置新增「Java 精确档（部分版本） · 可用」。
+
+### Fixed
+
+- **地图不铺满 / 空白边**：plot 填满地图卡内容矩形；世界比例不拉伸；适配可见完整范围；刻度 / 浮层不再按方形 plot 布局。
+- **缩放无绝对上下限 / 减号行为**：改为 fit 感知 0.5–8 px/block；`−` 在最小缩放变暗禁用；聚焦不超出 fit；`atFit` 阻止拖动。
+- **模拟距离行重复「D」与截断「范围 4–12」**：改为「模拟距离 D」+「= N」；4..12 刻度对齐滑块柄心（4 左端 / 8 居中 / 12 右端）。
+- **Bedrock 96 格高估**：1.16–1.17.41 / 1.18 / 1.19 在 D≥6 的覆盖不再忽略 MCPE-102197（精确 96 圆盘；测试锁定 96 含 / 97 不含、+7 vs +8、taxicab 允许但 96 排除等）。
+- **Java 精度不足**：4 个版本组接入第三方精确档（11/11、Y −54）；仍保留近似档与 26.3 例外；26.4 默认继续近似。
+- 继承 v0.3.0 / v0.2 修复：负 chunk floorDiv、版本 / 校验一致性、AMD 退出规避、Field Enter-only、`retranslate` 等。
+
+### Notes / known limitations
+
+- **默认 Java 26.4 仍是近似档**；26.3 走精确引擎但沿用 26.2–26.3 btree262 参数树，属近似；精确档只支持 4 组 + 普通世界；不是官方游戏内实测 / 真实结构生成，不保证生成 / 找全；无官方 oracle；上游 1.18.2 / 1.19.2 carver 配置未本地验证。
+- **96 格**：仅 1.16–1.17.41 / 1.18 / 1.19 D≥6 已精确建模；`1.20–1.21.44` 的 1.20–1.20.41 子集仍未建模；D=5 口径冲突、legacy 24–54 近似、1.16.100 前近似、大簇启发式、忽略 Y / 洞穴 / 地表名额 / 真实刷怪 / 农场产出、+8 锚点、±1 格边界照旧；无 BDS oracle。
+- 地图缩放 / 浮层为视觉实现；不改变搜索 / 覆盖结果；y=63 地图与 Bedrock gate y≈316 仍可不同；0.14–0.16 / 26.60–26.65 / 26.40 等组内近似。
+- 仍为占位：批量种子列表、Java 农场规划、真实生成验证（「精确」徽标≠进游戏验证）、更多世界类型 / 线程 / 最大结果数 / 范围预设 / 耗时预测、反馈 / 日志、GPU/OpenCL；`恢复默认设置` 文案仍滞后（实际清结果 / 重置平台 / 版本 / 范围 / D；运行中忽略但可能弹 toast）；取消后 `totalHuts` 不保留；更新检查无显式超时 / 仅实测 404；终端 `seed` 运行中提示旧值；exe 无 VERSIONINFO；AMD 规避非根治；无 CUA 真实输入级回归；English 1000×650 / 高 DPI / 干净 VM / 代码签名未完整验证；CI 未启用；版本状态时间敏感。
+- **v0.3.1 QA**（`docs/qa-report.md` 第四部分 §39–§53）：core **2479 checks PASS（4.24 s）**；probe **134 checks PASS（5.73 s）**；CTest **2/2（core 4.19 s + probe 5.73 s = 9.93 s）**；exact 11/11；96 615+120 对拍 0 mismatch；约 10×；benchmark **60 checks PASS（14.9 s）**；UI 静态 **73**；UI smoke **52/52 场景、368 checks、344.1 s**；i18n **642 条**（dist 重打包前 24/25，重打包后解压版 25/25）；无阻断缺陷、**建议发布 v0.3.1**。zip 大小 / SHA-256 只在 QA §39–§53 与发布附件；不写「精确 / 官方实测一致 / 所有机器 100% 稳定」。
+
 ## [0.3.0] - 2026-12-17
 
 > 预览版（preview）；已合并到 `main`、打 `v0.3.0` 标签；未上传 GitHub Release 资产，不含自动更新下载。

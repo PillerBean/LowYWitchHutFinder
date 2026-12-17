@@ -50,3 +50,11 @@ v0.1 因 cubiomes 等效移植与现成 Qt 套件，采用 MSVC + Qt 6.11.2 `msv
 - Java `cubiomes_port` 源改为 `.cpp`，由 `CXX` 以 C++20 编译；`witchfinder_core` / 新代码仍为 C++20；Bedrock 上游 C 保持 C11（vendored）。
   CTest 由 1 个变为 **2 个**（`witchfinder_core_tests`、`witchfinder_bedrock_coverage_probe`）；`package.ps1` 复制 `WitchFinderBedrock.dll`。
 - 仍为 Windows / MSVC 构建；PowerShell 5.1 验证，PS7 未实测；CI 仍未启用（示例会构建 core + tests + 两个 CTest）。
+
+## v0.3.1 复核（2026-12-17 晚）
+
+- 工具链不变（VS 18 2026 / CMake 4.3.1 / Qt 6.11.2）；`project(WitchFinder VERSION 0.3.1)`。
+- 新增 `cmake/LowYSwampHut.cmake`：**`WitchFinderLowYSwampHut`** 静态 C11 库（17 个 upstream `.c`；MSVC `/W0 /fp:precise /source-charset:utf-8`；
+  非 MSVC `-O2 -w -ffp-contract=off`）；只链入 `witchfinder_core`。`witchfinder_core` 现链接 Java 端口 + LowYSwampHut 静态库 + Bedrock DLL 导入库。
+- CTest 仍 2 个，但覆盖增大：core **2479 checks**、probe **134 checks**；最终耗时：core 4.24 s、probe 5.73 s（CTest 4.19 + 5.73 = 9.93 s；QA §39–§53）。打包脚本输出 `WitchFinder-v0.3.1-win64.zip` 并复制
+  `lowyswamphut-MIT.txt` / docs/images 13 张；exe 因静态链接 LowYSwampHut 增至约 4.90 MB。CI 仍仅示例（构建 core / tests / 两库 / 2 个 CTest）。

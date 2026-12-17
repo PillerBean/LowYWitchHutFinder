@@ -41,3 +41,9 @@ cubiomes 上游对 MSVC 支持有限，本机 Qt 6.11.2 仅提供 `msvc2022_64` 
 - 版本表扩展为 7 个 Java 组（`26.4` 默认），见 ADR 0005；`estimateFrameY` 改为只采样 footprint 列并增加早退（结果逐位一致），
   精度声明不变（无官方 26.4 oracle；11 点 exact 8/11、#11 −9）。
 - 新增 Bedrock 世界生成：另一份独立 MIT 端口 cubiomes-bedrock，隔离为 `WitchFinderBedrock.dll`，见 ADR 0006。
+
+## v0.3.1 复核（2026-12-17 晚）
+
+- Java 低 Y 分两条档：cubiomes 端口仍服务 **近似档**（26.4 默认 / 1.21.4 / 1.21–1.21.3）；**4 个版本组**（26.3 / 26.2 / 1.21.6–26.1.2 / 1.21.5）
+  新增 MIT **LowYSwampHutFinderBase 2.0.3 精确档**（原样 vendored，ADR 0008）。独立移植 / 不链接外部运行时依赖的原则不变；两条来源均为 MIT 并保留署名。
+- 精确档不是「cubiomes 被替换」；cubiomes 仍是近似档与 Bedrock 之外 Java 地图 / 群系的基础；`reference/cubiomes` 仍只读、不构建。
