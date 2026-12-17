@@ -11,7 +11,7 @@ extern "C" {
 #include "cubiomes_port/terrainnoise.h"
 }
 
-namespace lywh {
+namespace witchfinder {
 namespace {
 
 constexpr int kMcVersion = MC_26_3;
@@ -181,4 +181,4 @@ std::unique_ptr<WorldGenAdapter> makeCubiomesWorldGen(std::int64_t seed) {
     return std::make_unique<CubiomesWorldGen>(seed);
 }
 
-}  // namespace lywh
+}  // namespace witchfinder

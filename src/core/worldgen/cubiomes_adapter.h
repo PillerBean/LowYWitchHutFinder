@@ -5,7 +5,7 @@
 
 #include "core/worldgen/world_gen_adapter.h"
 
-namespace lywh {
+namespace witchfinder {
 
 /// v0.1 WorldGenAdapter backed by the independently compiled cubiomes port in
 /// cubiomes_port/. Construct one per worker thread to avoid sharing mutable
@@ -27,4 +27,4 @@ private:
     std::unique_ptr<State> state_;
 };
 
-}  // namespace lywh
+}  // namespace witchfinder

@@ -4,7 +4,7 @@
 
 #include "core/model/types.h"
 
-namespace lywh {
+namespace witchfinder {
 
 /// Background search task owned by the application layer (no Qt dependency).
 /// The UI polls progress()/isFinished() from its own timer and calls
@@ -39,4 +39,4 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 
-}  // namespace lywh
+}  // namespace witchfinder

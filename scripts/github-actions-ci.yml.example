@@ -16,7 +16,7 @@ jobs:
           submodules: false
 
       - name: Configure (core + tests; no Qt required)
-        run: cmake -S . -B build-ci -A x64 -DLYWH_BUILD_GUI=OFF -DLYWH_BUILD_TESTS=ON
+        run: cmake -S . -B build-ci -A x64 -DWITCHFINDER_BUILD_GUI=OFF -DWITCHFINDER_BUILD_TESTS=ON
 
       - name: Build
         run: cmake --build build-ci --config Release --parallel

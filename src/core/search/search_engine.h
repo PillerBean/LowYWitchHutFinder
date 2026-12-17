@@ -5,7 +5,7 @@
 
 #include "core/model/types.h"
 
-namespace lywh {
+namespace witchfinder {
 
 using SearchProgressCallback = std::function<void(const SearchProgress&)>;
 
@@ -18,4 +18,4 @@ SearchOutcome runSearch(const SearchConfig& config,
                         const std::atomic<bool>* cancelRequested = nullptr,
                         const SearchProgressCallback& onProgress = {});
 
-}  // namespace lywh
+}  // namespace witchfinder

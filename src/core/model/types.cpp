@@ -3,7 +3,7 @@
 #include <charconv>
 #include <limits>
 
-namespace lywh {
+namespace witchfinder {
 
 namespace {
 
@@ -69,4 +69,4 @@ bool parseSeed(const std::string& text, std::int64_t& out) {
     return true;
 }
 
-}  // namespace lywh
+}  // namespace witchfinder

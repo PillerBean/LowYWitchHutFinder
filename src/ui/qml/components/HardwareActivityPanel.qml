@@ -1,0 +1,318 @@
+import QtQuick
+import QtQuick.Layouts
+import WitchFinder
+
+// Sidebar hardware panel. CPU is the real search backend; GPU/OpenCL is a
+// preview-only toggle (gpuEnabled persists, but search always runs on CPU).
+Rectangle {
+    id: panel
+
+    implicitHeight: 200
+    implicitWidth: 208
+    radius: Theme.radius
+    color: "#211434"
+    border.width: 1
+    border.color: Theme.sidebarLine
+
+    readonly property bool running: backend.searchRunning
+    readonly property bool selectedGpu: backend.gpuEnabled
+    readonly property bool previewGpu: selectedGpu && !running
+    readonly property bool cpuRunning: running
+    readonly property bool compact: height < 184
+
+    property real fanAngle: 0
+    property real heatPhase: 0
+    property real heatOpacity: 0
+
+    readonly property color cpuColor: Theme.brand500
+    readonly property color gpuColor: Theme.amber
+
+    Timer {
+        id: animTimer
+        interval: 16
+        repeat: true
+        running: panel.previewGpu || panel.cpuRunning
+        onTriggered: {
+            if (panel.previewGpu) panel.fanAngle = (panel.fanAngle + 22) % 360
+            if (panel.cpuRunning) panel.heatPhase += 0.08
+        }
+    }
+
+    Timer {
+        id: heatDelayTimer
+        interval: 900
+        repeat: false
+        onTriggered: if (panel.cpuRunning) panel.heatOpacity = 1
+    }
+
+    onCpuRunningChanged: {
+        if (cpuRunning) {
+            heatDelayTimer.restart()
+        } else {
+            heatDelayTimer.stop()
+            heatOpacity = 0
+        }
+    }
+
+    Connections {
+        target: panel
+        function onFanAngleChanged() { fanCanvas.requestPaint() }
+        function onHeatPhaseChanged() { heatCanvas.requestPaint() }
+        function onHeatOpacityChanged() { heatCanvas.requestPaint() }
+        function onCpuColorChanged() { heatCanvas.requestPaint() }
+        function onGpuColorChanged() { fanCanvas.requestPaint() }
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.leftMargin: 8
+        anchors.rightMargin: 8
+        anchors.topMargin: panel.compact ? 5 : 8
+        anchors.bottomMargin: 6
+        spacing: 0
+
+        Item {
+            Layout.fillWidth: true
+            Layout.preferredHeight: panel.compact ? 72 : 84
+
+            Item {
+                id: cpuIcon
+                anchors.centerIn: parent
+                width: 96
+                height: 70
+                opacity: panel.previewGpu ? 0 : 1
+                scale: panel.previewGpu ? 0.78 : 1
+                Behavior on opacity { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+                Behavior on scale { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+
+                Canvas {
+                    id: heatCanvas
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 0
+                    width: 70
+                    height: 30
+                    opacity: panel.heatOpacity
+                    Behavior on opacity { NumberAnimation { duration: 1200; easing.type: Easing.InOutQuad } }
+                    onPaint: {
+                        const ctx = getContext("2d")
+                        ctx.clearRect(0, 0, width, height)
+                        if (panel.heatOpacity <= 0.01) return
+                        ctx.lineWidth = 1.6
+                        ctx.lineCap = "round"
+                        ctx.strokeStyle = Theme.amber
+                        for (let i = 0; i < 3; ++i) {
+                            const baseX = 21 + i * 14
+                            ctx.beginPath()
+                            ctx.globalAlpha = 0.55 + 0.35 * Math.sin(panel.heatPhase + i * 1.7)
+                            for (let k = 0; k <= 6; ++k) {
+                                const yy = 28 - k * 3.8
+                                const xx = baseX + Math.sin(panel.heatPhase * 1.4 + k * 0.9 + i) * 2.4
+                                if (k === 0) ctx.moveTo(xx, yy)
+                                else ctx.lineTo(xx, yy)
+                            }
+                            ctx.stroke()
+                        }
+                        ctx.globalAlpha = 1
+                    }
+                }
+
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 32
+                    width: 44
+                    height: 30
+                    radius: 5
+                    color: "transparent"
+                    border.width: 1.6
+                    border.color: panel.cpuColor
+
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 16
+                        height: 11
+                        radius: 2
+                        color: panel.cpuColor
+                        opacity: panel.cpuRunning ? (0.55 + 0.45 * Math.abs(Math.sin(panel.heatPhase * 1.2))) : 0.9
+                    }
+                }
+
+                Repeater {
+                    model: [
+                        { px: 29, py: 26, w: 6, h: 2 },
+                        { px: 42, py: 26, w: 6, h: 2 },
+                        { px: 55, py: 26, w: 6, h: 2 },
+                        { px: 29, py: 66, w: 6, h: 2 },
+                        { px: 42, py: 66, w: 6, h: 2 },
+                        { px: 55, py: 66, w: 6, h: 2 },
+                        { px: 12, py: 39, w: 2, h: 6 },
+                        { px: 12, py: 51, w: 2, h: 6 },
+                        { px: 74, py: 39, w: 2, h: 6 },
+                        { px: 74, py: 51, w: 2, h: 6 }
+                    ]
+                    Rectangle {
+                        x: modelData.px
+                        y: modelData.py
+                        width: modelData.w
+                        height: modelData.h
+                        radius: 1
+                        color: panel.cpuColor
+                        opacity: 0.5
+                    }
+                }
+            }
+
+            Item {
+                id: gpuIcon
+                anchors.centerIn: parent
+                width: 104
+                height: 70
+                opacity: panel.previewGpu ? 1 : 0
+                scale: panel.previewGpu ? 1 : 0.78
+                Behavior on opacity { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+                Behavior on scale { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+
+                Rectangle {
+                    width: 64
+                    height: 30
+                    radius: 5
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 16
+                    color: "transparent"
+                    border.width: 1.6
+                    border.color: panel.gpuColor
+                }
+                Repeater {
+                    model: 12
+                    Rectangle {
+                        width: 2.4
+                        height: 5
+                        radius: 0.6
+                        color: panel.gpuColor
+                        opacity: 0.75
+                        x: 23 + index * 4.7
+                        y: 47
+                    }
+                }
+                Canvas {
+                    id: fanCanvas
+                    width: 44
+                    height: 44
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 9
+                    onPaint: {
+                        const ctx = getContext("2d")
+                        ctx.clearRect(0, 0, width, height)
+                        ctx.save()
+                        ctx.translate(width / 2, height / 2)
+                        ctx.strokeStyle = Theme.amber
+                        ctx.lineWidth = 1.4
+                        ctx.beginPath()
+                        ctx.arc(0, 0, 15, 0, Math.PI * 2)
+                        ctx.stroke()
+                        ctx.rotate(panel.fanAngle * Math.PI / 180)
+                        ctx.fillStyle = Theme.amber
+                        for (let i = 0; i < 4; ++i) {
+                            ctx.beginPath()
+                            ctx.moveTo(0, 0)
+                            ctx.quadraticCurveTo(9, -4, 13, 2)
+                            ctx.quadraticCurveTo(7, 6, 0, 3)
+                            ctx.closePath()
+                            ctx.fill()
+                            ctx.rotate(Math.PI / 2)
+                        }
+                        ctx.fillStyle = "#211434"
+                        ctx.beginPath()
+                        ctx.arc(0, 0, 2.6, 0, Math.PI * 2)
+                        ctx.fill()
+                        ctx.restore()
+                    }
+                }
+            }
+        }
+
+        Text {
+            Layout.alignment: Qt.AlignHCenter
+            text: panel.running
+                  ? qsTranslate("WitchFinder", "CPU 计算中")
+                  : (panel.selectedGpu ? qsTranslate("WitchFinder", "GPU 预览 · 评估中")
+                                       : qsTranslate("WitchFinder", "CPU 模式"))
+            color: panel.selectedGpu && !panel.running ? Theme.amber : Theme.brand500
+            font.family: Theme.fontFamily
+            font.pixelSize: panel.compact ? 10 : 12
+            font.weight: Font.DemiBold
+            Behavior on color { ColorAnimation { duration: 400 } }
+        }
+        Text {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: 1
+            text: panel.running
+                  ? qsTranslate("WitchFinder", "搜索使用 CPU · GPU 尚未接入")
+                  : (panel.selectedGpu ? qsTranslate("WitchFinder", "OpenCL 尚未接入 · 仅界面预览")
+                                       : qsTranslate("WitchFinder", "使用 CPU 搜索 · 空闲"))
+            color: Theme.sidebarMuted
+            font.family: Theme.fontFamily
+            font.pixelSize: panel.compact ? 8 : 9
+        }
+
+        Item {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: panel.compact ? 3 : 6
+            width: 100
+            height: 22
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                x: 0
+                text: "CPU"
+                color: !panel.previewGpu ? Theme.brand500 : Theme.sidebarFaint
+                font.family: Theme.fontFamily
+                font.pixelSize: 9
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.right: parent.right
+                text: "GPU"
+                color: panel.previewGpu ? Theme.amber : Theme.sidebarFaint
+                font.family: Theme.fontFamily
+                font.pixelSize: 9
+            }
+            Rectangle {
+                width: 42
+                height: 21
+                radius: 11
+                anchors.centerIn: parent
+                color: panel.previewGpu ? "#5A4424" : "#35234D"
+                border.width: 1
+                border.color: panel.previewGpu ? Theme.alpha(Theme.amber, 0.65) : Theme.brand600
+                Behavior on color { ColorAnimation { duration: 240 } }
+
+                Rectangle {
+                    width: 15
+                    height: 15
+                    radius: 8
+                    y: 2
+                    x: panel.previewGpu ? 24 : 2
+                    color: panel.previewGpu ? Theme.amber : Theme.brand500
+                    Behavior on x { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+                    Behavior on color { ColorAnimation { duration: 240 } }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    enabled: !panel.running
+                    cursorShape: panel.running ? Qt.ArrowCursor : Qt.PointingHandCursor
+                    onClicked: backend.gpuEnabled = !backend.gpuEnabled
+                }
+            }
+        }
+
+        Text {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: 3
+            text: panel.running ? qsTranslate("WitchFinder", "搜索中 · 模式已锁定为 CPU")
+                                : qsTranslate("WitchFinder", "点击开关预览 GPU 状态")
+            color: Theme.sidebarFaint
+            font.family: Theme.fontFamily
+            font.pixelSize: 8
+        }
+    }
+}

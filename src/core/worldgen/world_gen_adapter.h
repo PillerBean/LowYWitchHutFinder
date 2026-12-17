@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <memory>
 
-namespace lywh {
+namespace witchfinder {
 
 struct StructurePosition {
     int x = 0;
@@ -30,4 +30,4 @@ public:
 /// Creates the v0.1 adapter for Minecraft Java 26.3, normal world preset.
 std::unique_ptr<WorldGenAdapter> makeCubiomesWorldGen(std::int64_t seed);
 
-}  // namespace lywh
+}  // namespace witchfinder
