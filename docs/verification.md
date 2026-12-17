@@ -1,294 +1,259 @@
-# 验证记录（WitchFinder v0.2.0）
+# 验证记录（WitchFinder v0.3.0）
 
-> 适用版本：**WitchFinder v0.2.0 预览版**（已合并 `main`，2026-12-17）。
-> **v0.2 QA 已写入 `docs/qa-report.md` 第二部分（§12–§22）**；该报告同时保留 v0.1 历史 QA（2026-12-16，其中的
-> 耗时 / 断言数 / i18n 39-key 只作历史参考，**不能当作 v0.2 的 UI / 性能结论**）。本文是验证口径与 QA 摘要，
-> 精确数字、原始命令与 QA 的未覆盖项以报告第二部分为准；v0.2 仍是近似模式，无官方 26.3 oracle。
+> 适用版本：**WitchFinder v0.3.0 预览版**（已合并到 `main`、打 `v0.3.0` 标签、未上传 GitHub Release 资产；2026-12-17）。
+> **v0.3 QA 见 `docs/qa-report.md` 第三部分（§23–§38）**；该报告同时保留 v0.1（§1–§11）与 v0.2（§12–§22）历史实测。
+> 本文是验证口径与 QA 摘要，精确数字、原始命令与 QA 未覆盖项以 QA 报告第三部分为准。v0.3 仍是**近似模式**：Java 估算 Y 无官方
+> 26.4 oracle / 真实生成对拍；Bedrock 结构 / 群系门来自 cubiomes-bedrock（非 BDS oracle），覆盖是水平球壳几何模型（大簇启发式）。
 
 ## 1. 结论摘要
 
-| 验证项 | 当前状态 |
+| 验证项 | 结果（2026-12-17 晚，QA §23–§38） |
 |---|---|
-| 11 个公开参考点的候选位置（区域 → 坐标） | 11/11 与参考坐标一致；11/11 通过群系门（v0.1 QA 实测；v0.2 核心未改） |
-| 11 个参考点的估算 Y 与参考 Y 对比 | 完全一致 **8/11**；±1 格内 **10/11**；±10 格内 **11/11**；最大偏差 **−9**（#11） |
-| 种子 `-143551518615525778` 的端到端结果 | 固定范围命中 **1 条**：`(15008, -2784)`，估算 Y **−55**，`/tp 15008 -55 -2784`（参考约 −54）；v0.2 实机完成态已验证（见 §6） |
-| 种子 `123456789` 的端到端结果 | 固定范围与阈值下 **0 命中**（无命中状态）；v0.1 QA 核心验证；v0.2 无命中状态截图（`screenshot-no-hits.png`） |
-| 结果排序 | `(估算 Y, X, Z)` 升序；v0.1 QA 对 33 条小块命中逐条重算并验证 1/4/12 线程一致；v0.2 核心未改 |
-| 核心自动化测试 | **v0.2 QA 通过**：`witchfinder_tests` 两次 1.13 s / 1.51 s、exit 0、**392–400 项断言**（随条件断言浮动）；CTest `witchfinder_core_tests` 1/1、1.09 s（QA §14）；v0.1 历史 394 项仅为历史 |
-| v0.2 真实单种子 UI | 已验证：浅色初始、搜索中、完成态（种子 → 15008 / −55 / −2784；地图标记、复制 `/tp`、详情条、活动 pill）；QA 最终 **33 场景 / 235 checks 全 PASS**（§6.4） |
-| v0.2 其余页面 / 弹层 / 主题 | CUA 不可用；env 钩子 + 截图 + QA **33 场景 UI smoke（235 checks 全 PASS）** + 静态 **45 checks**；修复前 28 场景中 1 次 `settings` 退出期 `0xC0000005`（WER 指 AMD 驱动；重跑 3/3 通过），Lead 加 AMD 规避后 **33/33 exit 0**（30 次混合运行 exit 0，§8）；9 张最终截图已写入 `docs/images/`（1280×860） |
-| 外部 i18n | **QA 全量通过**（`I18N TESTS PASSED (25 checks)`，§7）：三语 `i18n/{zh_CN,zh_TW,en}.ts` 各 **468** 条（中文源为 key）；QML 532 处 + C++ 32 处 literal 全覆盖；`zh_CN`==源；占位符 / 10 处 `.arg()` 一致；`en` 无 CJK；probe 三语 468 keys 0 mismatch；`.qm` 与新鲜编译字节相同；exe 不内嵌；运行时整窗切换（en 初始/运行中、zh_TW）通过 |
-| 性能（v0.2） | **QA 已实测（§15）**：默认范围 12 线程 4.750 / 4.834 / 4.855 s（中位 **4.834 s**）；无命中种子 4.016–4.468 s（中位 **4.355 s**）；1 区域 **0.002–0.003 s**；`−200…199` 1/4/12 线程 4.255 / 1.287 / 0.726 s；21 checks PASS。同机有并行构建/截图、未绑核，仅本机参考；**无性能提升声明**，v0.1 历史数字见 §9 |
-| 检查更新（GitHub） | 仅用户触发时请求 GitHub Releases API；仅实测 **404 → `noRelease`**（「GitHub 上暂无 Release」）；`available` / `upToDate` / 网络失败 / 超时未在界面实测；**无显式超时**（QA §19 B3）；不自动下载/安装 |
-| 打包（最终 zip，QA §18） | **通过**：最终 zip 独立解压复跑 6 场景 **45 checks 全 PASS**（含 settings / English / locale-switch / 最小窗英文）；`WitchFinder\qmldir`、3 个 `.qm`（与新鲜编译字节相同）、Qt QML 模块、VC 运行库、README/CHANGELOG/USAGE 与根一致（重打包后）；旧 `LowYWitchHutFinder*` 已删。**zip 的具体大小 / SHA-256 以 QA §18 与发布附件为准** |
-| 官方 26.3 oracle / 真实游戏生成对拍 | **未做**（不属于 v0.2） |
+| 核心 `witchfinder_tests` | **通过**：**1743 checks**、exit 0（最新 CTest 1.52 s）；Java 26.4 11 点 / 早退 / 版本 / 范围 / Bedrock / 覆盖 / SearchJob 全通过（§27） |
+| CTest | **2/2 通过**：`witchfinder_core_tests` 1.52 s + `witchfinder_bedrock_coverage_probe` 2.87 s（**72 checks**、0 fail；总 4.40 s）（§27） |
+| 版本组 | **24 组 = 7 Java + 17 Bedrock**；默认 Java 26.4（id 6）/ Bedrock 26.60–26.71（id 100）；1.21.6–26.1.2、1.16–1.17.41 等新 label；`26.4` / `26.71` 事实修正；26.66 不存在（§25） |
+| Java 26.4 精度 | 与 v0.2 一致：exact **8/11**、within1 **10/11**、within10 **11/11**、#11 **−9**；已知种子 `(15008, −55, −2784)`；`123456789` 0 命中；33-hit patch；1/4/12 线程一致（§27） |
+| 早退 / 等价性 | 11 点 early==exact；命中精确；非命中返回 −39；扫描窗口 10 swamp 候选（1 hit / 9 early）+ 20,000 区域探测 6 组各 265 候选 / 1 hit / 264 early，**0 mismatch**；`early(320)==exact` 全部（§27） |
+| 范围 / 世界边界 | 默认 0/0/R=262,144 → ±262,144、区域 −512..512、**1,050,625 区域**；Java 上限 → 13,733,027,344；Java 上限 + 角落 → 3,433,374,025；Bedrock 上限 → 67,125,249；`abs(dx) ≤ R` 含、`R−1` 不含（R=100 vs 99）；候选只在裁剪后的方块范围查询（§26） |
+| Bedrock 结构 / 门 | seed 12345 reg(−61,−31)→(−30984,−15752)（1.18+ 组 viable；1.16–1.17.41 与 legacy gate=0）；5 seed 窗口 huts = **84/149/111/133/172**；1.18-only 向量 / 1.19+ gate 翻转；1.16–1.17.41 现代 spawn 但旧 biome gate；legacy-spawn 仅 ids 110–116（§28） |
+| Bedrock 覆盖 | 18 个单小屋边界 case 全过（负 chunk −112 有效 / −128 无效、taxicab、tie-break）；重复 origin 折叠、双小屋 count=2、输入顺序无关；D=4/D=8/D=12 模型；默认 r=262,144 seed 12345：**8,110 huts**（D=4 覆盖 1、AFK (−262144,142678)；D=8 覆盖 2、AFK (−79984,−12000)）；r=30,000 D=8：99 huts、覆盖 1、AFK (−4896,−29888)（§29） |
+| 性能（benchmark） | **45 checks PASS**；Java 26.4 默认 1,050,625 区域 12T：best **1.418 s** / median **1.499 s**（v0.2 4.834 s → 约 **3.2×**）；no-hit median 1.550 s；160,000 区域 1/4/12T = 1.412 / 0.414 / 0.222 s；tiny 0.001–0.002 s；Bedrock 默认范围约 0.66–0.69 s（~1.5–1.6 M 区域/s）（§30） |
+| i18n | **597 条 × 3**（简中 / 繁中 / en）；`test_i18n.ps1` **25/25 checks 全 PASS**（build / dist `.qm` 与新鲜 lrelease 字节一致，见 §31） |
+| UI 静态审阅 | **51 checks PASS**：`backend.*` / 信号、GitHub-only、占位透明、Java `outcome.hits` / Bedrock `outcome.coverage`、`tpOfRow`/`copyRow`/`copyAfkCenter`、23 env hooks、`RESET_SETTINGS`、版本 0.3.0（§32） |
+| UI env smoke | **42 场景**（含 Bedrock 覆盖 / 版本 / 自定义范围 / 非法半径 / dark Bedrock）：**298 checks 全 PASS、42/42 场景 exit 0**（stderr 空、截图有效且两两不同；最终 build） |
+| 打包验证 | **通过**：QA 独立解压最终 zip（1,438 文件）→ 12 场景 / **87 checks 全 PASS**；README / CHANGELOG / USAGE / 许可 / 11 张图与仓库根一致；i18n 25/25；zip 大小 / SHA-256 见 §34 与发布附件 |
+| 阻断性缺陷 | 当前覆盖范围内**未发现应用逻辑级阻断缺陷**；残余风险见 §35–§36 |
+| 发布建议 | **建议发布 v0.3.0**（保持近似声明与 Bedrock 模型 caveats；不写「精确 / BDS 实测一致 / 全机器 100% 稳定」） |
 
-> **v0.2 仍是近似模式，不是精确逆向后端。** 上述「通过」只表示符合近似口径与公开参考点，不表示与官方 26.3 的
-> 实际结构生成逐例一致，也不保证候选在游戏里真实生成。v0.2 未改变估算算法，**没有精度或性能提升的声明**。
+> **v0.3 仍是近似模式。** 上述「通过」只表示符合本文件 / QA 的近似口径与公开参考点，不代表与官方 26.4 或 BDS 的真实生成逐例一致。
+> Java 精度与 v0.2 相同（未提高）；Bedrock 覆盖是模型，不是游戏实测。
 
 ## 2. 验证口径
 
-1. **核心准确度（沿用 v0.1）**：11 个公开参考点的位置 / 群系门 / 估算 Y 误差；固定范围端到端命中 / 无命中；
-   排序与确定性。
-2. **核心回归**：`witchfinder_tests`（无 Qt）+ CTest `witchfinder_core_tests`；v0.2 新增/保留的边界校验
-   （`regionCount` 极端边界、`threads < 0`、取消 / 重启、非法配置等）。QA 两次通过、392–400 项条件断言（§14）。
-3. **v0.2 UI**：CUA 不可用 → env 钩子 + 截图（QA 33 场景、235 checks 全 PASS）、UI 静态审阅（45 checks）、源码审阅；
-   重点确认「真实可用功能」与「占位/预览」边界，占位不产生假数据；**未做真实鼠标键盘输入级回归**（QA §19 B6 / §20）。
-4. **i18n**：源文案提取完整性、三语翻译完整性与占位符一致性、`.ts → .qm`、外部 `.qm` 加载、不内嵌 exe、运行时切换。
-   v0.2 三语各 468 条已生成、`.qm` 已产出、运行时整窗切换已验证；QA 全量结构/加载回归通过（25 checks，§16）。
-5. **性能**：v0.2 已由 QA 实测（§15）：默认范围 12 线程中位 4.834 s、无命中中位 4.355 s；同机并行负载、未绑核，
-   仅本机参考。未测 UI 响应 / 资源采样耗时 / 长时稳定性；本文不将 v0.1 数字当作 v0.2 结论。
+1. **版本事实**：Mojang 官方 `version_manifest_v2.json`（2026-12-17）与 Minecraft Wiki Java / Bedrock 版本史、Simulation distance / Mob spawning /
+   Swamp Hut、Mojira MCPE-79359 / MCPE-95568 / MCPE-102197；完整记录见 [docs/research/](research/v0.3-versions-and-bedrock-mechanics.md)。时点数据。
+2. **Java 准确度（沿用 v0.1/v0.2）**：11 个公开参考点位置 / 群系 / 估算 Y 误差；26.4 已知种子 / 无命中 / 33-hit patch / 线程一致；早退与精确等价。
+3. **范围**：`effectiveSearchBounds` 含边界 / 裁剪；区域推导 / 区域数；上限 / 校验；边界含入（R=100 vs 99）；候选范围过滤与 `processed` 一致。
+4. **Bedrock**：17 组映射 / 默认 / `legacySpawn` / `approximate`；结构位置不变性；gate 向量与门翻转；窗口 huts 计数；spawn 模型；
+   覆盖定义 / 边界 / tie-break / 重复 / 取消 / runSearch 管线；线程一致。
+5. **性能**：QA `benchmark.ps1`（45 checks）；同机有并行构建 / 截图、未绑核，仅本机参考；与 v0.2 读数只作量级对照（默认区域数不同）。
+6. **i18n / UI / 打包**：597 条 × 3 的全量结构 / 加载；42 场景 env 钩子截图矩阵；51 checks 静态审阅；最终 zip 独立解压复跑；
+   CUA 不可用 → 无真实鼠标键盘输入级回归（见 §8）。
+7. **不夸大**：Java 不准、BDS 不测、大簇启发式、legacy / 96 格 / D=5 等未建模；AMD 退出规避非根治；不写 100% 稳定。
 
-## 3. 11 个公开参考点与估算误差
+## 3. 版本事实与版本组（QA §25）
 
-参考点种子 `-143551518615525778`；参考 Y 来自公开项目 `M33Galaxy/LowYSwampHut` 的 README §4.2，仅作外部事实
-测试向量；本项目不包含、不调用其代码。v0.2 的核心估算器与 v0.1 相同（仅命名空间 / 版本号变化）。
+- **Java**：官方 manifest `latest.release=26.4`（2026-12-08）；26.4.1 当时仅 RC/snapshot → 不列入；1.21+ 的 18 个正式版 → **7 组**：
+  `26.4`（**默认**，id 6，`MC_26_4` / btree264 / ice caves / MC-262252 距离修复）、`26.3`（`MC_26_3` / btree263 / dappled forest）、
+  `26.2`（`MC_26_2` / btree262 / sulfur caves）、`1.21.6–26.1.2`（`MC_26_1` / btree215；含 1.21.11、26.1、26.1.1、26.1.2）、
+  `1.21.5`（`MC_1_21_5` / btree215）、`1.21.4`（`MC_1_21_4` / btree21wd / pale garden）、`1.21–1.21.3`（`MC_1_21_3` / btree20）。
+- **Bedrock**：最新正式 26.71（2026-12-15）；**26.66 不存在**（重定向）；无 1.3 / 1.15；17 组（ids 100–116，新→旧）：`26.60–26.71`（**默认**，
+  `MC_26_60`）、`26.40–26.52`、`26.30–26.35`、`26.20–26.23`、`1.21.60–26.13`、`1.21.50–1.21.51`、`1.20–1.21.44`、`1.19`、`1.18`、
+  `1.16–1.17.41`、`1.14`、`1.7–1.13`、`1.4–1.6`、`1.2`、`1.1`、`1.0`、`0.14–0.16`。
+- `approximate=true` 仅 0.14–0.16；`legacySpawn=true` 仅 ids 110–116（bedrockIndex 0..6，即 1.14 及更早）；1.16–1.17.41 为现代 D 模型（含
+  pre-1.16.100 近似 + 旧 gate）。
+- `defaultVersionId(Java)=6`、`defaultVersionId(Bedrock)=100`；`makeWorldGen` 对错平台 / 未知 versionId 返回 nullptr；`validateSearchConfig`
+  拒绝未知 / 跨平台 versionId（未知 9999、Java+104、Bedrock+6 均拒绝；Bedrock+100 通过）。测试锁定 7 组 mc 映射、默认、`versionOptions`。
+- 研究记录保留修正证据与开放风险（时间敏感：26.4.1 / 27.0 / 新 Bedrock enum）；`v0.3-contract-draft.md` 已标为过期内部草稿。
 
-| # | X | Z | 朝向 (dir) | footprint | 参考 Y | 估算 Y | 偏差（估算−参考） |
-|---|---|---|---|---|---|---|---|
-| 1 | −18740992 | −18206128 | 东 (1) | 9×7 | −54 | −55 | −1 |
-| 2 | 15008 | −2784 | 东 (1) | 9×7 | −54 | −55 | −1 |
-| 3 | 7652592 | −26905808 | 西 (3) | 9×7 | −43 | −43 | 0 |
-| 4 | −12547840 | 13669712 | 北 (0) | 7×9 | −43 | −43 | 0 |
-| 5 | 8248000 | 17264960 | 南 (2) | 7×9 | −44 | −44 | 0 |
-| 6 | 12008512 | −681920 | 东 (1) | 9×7 | −47 | −47 | 0 |
-| 7 | −27133216 | 20324032 | 南 (2) | 7×9 | −46 | −46 | 0 |
-| 8 | 29190240 | −12559360 | 南 (2) | 7×9 | −53 | −53 | 0 |
-| 9 | 14535024 | −18059072 | 南 (2) | 7×9 | −47 | −47 | 0 |
-| 10 | −13654720 | −21911344 | 西 (3) | 9×7 | −53 | −53 | 0 |
-| 11 | −18756416 | 6244480 | 西 (3) | 9×7 | −43 | −52 | −9 |
+## 4. 范围 / 世界边界（QA §26）
 
-- 朝向 `0=N, 1=E, 2=S, 3=W`；`0/2 → 7(X)×9(Z)`，`1/3 → 9(X)×7(Z)`；均为 63 列。
-- 统计：**exact 8/11；|偏差| ≤ 1 为 10/11；|偏差| ≤ 10 为 11/11**；平均绝对偏差 **1.0 格**；最大偏差 **−9 格（#11）**。
-- 位置与群系：按区域 `floorDiv(x,512), floorDiv(z,512)` 反查，`structurePosition` 全部还原参考坐标（11/11）；
-  `isViableSwampHut` 全部通过（11/11）；非沼泽候选（区域 `(0,0)` 的 `(0,128)`）在阈值放宽到 320 时也 0 命中。
-- 11 个点分布在全图，固定范围（约 ±262,144 格）只覆盖 **#2**；其余点由核心测试逐点验证，不会出现在默认界面结果里。
-- 参考 Y 是公开项目的外部参考值，不是本项目用官方 26.3 oracle 得到的真值。
+| 场景（中心 / 半径） | 有效方块范围（含端点） | 区域范围 | 区域数（实测） |
+|---|---|---|---:|
+| 默认 0/0 · R=262,144 | [−262,144, 262,144]²（边长 524,289） | −512..512 × −512..512 | **1,050,625** |
+| Java 输入上限 30,000,000（中心 0/0） | ±29,999,984 | −58594..58593² | 13,733,027,344 |
+| Java 上限 + 角落中心 (−29,999,984, 29,999,984) | [−29,999,984, 16] × [−16, 29,999,984] | −58594..0 × −1..58593 | 3,433,374,025 |
+| Bedrock 输入上限 2,097,152（中心 0/0） | ±2,097,152 | −4096..4096² | 67,125,249 |
+| 中心 (29,999,984, −29,999,984) · R=100 | [29,999,884, 29,999,984] × [−29,999,984, −29,999,884] | 1×1 | 1 |
+| 中心 (29,998,984, 0) · R=5,000 | [29,993,984, 29,999,984] × [−5,000, 5,000] | 58582..58593 × −10..9 | 240 |
+| 中心 (15008, −2784) · R=0 | 单点 | 29×−6 | 1 |
 
-## 4. 端到端搜索结果
+- `computeRegionBounds` 用 floorDiv（负数向下取整）；`countRegions({−1..0,−1..0})=4`。
+- 校验拒绝：中心越界、`radius<0`、Java >30,000,000、Bedrock >2,097,152、未知 / 跨平台 versionId、未知 platform、`lowY∉[−64,320]`、
+  `threads<0`、`bedrockSimDistance∉[4,12]`；合法边界（r=0、阈值 −64/320、sim 4/12、threads 0/3、中心恰在边境）接受。`simDistanceForConfig` 夹 4..12。
+- **边界含入实测**（已知 hit 15008/−2784）：中心 (14908,−2784) R=100 → 1 hit；R=99 → 0；中心 (15108,−2784) R=100 → hit；R=99 → 0；
+  z 方向 / corner 贴边同理；每个 case 核对 `regionCount` 与 `processed`。
+- 候选原点在有效范围外时不查询群系 / 地形（只计 processed）；`processed == totalRegions`；QA 锁定 `processed=1,050,625` 等。
+- 反例锁定：范围（blocks）外 1 格原点不计；`regionCount` 与 `effectiveSearchBounds` 用 int64；超上限 / 空范围返回 InvalidConfiguration 或 UI 阻止。
+- 超上限半径实拍核对：输入 Java r=30,000,001 + 种子 → 红色「半径超出当前平台上限：30,000,000 格。」、范围卡「搜索范围参数无效」、底部
+  「半径超出上限 · 当前上限 30,000,000 格」，开始按钮禁用；**无「已自动裁剪」并存**（smoke-41）。无种子空态下曾先显示裁剪提示（空种子优先）。
+  已排除该 UI 小项（QA §35.2）。
 
-固定配置：Minecraft Java 26.3、普通世界、区域 X/Z −512…511（1,048,576 个区域）、估算 Y ≤ −40、按 `(估算 Y, X, Z)` 升序。
+## 5. Java 26.4：11 点、早退与性能（QA §27、§30）
 
-| 种子 | 结果 | 证据 |
-|---|---|---|
-| `-143551518615525778` | **1 条**：`(15008, -2784)`，估算 Y `-55`，`/tp 15008 -55 -2784` | v0.1 QA（核心）；v0.2 Lead 实机完成态（地图标记 / 复制 `/tp` / 详情条 / 活动 pill 正常）；截图 `screenshot-main.png` |
-| `123456789` | **0 条** | v0.1 QA（核心）；v0.2 无命中状态截图 `screenshot-no-hits.png`（Lead 最终图） |
+**11 点**（公开参考 `M33Galaxy/LowYSwampHut` README §4.2；26.4 复测与 26.3 旧参考一致；参考 Y 非官方 oracle）：
 
-- 小范围 `−200..200`（160,801 个区域）v0.1 端到端同样命中 `(15008, -2784)`、估算 −55，`processed=total`、`completed=true`。
-- 11 个参考点各自所在区域的单区域端到端：v0.1 QA 11/11 命中；相邻区域 `(28,-6)`、`(29,-7)`、`(30,-6)` 均 0 命中。
-- 结果排序：`(估算 Y, X, Z)` 升序；v0.2 QA 复测 `[-20..19]²`、阈值 320：1/4/12 线程各 33 命中、集合与顺序逐条
-  一致、33 条独立重算一致（QA §14）。
-- 取消：保留已找到的命中；v0.1 QA 验证 `cancelled=true`、`completed=false`、二启不串数据；v0.2 通过 `QmlBridge::cancel`
-  → `SearchJob::requestCancel` 走同一路径（源码审阅）；v0.2 QA 的取消/Job 核心测试通过；**env smoke 未实际点击「取消」**
-  （QA §17.3 / §20），QML 交互层的取消按钮仅源码审阅。
-- **v0.2 的耗时 / 吞吐**见 QA §15：默认范围 12 线程 4.750–4.855 s（中位 4.834 s）、无命中种子中位 4.355 s、1 区域
-  0.002–0.003 s；同机有并行构建/截图、未绑核，仅本机参考。未测长时稳定性 / 内存 / 默认范围 1/4 线程 / 更多种子。
+| # | X | Z | 朝向 / footprint | 参考 Y | 估算 Y | 偏差 |
+|---|---|---|---|---|---|---|
+| 1 | −18740992 | −18206128 | 东 / 9×7 | −54 | −55 | −1 |
+| 2 | 15008 | −2784 | 东 / 9×7 | −54 | −55 | −1 |
+| 3 | 7652592 | −26905808 | 西 / 9×7 | −43 | −43 | 0 |
+| 4 | −12547840 | 13669712 | 北 / 7×9 | −43 | −43 | 0 |
+| 5 | 8248000 | 17264960 | 南 / 7×9 | −44 | −44 | 0 |
+| 6 | 12008512 | −681920 | 东 / 9×7 | −47 | −47 | 0 |
+| 7 | −27133216 | 20324032 | 南 / 7×9 | −46 | −46 | 0 |
+| 8 | 29190240 | −12559360 | 南 / 7×9 | −53 | −53 | 0 |
+| 9 | 14535024 | −18059072 | 南 / 7×9 | −47 | −47 | 0 |
+| 10 | −13654720 | −21911344 | 西 / 9×7 | −53 | −53 | 0 |
+| 11 | −18756416 | 6244480 | 西 / 9×7 | −43 | −52 | −9 |
 
-## 5. 自动化测试与回归
+- 位置 11/11、群系 11/11；**exact 8/11、within1 10/11、within10 11/11**；平均绝对偏差 1.0；最大 −9（#11）。逐点估算值
+  `[−55,−55,−43,−43,−44,−47,−46,−53,−47,−53,−52]`；每个点 centre=hit / r=0 端到端均命中；邻居区域 0 命中。
+- 7 个 Java 组在 reg(29,−6) 均给出 `(15008,−2784)`、viable、exact −55、`early(−40)==exact`、`biomeAt(+4,63)=swamp`；`javaMc` 与 registry 一一对应。
+- **早退**：11 个命中点 early==exact；`INT_MAX` 与 exact 相等；扫描 rx 24..34 × rz −12..0：10 个 swamp 候选、1 hit、9 个非 hit 触发早退、**0 mismatch**；
+  更宽 20,000 区域探测 6 组各 265 候选 / 1 hit / 264 早退 / 0 mismatch；`early(320)==exact` 全部候选。
+- 小范围：centre 0、R=102,400（regions −200..200，**160,801 区域**）→ 1 hit、0.25 s；no-hit 123456789 → 0 hit；全处理。
+- 一致性 patch：centre 0、R=10,239（regions −20..19、1,600 区域）、threshold 320 → 1/4/12 线程各 33 hits、集合+顺序一致；1/4/12T 0.034 / 0.011 / 0.010 s。
+- 取消 / SearchJob：预取消 processed=0；运行中取消 `cancel→wait≈0`、cancelled、processed<total；takeOutcome 一次；重启无旧结果；析构 join；
+  非法配置 → InvalidConfiguration(3)、total=0、无崩溃。
+- **性能（§30，45 checks）**：Java 26.4 默认 1,050,625 区域 12T ×3：**1.418 / 1.503 / 1.499 s**（best 1.418、median **1.499 s**；
+  v0.2 中位 4.834 s → 约 **3.2×**）；no-hit 1.553 / 1.550 / 1.401 s（best 1.401、median 1.550）；160,000 区域 1/4/12T 1.412 / 0.414 / 0.222 s；
+  1,600 区域 33-hit patch 0.034 / 0.011 / 0.010 s；tiny 0.002 / 0.001 / 0.001 s（无 100 ms tick 下限）。
+- 吞吐 / 耗时只本机参考（同机有并行构建 / 截图、未绑核）；v0.2 与 v0.3 默认区域数不同（1,048,576 → 1,050,625），按各自实际区域数比较。
+- **未改精度**：无官方 26.4 oracle / 真实生成对拍；不含 carver / 含水层 / 真实结构；不保证生成。
 
-- `tests/test_core.cpp` → `witchfinder_tests`（无 Qt），CTest 名 `witchfinder_core_tests`。覆盖（沿用 v0.1 + v0.2 加固）：
-  - 种子解析边界（空白、`+`、int64 上下界、溢出、非法字符）、`tpCommand`、`kAppVersion == "0.2.0"`；
-  - 配置校验 / `regionCount`（默认 1,048,576、世界边界；v0.2 新增 `INT_MIN..INT_MAX` 极端边界不溢出、`threads < 0` 拒绝）；
-  - 结构位置 / 群系门（`(29,-6) → (15008,-2784)`、11 点 11/11、非沼泽过滤）；
-  - 11 点估算 Y 精确断言（8/11、10/11、11/11、#11 −9）；
-  - 11 点单区域端到端、相邻区域无命中；
-  - `−200..200` 小范围搜索与进度回调语义（不并发、单调、最终 completed）；
-  - 线程数 1/4/12 下命中集与排序一致、独立重算、范围归属；
-  - 取消（开始前 / 运行中）、`SearchJob` 状态机、重启、析构取消并 join、非法配置错误；
-  - v0.2 核心继承 v0.1 的全部加固（快速唤醒、异常安全、int64 regionCount、threads 校验）。
-- **v0.2 结果（QA §14）**：两次 `witchfinder_tests` 通过（1.13 s / 1.51 s、exit 0、**392–400 项断言**，随取消轮询的
-  条件断言浮动）；CTest `witchfinder_core_tests` 1/1（1.09 s）；版本 0.2.0、11 点、线程、取消、`SearchJob`、非法配置
-  全部通过；`threads<0` 拒绝、`regionCount(INT_MIN..INT_MAX)=4,294,967,296` 回归通过。
-  （v0.1 历史：某次采样 394 项断言——非固定不变量。）
-- `tests/test_i18n.ps1` + `tests/i18n_probe/`：v0.1 对 39 key × 3 语言做过 key 集合 / 占位符 / lrelease / 外部 `.qm` 加载 /
-  exe 不内嵌译文检查；**v0.2 QA 全量通过（25 checks，§7）**：三语各 468 条、literal 覆盖、占位符 / `.arg()`、
-  en 无 CJK、lrelease、外部 `.qm` probe 468 keys 0 mismatch、`.qm` 字节一致、exe 不内嵌、运行时整窗切换。
-- `benchmarks/benchmark.ps1`：目标改为 `witchfinder_tests.exe`（默认 `build-qa`）；场景包括默认范围 ×3、无命中种子 ×3、
-  线程一致性（小块，1/4/12）、扩展性（−200..199）、单区域。**v0.2 21 checks 全 PASS**（QA §15）；v0.1 历史 20 项
-  检查通过属历史。
-- `tests/test_ui_smoke.ps1`（33 场景、235 checks）、`tests/test_ui_static.ps1`（45 checks）：QA 的 env 钩子截图矩阵与
-  QML↔ QmlBridge / 网络 / 占位 / copy `/tp` / 终端 / `Field` Enter-only / env hook 静态审阅；结果见 §6.4 与 QA §17。
-- CI：`scripts/github-actions-ci.yml.example` 尚未启用（token 缺 `workflow` scope）；仅覆盖 core + tests（无 Qt/QML）。
-- 当前自动化测试**不覆盖**：QML 真实鼠标键盘交互（点击复制、拖拽缩放、终端逐条键入、语言下拉点击、关闭按钮 /
-  Esc、快捷键）、QSettings 真实用户改动的持久化（smoke 快照/恢复自身设置）、资源采样数值、更新检查非 404 路径、
-  占位 UI 的真实输入；这些由 QA 静态审阅 / 截图 / 手测覆盖，**未做 CUA 输入级回归**（QA §19 B6 / §20）。
+## 6. Bedrock：适配器、结构向量、门（QA §28）
 
-## 6. v0.2 UI 与功能边界验证
+- `bedrockRuntimeAvailable()==true`（DLL 位于 exe 旁；CMake POST_BUILD 复制）。
+- **结构原点**：`getStructurePos` = chunk 中心 +8；跨 17 组 / 测试组不变。seed 12345：reg(−61,−31)→**(−30984,−15752)**；reg(−22,−1)→(−11256,−488)；
+  reg(−23,−9)→(−11480,−4376)；reg(0,0)→(104,56)；reg(−1,−32)→(−504,−16248)。
+- **群系门**：仅 swamp / swamp_hills；1.16–1.17.41 与 1.14 及更早用旧采样（1:4 或 block），1.18+ 用 1:4 y=79（≈block 316）三维群系。实测（seed 12345）：
+  - reg(−61,−31)：ids 100..108 gate=1、biomeAt(origin,63)=swamp；ids 109..112 gate=0 / deep_lukewarm_ocean；ids 113..116 gate=0 / deep_ocean；
+  - reg(−23,−9)：**仅 id 108（1.18）gate=1 / swamp**；ids 100..107 gate=0 / savanna；ids 109、110..116 gate=0 / forest（1.19 mangrove 引入 → 门翻转）；
+  - reg(−22,−1)：ids 100..108 gate=1；ids 109..116 gate=0 / desert；reg(0,0)：所有组 gate=0。
+- **窗口扫描**（rx −80..79、rz −40..39 = 12,800 区域，v104）：seed → huts：**12345→84、0→149、1→111、42→133、987654321→172**；并锁定各 seed 的 scan-first / 字典序首。
+- 小方形：centre 0、R=16,384（4,225 区域）seed 12345 → 25 huts（v104）/ 33（v108，1.18）/ 25（v107，1.19）——与版本门差异一致。
+- 4 个版本组结构位置的 234 向量探针（研究）`originDiffs=0`；结构位置跨版本一致、门随群系版本变化。
 
-### 6.1 已确认的实机 / 截图验证（2026-12-17）
+## 7. Bedrock 球壳模型与覆盖求解（QA §29）
 
-- CUA 对本应用不可用；改用 `main.cpp` 的环境变量钩子 + 截图验证各页面 / overlay / 状态（覆盖浅色 / 深色、简中 /
-  繁體中文 / English、运行时语言切换、活动栏、各弹层等）。
-- 浅色**初始**界面；**搜索中**（进度约 37%）；**完成态**：种子 `-143551518615525778` → 1 条，`15008 / −55 / −2784`；
-  **地图标记、复制 `/tp`、详情条、活动 pill** 均正常。
-- 英文 / 繁體中文界面与**运行时语言切换**已实机验证（`zh_CN → en` 整窗英文：`localeChanged → QQmlEngine::retranslate()`）。
-- **检查更新**已实测：当前仓库无 Release → 显示「GitHub 上暂无 Release」；仅此 404 路径，无显式超时（§8）。
-- 对应截图（9 张，1280×860，已写入 `docs/images/`）：`screenshot-main.png`（浅色结果）、`screenshot-progress.png`（搜索中）、
-  `screenshot-no-hits.png`、`screenshot-invalid-seed.png`、`screenshot-seeds.png`、`screenshot-settings.png`、
-  `screenshot-dark.png`（完成态）、`screenshot-english.png`（完成态整窗英文）、`screenshot-activity.png`（进度标签，完成态）。
+- 模型（`bedrockSpawnModel`）：内 24；legacy（仅 1.14 及更早）→ 24–54、忽略 D；现代 D=4 → 24–44；D=5..12 → 24–128 且 chunk taxicab ≤ D−1。
+  默认 D=4；`simDistanceForConfig` 夹 4..12。`bedrock_mechanics.h` 旧注释（<1.18）为文档遗留，以实现 / registry 为准。
+- **单小屋边界 18 case 全过**（D8 / D4 / legacy）：d=24 含、23 不含；D4 44 含 / 45 不含；legacy 54 含 / 55 不含；D8 x=112 含 / x=128 不含、
+  x=−112 含 / x=−111 含 / x=−128 不含；z=−112 含 / z=−128 不含；x=−112,z=15 含、z=−1 不含（taxicab 7+1>7）；wide bounds 单小屋首解
+  D8 (−112,0)、D4 (−44,0)、legacy (−54,0)。
+- 空输入 → invalid、count=0、center=bounds.min；单小屋无法覆盖 → invalid；重复 origin 折叠但 totalHuts 保留；双小屋 (0,0),(30,0) 三模型 count=2、
+  huts 升序、逆序输入结果相同；`allowExactScan=false` 也 2；预取消 → out flag / totalHuts=20 / prompt。
+- `runSearch` Bedrock 管线：seed 12345 reg(−61,−31) 附近 r=100 D8 → totalRegions=1、hits=1、coverage valid/count=1、covered=(−30984,−15752)、
+  center=(−31084,−15776)、dist²=10576、chunkdiff=7、outer=128/tax7；D4 → outer=44、dist²=1936、tax0；r=0 → totalHuts=1 但 coverage invalid（d=0<24）。
+  no-hut reg(0,0) r=0 → totalHuts=0、coverage invalid、completed、coveragePhase=true；版本差异 r=16,384 seed 12345 → id104 25 / id108 33 / id107 25 huts；
+  线程 1/4/12 → totalHuts 25、coverage 一致；D4/D8/D12 outer/tax = 44/0、128/7、128/11；覆盖数单调不减；取消 → cancelled、coverage invalid（丢弃）、
+  processed<total；非法 Bedrock R=2,097,153 / 未知 version / 跨平台 → InvalidConfiguration、无 coverage。
+- **已知边界**：大簇启发式不保证全局最优（exact 预算 64M；`allowExactScan=false` 可测启发式）；并列中心依赖确定性遍历（非外部稳定契约）；
+  覆盖为整数水平投影（忽略 Y；±1 格边界误差）；`totalHuts` 取消后不保留。
+- 覆盖 probe：`tests/bedrock_coverage_probe.cpp` 72 checks（小 / 中 / 大簇、边界、重复、tie-break、取消、参考解递归验证、合成性能、最大半径）；
+  dense 300–900 小屋 12 例 heuristic-only vs exact **0 mismatch（max gap 0）**；合成 timing case（dense 10,000 / R=128 / L=7）约 91–156 ms，
+  dense 100,000 约 95–98 ms；仅为合成，不代表任意输入。
 
-### 6.2 v0.2 截图清单（`docs/images/`，由 Lead 写入）
+## 8. i18n / UI / 打包（QA §31–§34）
 
-`screenshot-main.png`（浅色结果）、`screenshot-progress.png`（搜索中）、`screenshot-no-hits.png`、`screenshot-invalid-seed.png`、
-`screenshot-seeds.png`、`screenshot-settings.png`、`screenshot-dark.png`（完成态）、`screenshot-english.png`（完成态整窗英文）、
-`screenshot-activity.png`（进度标签，完成态）。截图由 Lead 从最终构建拍摄并写入 `docs/images/`（v0.1 旧图已替换，
-9 张均 1280×860）；**图片与最终实现的一致性由 Lead 核对**。
+### 8.1 i18n
 
-### 6.3 源码审阅确认的「真实 vs 占位」边界
+- **597 条**源文案 × 3（`i18n/zh_CN.ts`、`zh_TW.ts`、`en.ts` 各 597）；598? 以最终 `.ts` / QA §31 为准；`scripts/i18n_extract.py` 结果 597；
+新增约 129 条（版本 / 范围 / Bedrock / 地图 / 规则 / 设置）。QA 结果：`test_i18n.ps1` **25/25 checks 全 PASS**（dist `.qm` 已随最终重打包同步；见 QA §31）。
+- 覆盖：QML `qsTranslate` + `qml_bridge.cpp` `I18n::t` literal 全量；key 集合一致 / 无缺失多余；`zh_CN`==源；占位符 / `.arg()` 一致；`en` 无 CJK；
+  `lrelease` 成功；外部 `.qm` probe 逐 locale 全量 0 mismatch；build / dist `.qm` 与新鲜编译字节一致；exe 不嵌入 en / zh_TW 长译文；
+  `localeChanged → QQmlEngine::retranslate()` 整窗切换；`en` / `zh_TW` 最终界面截图（English 结果、深色等）。
+- v0.2 的 468 → 597；v0.1 的 39 key 为历史（`docs/qa-report.md` §5 / §16 保留）。
 
-| 项 | 源码事实 |
-|---|---|
-| 基岩版 | `QmlBridge::startBlockReason()=="bedrock"`；`canStart()==false`；`start()` 不会调用 `SearchJob`；`SearchPage.activeHits=[]` |
-| 农场规划 | `startBlockReason()=="farmMode"`；`activeHits=[]`；不可开始；可返回低 Y 查找 |
-| 更多版本/预设/精度/线程/范围/结果上限 | 无写 `SearchConfig` 的路径；`version()` 恒 `"26.3"`；`heading/range` 常量；更多选项只读；预设点击只 toast |
-| 种子列表批量 | `SeedsPage.qml` 不引用 `backend`；计数为本地 JS；导入仅 toast；「开始筛选」「导出 CSV」`enabled:false`；无结果 |
-| 验证 / 农场列 | 结果行固定「估算」/`—`；详情条写「真实生成：未验证（规划中）· 农场评分：未接入」；`ValidateCandidateOverlay` 的 `primaryEnabled:false` |
-| 反馈 / 日志 | `feedbackLog_` / `logText_` 无写入路径（空）；标签显示占位说明；不写日志文件 |
-| GPU / OpenCL | `gpuAvailable()`、`searchUsesGpu()`、`gpuProbing()` 恒 false；`gpuEnabled_` 只读写 QSettings + 驱动侧栏预览动画；无 OpenCL 调用 |
-| 检查更新 | 真实 `QNetworkAccessManager` GET GitHub Releases API；仅 `checkForUpdates()` 触发；不下载/不安装；无后台轮询 |
-| 命令终端 | `runCommand` 实现 `help/status/version/seed/start/cancel/clear/theme/language`；`completeCommand` 补全；其余终端文案为初始提示 |
-| 主题 / 语言 | `setDark` / `setLocale` 写 QSettings；QML 绑定 `backend.dark` / `qsTranslate` 重译；不改结果 |
-| 占位不联网 | 占位页面/弹层不调用网络；仅检查更新与「打开 GitHub/发布页」走网络/系统浏览器 |
+### 8.2 UI 静态审阅（51 checks）
 
-> 上述为源码审阅 + 环境变量钩子/截图验证；**独立、系统性的 v0.2 UI / 占位回归见 QA 报告 §17（33 场景 / 235 checks、静态 45 checks）**。
+`tests/test_ui_static.ps1`：`backend.*` 引用 / Connections / handlers 对应；仅 2 个固定 GitHub URL、QML 无网络 API、更新仅按钮触发、404→noRelease、
+`openUrl` 仅 http/https；占位标注（预览 / 规划中 / 尚未接入）≥40 处；Java 行仅来自 `outcome.hits`、Bedrock 行仅来自 `outcome.coverage.huts`；
+`coverageToVariant` 唯一转换；无硬编码 15008 / 伪造行；`versionOptions` 来自 registry；`biomeGrid` → `sampleBiomeGrid`；SeedsPage 不读 hits / 不 start；
+`Field` 仅 `onAccepted`；`tpOfRow` / `copyRow` / `copyAfkCenter` / copy chips；终端 9 命令；23 个 env hooks；`RESET_SETTINGS`；版本 `0.3.0`。
+**未测**：真实鼠标 / 键盘点击、滑块拖动、下拉展开、剪贴板 OS 读取、逐条终端输入、地图拖拽 / 滚轮（无 CUA）。
 
-### 6.4 QA v0.2 UI smoke（env 钩子 + 截图；细节以 QA 报告为准）
+### 8.3 UI env smoke（42 场景）
 
-- 工具：`tests/test_ui_smoke.ps1`（无需 CUA）；用 `WITCHFINDER_*` 环境变量启动应用副本并截图，**33 场景**：初始、搜索中、
-  已知种子完成（15008 / −55 / −2784）、无命中、非法种子、基岩版、农场规划、种子列表、设置、7 个弹层、深色、
-  English、繁體中文、活动栏 4 个标签、检查更新、完成态深色、最小窗口 1000×650、运行时语言切换，以及英文最小窗 /
-  设置英文最小窗 / About 英文 / 验证英文最小窗 / 繁中运行时切换（29–33）。
-- **最终结果（QA §17.2；AMD 规避后 build 13:25:25，170.8 s）**：**33/33 场景 exit 0、235 checks 全 PASS**；
-  33/33 截图有效且两两不同（29 张 1280×860 + 4 张 1000×650）；stderr / stdout 全空；`smoke-09-settings-page` exit 0。
-- **历史对照（修复前）**：13:17:01 build 的 28 场景首轮（13:18–13:21，200 checks）为 **27/28 exit 0**，`smoke-09-settings-page`
-  退出期 `0xC0000005`（截图已写出且有效、无 QML 报错）。WER 故障模块 `amdihk64.dll_unloaded`（AMD 驱动 store
-  2.0.0.1788、offset 0x6e9c），发生在截图后、进程退出卸载阶段；同一模块同一异常也出现在 Lead 强制结束截图轮
-  → **修复前共 3 次该模块 WER**（2 次强制结束截图轮 + 1 次 QA settings）。该场景单独连续重跑 **3/3 exit 0**。
-  结论：**环境级 AMD 驱动退出期问题，不是 settings 页面逻辑**。
-- **Lead 的 AMD 针对性规避**（`src/main.cpp`；非根因修复）：`app.exec()` 正常返回后（搜索已 shutdown、QSettings 已同步），
-  若 `GetModuleHandleW(L"amdihk64.dll")` 非空 → `fflush(nullptr)` + `TerminateProcess(GetCurrentProcess(), rc)` 跳过
-  第三方 AMD DLL 卸载；该模块加载时 **30 次混合页面 / 深色 / settings 运行全部 exit 0**；QA 在规避后 build 上
-  **33/33 场景 exit 0、235 checks 全 PASS**，13:25:30 后无新 amdihk WER；非 AMD 环境正常 return rc。
-  **不保证消除其它第三方钩子 / 驱动，不宣称所有机器 / 所有重复启动 100% 稳定**。QA 报告 §17.5 / §19 B1 已同时记录
-  规避前 WER 证据与规避后复测。
-- **最终 build 与 B8**：13:34:25 仅把 `Field.qml` 的 TextInput 由 `onEditingFinished`（失焦也触发）改为 `onAccepted`
-  （仅 Enter / Return；B8，验收后已修）；最终 zip 独立解压复跑 6 场景（known done / settings / English done /
-  locale-switch-en / min-size-en-done / settings-en-min）**45 checks 全 PASS**（43.1 s，stderr 空）。README「按 Enter 开始」现准确。
-- 其它：`smoke-14-overlay-more` 正常；英文 / 繁中运行中切换整窗重译（smoke-27/28/33）；英文 1000×650 极小窗有
-  若干省略号截断（`Low-Y se…` / `Farm plan…` / `Bedrock E…` / subtitle），无控件丢失；中文 / 繁中 / English /
-  dark / min-size 无布局溢出。
-- 静态：`tests/test_ui_static.ps1` **45 checks** 全 PASS（`backend.*` / Connections / handler、固定 GitHub URL、占位 117 处、
-  copy `/tp`、`Field` Enter-only、9 条终端命令、17 env hooks）。细节见 QA §17.7。
+- v0.3 场景矩阵：原 33（初始 / 运行 / Java 完成 / no-hit / invalid seed / Bedrock 预览 / 农场 / Seeds / Settings / 7 弹层 / dark / English / 繁中 /
+  活动栏 4 tab / update-check / min-size / 运行时切换）+ Bedrock 覆盖 / 版本 / Java 版本 / 自定义中心半径 / 非法半径 / dark Bedrock 等，共 **42 场景**；
+  每个场景 `WITCHFINDER_RESET_SETTINGS=1`，整棵 QSettings 注册表树快照 / 恢复；新增 6 个 env hooks。
+- QA 结果：**298 checks 全 PASS、42/42 场景 exit 0**（最终 build 19:46:08；wall 239.0 s；stderr 空、截图有效且两两不同）；含独立 dist 解压复跑细节，见 QA §33。
+- 截图目检（QA / Lead）：v0.3 截图 11 张在 `docs/images/`（均 1280×860；已核对存在 / 尺寸）：`screenshot-main.png`（Java 26.4 已知种子结果）、
+  `screenshot-bedrock.png`（Bedrock 26.60–26.71 seed 12345 R=30,000 D=8 覆盖 1）、`screenshot-bedrock-large.png`（R=262,144 D=8 覆盖 2）、
+  `screenshot-range-clip.png`、`screenshot-no-hits.png`、`screenshot-invalid-seed.png`、`screenshot-dark.png`、`screenshot-english.png`、
+  `screenshot-seeds.png`、`screenshot-settings.png`、`screenshot-activity.png`；旧 v0.2 图与 `screenshot-progress.png` 已移除。
+- 已知 cosmetic / UI 观察：English 1000×650 最终 build 已改善（短标签页签 / 模式、About 换行；Settings 少量说明仍以省略号收尾，无控件丢失 / 重叠）；
+  超上限半径已实拍核对为非问题（smoke-41）；恢复默认设置说明滞后（实际清结果 / 重置平台等）；
+  Bedrock 取消 totalHuts 不保留；版本 / 状态 / 终端 `seed` 等小项。QA 目检未见布局溢出 / 假数据 / QML 错误；细节见 QA §33 / §35。
 
-## 7. 外部 i18n 验证
+### 8.4 打包（QA §34）
 
-- **源文案**：从 QML 的 `qsTranslate("WitchFinder", "…")` 与 `qml_bridge.cpp` 的 `I18n::t("…")` 统一提取，最终
-  **468 条**唯一源文案（QML / C++ 分解以 `scripts/i18n_extract.py` 为准）；历史清单曾显示 en / zh_TW 各缺 398，
-  现已全部补齐：`i18n/zh_CN.ts`、`zh_TW.ts`、`en.ts` 各 **468 条**，`scripts/i18n/translations.json` 含全量
-  en / zh_TW 对照，`i18n_extract.py` 可复现生成。
-- **管线**：`scripts/i18n/translations.json` → `i18n_extract.py --build` → `i18n/{zh_CN,zh_TW,en}.ts` → CMake `lrelease`
-  → 外部 `build/i18n/*.qm` → 复制 exe 旁 + 打包。`.qm` 不嵌入 exe；QML 文件本身编译进 exe（中文源为 key）。
-- **运行期**：`I18n` 使用 `QTranslator` 从磁盘加载；`main.cpp` 把 `QmlBridge::localeChanged` 连接到
-  `QQmlEngine::retranslate()`（Qt 6.11 需显式调用）重算整窗 `qsTranslate` 绑定；`QmlBridge::setLocale` 写 QSettings；
-  切换失败保留当前语言并提示；缺 `.qm` 时回退中文源 key。
-- **v0.2 QA 全量结果（`I18N TESTS PASSED (25 checks)`；QA §16）**：29 个 QML 文件 532 处 + C++ 32 处 literal
-  全覆盖（无可变参数 / 无 `qsTr()` 旁路）；三 `.ts` 各 468 条、集合相同、context 单一 `WitchFinder`、与源码零差异
-  （`zh_CN` == 源）；占位符与 10 处 `.arg()` 一致；`en` 无 CJK；`lrelease` 三语成功；`build\bin\Release\i18n\*.qm`
-  与新鲜编译字节相同；probe 三语 468 keys 0 mismatch、切换正确、失败保留；exe 未内嵌 en / zh_TW 长译文；
-  运行中切换整窗英文（smoke-27 idle、smoke-28 running）与整窗繁中（smoke-33）；修复前中英混合问题已由
-  `QQmlEngine::retranslate` 连接解决。**v0.1 的 3 语言各 39 key、逐 key 0 差异**为历史记录（`docs/qa-report.md` §5）。
+- QA 独立解压**最终 zip** 到 `build-qa\dist-v03-unzip` 验证（1,438 文件）：**12 场景 / 87 checks 全 PASS**（03 Java 已知、06 Bedrock idle D4、
+  18 English、27 locale-switch、29 min-size-en、30 settings-en-min、33 zh_TW、34 Bedrock small、35 Bedrock full、40 centre/radius r0、
+  41 invalid radius、42 dark Bedrock）；stderr / stdout 空、PNG 有效。见 QA §34。
+- 内容：exe、**`WitchFinderBedrock.dll`**（与 build 一致）、`WitchFinder\qmldir` + QML 元数据、3 个 `.qm`（与新鲜 lrelease 字节一致 → i18n **25/25**）、
+  Qt Quick / Qml / Svg / Network DLL + QML 模块 + 插件、VC runtime、`licenses\`（含 `cubiomes-bedrock-MIT.txt`）、README / CHANGELOG / LICENSE /
+  THIRD_PARTY_NOTICES / docs\USAGE.md、`docs\images\` 11 张。
+- 文档一致：README 61,144 B、CHANGELOG 25,492 B、THIRD_PARTY_NOTICES 6,108 B、LICENSE 4,676 B、docs/USAGE.md 55,306 B 在仓库根 / dist / 解压目录
+  SHA-256 相同；11 图一致。**zip 大小 / SHA-256 以 QA §34 与发布附件为准**（README / CHANGELOG 不硬编码）。
+- 未做：干净 VM / 无 VC 运行库机器、代码签名、安装器、其它 OS。
 
-## 8. 尚未验证 / 已知限制
+## 9. 尚未验证 / 已知限制（v0.3）
 
-- **没有官方 26.3 oracle / 真实游戏生成对拍**；v0.2 估算精度与 v0.1 相同；11 点中 3 点偏差（2×−1、1×−9）；
-  阈值附近的误差可能改变是否 ≤ −40 的判定。
-- **v0.2 QA 的未覆盖项（QA §20）**：CUA 不可用 → **未做真实鼠标键盘输入级回归**（点击复制、拖拽缩放、终端逐条
-  键入、语言下拉点击、关闭按钮、Esc、快捷键、tooltip）；更新检查仅实测 404，未实测 available / upToDate / error /
-  超时；未测 4K / 高 DPI / 其它 Windows / 无 AMD 环境 / 干净 VM / 无 VC 运行库；未做 100 次启停压力 / 完整 dump；
-  未测默认范围 1/4 线程、更多种子、长时稳定性 / 内存；未审校译文语义；未验证 `.qm` 损坏/缺失时的 QML 实际显示、
-  系统语言自动选择（本机 zh_CN，显式覆盖已测）；未代码签名。
-- **占位功能未实现**（不是「验证通过」）：基岩版、更多版本/世界类型/精度/线程、范围预设/自定义/耗时预测/结果上限、
-  批量种子（含导入导出）、农场规划/评分/覆盖率/AFK、真实生成验证、日志/反馈、GPU/OpenCL、自动更新下载。
-- **检查更新**依赖 GitHub 可达性与仓库 Release 状态；已实测当前无 Release → `noRelease`（「GitHub 上暂无 Release」）；
-  不自动下载/安装；不做后台轮询；**无显式超时**（若 DNS/TLS 挂起可能停留在「正在检查更新…」；QA §19 B3）；
-  `available` / `upToDate` / 网络失败路径未实测。
-- **GPU**：仅系统级占用采样与预览开关；不参与搜索；不同显卡/驱动可能无 GPU Engine 计数器（显示 `—`）。
-- **i18n**：译文质量（繁中/英文语义）未做母语审校；运行时整窗切换已验证（`QQmlEngine::retranslate()` + `backend.locale`
-  回滚）；缺 `.qm` / `.qm` 损坏 / 缺 `WitchFinder\` 元数据时的 QML 实际显示未做 GUI 故障注入。
-- **环境**：仅 Windows 10/11 x64、MSVC + Qt 6.11.2 msvc2022_64 验证；PowerShell 7 未实测；CI 尚未启用；
-  未验证其它 Windows/DPI/多显示器/高对比度。
-- **稳定性（AMD 驱动残余风险与规避）**：修复前共 3 次 `amdihk64.dll_unloaded` WER（强制结束截图轮 2 次 + QA 的
-  `settings` 场景 1 次/28 场景；重跑 3/3 exit 0）；Lead 已加 AMD 针对性规避（`app.exec()` 后检测模块 →
-  `fflush` + `TerminateProcess(rc)`；30 次混合运行 exit 0、无新 WER）；QA 在规避后 build 上 **33/33 场景 exit 0、
-  235 checks 全 PASS**，13:25:30 后无新 WER；最终 zip 解压版复跑（含 settings）exit 0。**这是非根因修复，不保证
-  消除其它第三方钩子 / 驱动，不宣称所有机器 / 重复启动 100% 稳定**。
-- **其它 QA 残余观察**：English 1000×650 最小窗口若干省略号截断（`Low-Y se…` / `Farm plan…` / `Bedrock E…` /
-  subtitle；控件不丢，1280×860 无截断）；终端 `seed` 在运行中提示「世界种子已设为…」略误导（不会改种子）；
-  exe 无 Windows VERSIONINFO（文件属性版本为空）；见 QA §19 B2 / B4 / B5。**B8（种子失焦误触发开始）已在验收后
-  修复**：`Field.qml` 改为 `onAccepted`（仅 Enter/Return；最终 build 13:34:25）。
-- **无自动化 UI 输入测试**：CUA 不可用 → env 钩子 + 截图 + 静态审阅 + QA 的 33 场景；真实鼠标键盘交互未测
-  （QA §19 B6 / §20）；v0.2 可能仍有 UI 小问题。
-- **性能**：v0.2 QA 实测默认范围 12 线程中位 4.834 s、无命中中位 4.355 s、1 区域 0.002–0.003 s（QA §15）；同机
-  有并行构建/截图、未绑核，仅本机参考；**无「比 v0.1 更快」的声明**；QML/采样带来额外开销；GPU 不加速。
-- **构建**：`witchfinder_tests` 的断言总数随取消轮询次数浮动；不同编译器的浮点逐位一致性不保证。
+**Bedrock（主要）**
 
-## 9. v0.1 历史 QA 摘要（历史，不是 v0.2 结论）
+- 未做 **BDS / 游戏内 oracle**：结构位置 / 群系门 / 实际生成 / 覆盖 / AFK 均未与 BDS 逐块对拍；`cubiomes-bedrock` 是近似库。
+- **大簇启发式**不保证全局最优；exact 扫描 64M 预算；并列中心依赖确定性遍历（非外部稳定契约）；覆盖求解在极端密集簇可能变慢（未对任意输入保证）。
+- **legacy 24–54** 仅 1.14 及更早的粗近似（忽略 D；1.16.20–1.16.61 实际可能 44 全距离；0.14–1.16.0.50 证据不足）；1.16–1.17.41 组含 pre-1.16.100 近似 + 旧 gate。
+- **pre-1.20.50 96 格**未建模（1.16.100.57–1.20.41 D≥6 覆盖可能高估；D=4 不受影响）；**D=5 口径冲突**（实现 D>4；`Mob spawning` 页写 D≥6）。
+- **组内近似**：26.60–26.65 ice caves 实验性（26.70 转正）；26.70 / 26.71 无更新 enum 可独立验证；26.40 dappled forest 实验性；0.14–0.16 MC_1_0 proxy；
+  1.7–1.13 tall_birch 小差异；1.16–1.17.41 旧 gate。
+- **y=63 地图 vs y≈316 gate**（1.18+）；**+8 锚点 vs NW 角**；**忽略 Y / 洞穴 / 地表名额 / 亮度 / 真实刷怪 / 农场效率**；±1 格整数化；覆盖数最大 ≠ 产出最优。
+- 取消后 `coverage.totalHuts` 不保留；`bedrock_mechanics.h` 旧注释；`cubiomes_bedrock_api.h` enum 旧标签仅内部标识。
 
-> 以下来自 `docs/qa-report.md` §0–§11（v0.1.0，2026-12-16；Ryzen 5 5600 / 12 逻辑线程 / 未隔离负载）。v0.1 已合并
-> `main`；v0.2 核心算法未变，但 UI / i18n / 测试计数 / 耗时需以 v0.2 QA 为准。
+**Java / 通用**
 
-- 核心回归：某次采样 394 项断言通过（条件断言随取消时刻略有浮动）；CTest 1/1；同一会话两次重跑命中/排序/误差一致。
-- 11 点误差：8/11 精确、10/11 ±1 内、11/11 ±10 内、#11 −9；位置/群系 11/11；单区域端到端 11/11。
-- 默认范围 12 线程（修整后）：已知种子 4.535 / 5.121 / 5.530 s（中位 5.121 s）；无命中种子 4.545 / 4.113 / 4.417 s
-  （中位 4.417 s）；1 区域 0.002–0.003 s；160,000 区域 1/4/12 线程 4.961 / 1.249 / 0.708 s。修整前 QA 构建为
-  4.851 s / 4.372 s / 0.10–0.12 s（固定 100 ms 协调 tick）。
-- 线程一致性：小块 `[-20..19]²`、阈值 320：1/4/12 线程各 33 命中、集合与顺序一致。
-- i18n（v0.1，仅 39 条 UI/状态 key）：3 语言 key 集合一致、源码覆盖完整、lrelease、外部 `.qm` 逐 key 加载、exe 不内嵌；
-  `I18N TESTS PASSED`。**v0.2 的468 条是新的 UI 文案，不能沿用此结论。**
-- 发布前修整（v0.1）：F1 非法种子清结果、F2 协调器即时唤醒、F3 线程/回调异常安全、F4 int64 regionCount / threads<0、
-  F5 语言加载失败回滚；F6（阈值回退、不可达 `error.init`）未改；F7 PS7 未实测。
-- 完整证据与命令见 [qa-report.md](qa-report.md) §4、§5、§11（v0.1 历史）。
+- Java 仍近似：无 26.4 / 各组官方 oracle / 真实生成；11 点 8/10/11、#11 −9；精度与 v0.2 相同；不同 Java 组未穷举精度差异。
+- 版本状态时间敏感（26.4 / 26.71 刚发布；26.4.1 / 27.0 / 新 Bedrock enum）；无自动版本更新机制；发布后需复核 manifest / Wiki。
+- 范围：超上限半径实拍正确（smoke-41，无并存告警；空种子空态先显示裁剪提示）；恢复默认设置 UI 文案滞后（实际清结果 / 重置平台 / 版本 / 范围 / D；运行中忽略但可能弹 toast）；
+  更新检查无显式超时 / 仅实测 404；终端 `seed` 运行中提示旧值；exe 无 VERSIONINFO；AMD 退出期规避非根治；地图图例名为英文 canonical。
+- **无 CUA** → 未做真实鼠标键盘输入级回归（点击复制、版本下拉、D 滑块拖动、滚轮 / 拖动、终端逐条输入、快捷键、剪贴板读取）；由 env 钩子 + 截图 +
+  静态审阅覆盖。
+- 未做 4K / 高 DPI / 其它 Windows / 非 MSVC / PS7 / 干净 VM / 无 VC 运行库 / 代码签名；CI 未启用；未审校译文语义；
+  `.qm` 损坏 / 缺失、系统语言自动选择的 GUI 故障注入未做。
+- 未做长稳 / 内存 / 多线程 pinning；性能仅本机 Ryzen 5 5600、同机有并行任务；Bedrock 覆盖求解单独耗时不可从 benchmark 拆分（probe 有合成 case）。
 
-## 10. 复现命令
+## 10. 历史：v0.1 / v0.2 QA 摘要（历史，不作为 v0.3 结论）
+
+- **v0.1**（§1–§11）：核心 394 项采样断言（非固定值；条件断言浮动）；11 点 exact 8/11、within1 10/11、within10 11/11、#11 −9；
+  默认范围 12 线程中位 5.121 s（修整后）；i18n 3×39 key；发布前修整 F1–F5（F6 未改、F7 PS7 未实测）。
+- **v0.2**（§12–§22）：QML 紫色界面 / 3 语 468 条 / 33 场景 235 checks / 静态 45 / 核心 392–400 断言 / 中位 4.834 s；
+  AMD `amdihk64.dll` 退出期 1/28（重跑 3/3、规避后 33/33、30 次混合运行 exit 0）；B8 `Field` 失焦误触发已修；B2 English 最小窗省略号、
+  B3 更新无超时等。完整见 QA 第二部分；v0.3 继承其中仍适用项。
+- v0.3 的「改进」只包括 Java 热路径约 3.2× 与新增 Bedrock 覆盖 / 多版本 / 范围 / 地图；**没有精度提升声明**。
+
+## 11. 复现命令（Windows PowerShell 5.1）
 
 ```powershell
-# 构建 + 核心测试（Windows PowerShell 5.1 验证；pwsh 未实测）
-powershell -ExecutionPolicy Bypass -File scripts\build.ps1
-
-# 单独运行核心测试 / CTest（v0.2 目标名）
-.\build\bin\Release\witchfinder_tests.exe
-ctest --test-dir build -C Release --output-on-failure
-
-# 可选基准（QA 脚本默认 build-qa；v0.2 数字见 QA 报告 §15）
-powershell -ExecutionPolicy Bypass -File benchmarks\benchmark.ps1 -Quick
-# 或直接对构建产物运行
-.\build\bin\Release\witchfinder_tests.exe --benchmark --radius 512 --threads 12 --repeat 3
-
-# i18n 源文案：查看缺失 / 生成 .ts（需要完整翻译）
-python scripts\i18n_extract.py --inventory
-python scripts\i18n_extract.py --build
-
-# QA i18n 检查（v0.2 的 468 条全量回归已通过；见 QA 报告 §16）
-powershell -ExecutionPolicy Bypass -File tests\test_i18n.ps1
+$cmake = 'D:\Visual Studio\Visual Studio\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe'
+$ctest = 'D:\Visual Studio\Visual Studio\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\ctest.exe'
+# 1) 独立核心 + 探针 + CTest（无 Qt；需要 Bedrock DLL，构建自动生成）
+& $cmake -S . -B build-qa -G "Visual Studio 18 2026" -A x64 `
+    -DCMAKE_BUILD_TYPE=Release -DWITCHFINDER_BUILD_GUI=OFF -DWITCHFINDER_BUILD_TESTS=ON
+& $cmake --build build-qa --config Release --parallel
+.\build-qa\bin\Release\witchfinder_tests.exe
+& $ctest --test-dir build-qa -C Release --output-on-failure
+# 2) i18n（597 条 ×3；需生成后的 .ts 与新鲜 .qm）
+.\tests\test_i18n.ps1
+# 3) 基准（45 checks）
+.\benchmarks\benchmark.ps1 -JsonPath .\build-qa\benchmark-results-v03.json
+# 4) UI 静态 + env smoke（42 场景；先复制最终 build\bin\Release 到 build-qa\app-snapshot）
+robocopy .\build\bin\Release .\build-qa\app-snapshot /MIR /NFL /NDL /NJH /NJS /NP
+.\tests\test_ui_static.ps1
+.\tests\test_ui_smoke.ps1 -OutDir .\build-qa\ui-shots-v03
+# 独立 dist 解压版：-AppDir <解压目录>\WitchFinder -OutDir .\build-qa\dist-shots-v03 -Filter 'smoke-(...)'
 ```
 
-可选：`WITCHFINDER_*` 环境变量可设置初始种子 / 页面 / 主题 / 语言 / 弹层 / 窗口尺寸并抓取截图后退出
-（完整列表见 [architecture.md](architecture.md#81-启动流程srcmaincpp)）；用于复现截图与冒烟，不属于用户功能。
+截图 / 冒烟可用 `WITCHFINDER_*` 环境变量（23 个；见 [architecture.md](architecture.md#101-启动srcmaincpp)）与 `WITCHFINDER_RESET_SETTINGS=1`
+（恢复工厂默认：浅色、系统语言、Java、26.4、中心 0/0、半径 262,144、D=4）。QA 细节与命令见 `docs/qa-report.md` §37。
 
-## 11. 后续准确性里程碑（待开工）
+## 12. 参考数据与许可
 
-1. 从官方渠道获取并校验 26.3 的游戏数据 / server jar（研发期本地，不入库）。
-2. 逆向 SwampHut 结构实际生成条件与结构高度定义，建立官方 oracle 对拍。
-3. 将 carver、含水层、真实 piece / 朝向等纳入精确后端，替换 `WorldGenAdapter` 的近似实现；「验证」列接入真实结果。
-4. 建立失败案例库（seed / version / config / expected / actual）与回归门禁；再评估「真实生成」的保证范围，
-   并更新 README / USAGE / 本文件中的声明。
-
-## 12. 参考数据来源与许可
-
-- 11 个参考点：公开 MIT 项目 `M33Galaxy/LowYSwampHut` 的 README §4.2（外部事实测试向量；本项目不包含、不调用其代码，
-  也不基于其二次开发）。
-- 算法：cubiomes（MIT，Copyright (c) 2020 Cubitect）；v0.1/v0.2 使用 `xpple/cubiomes` 固定 commit
-  `d7321b4892b59efb08a704c233a8e34c44207bc9` 的独立移植子集，详见 `src/core/worldgen/cubiomes_port/PORT_NOTES.md`、
-  [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)。
-- 界面：QML 布局 / 组件 / 图标改编自同一作者的 SlimeFinder（PN 1.0.0），详见 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)。
-- 本项目原创代码许可：PolyForm Noncommercial 1.0.0，见 [LICENSE](../LICENSE)。
+- 11 点：公开 MIT 项目 `M33Galaxy/LowYSwampHut` README §4.2（外部事实向量；不包含 / 不调用其代码）。
+- 版本 / 机制：Mojang `version_manifest_v2.json`（2026-12-17）、Minecraft Wiki Java / Bedrock 版本史、Simulation distance / Mob spawning /
+  Swamp Hut、Mojira MCPE-79359 / MCPE-95568 / MCPE-102197；见 `docs/research/v0.3-versions-and-bedrock-mechanics.md`。
+- 世界生成：cubiomes（MIT，Java 端口；`xpple/cubiomes` @ `d7321b4`）；cubiomes-bedrock（MIT；FragrantResult186 fork，经 SlimeFinder
+  `240985950d…` vendored）；`THIRD_PARTY_NOTICES.md`、`licenses/README.md`。
+- 界面 / 调色板：同作者 SlimeFinder（PN 1.0.0）；原创代码 PN 1.0.0；Qt 6.11.2（LGPLv3 / GPLv3 / 商业）。

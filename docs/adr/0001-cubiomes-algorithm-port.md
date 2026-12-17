@@ -1,7 +1,8 @@
 # ADR 0001: 以 cubiomes 做独立等效移植，而非直接依赖
 
-- 日期：2026-12-16（v0.1 决定）；2026-12-17 复核并延续至 v0.2
-- 状态：已接受（v0.1 起；v0.2 延续）
+- 日期：2026-12-16（v0.1 决定）；2026-12-17 复核并延续至 v0.2 / v0.3
+- 状态：已接受（v0.1 起；v0.2 延续）；**v0.3 修订 / 扩展见 ADR 0005（多版本 / 范围 / 地图与 Java 早退）、
+  ADR 0006（Bedrock 独立端口与 DLL）、ADR 0007（C++ 为主与 Java 端口改 `.cpp`）**
 
 ## 背景
 
@@ -32,4 +33,11 @@ cubiomes 上游对 MSVC 支持有限，本机 Qt 6.11.2 仅提供 `msvc2022_64` 
 - 许可：cubiomes MIT 允许；须保留版权/许可声明，见 `THIRD_PARTY_NOTICES.md` 与
   `reference/cubiomes/LICENSE`、`licenses/cubiomes-MIT.txt`。
 - 验证：`tests/test_core.cpp`（`witchfinder_tests`）继续断言 11 点位置/群系/估算与 `(15008,-2784)` 端到端；
-v0.2 的 QA 结果见 `docs/qa-report.md` 第二部分（§12–§22；核心精度与 v0.1 一致）。
+  v0.2 的 QA 结果见 `docs/qa-report.md` 第二部分（§12–§22；核心精度与 v0.1 一致）。
+
+## v0.3 复核（2026-12-17）
+
+- Java 端口继续独立移植（MIT），但源文件由 `.c` 改为 `.cpp` 按 C++20 编译（ADR 0007）；`reference/cubiomes` 仍只读、不构建。
+- 版本表扩展为 7 个 Java 组（`26.4` 默认），见 ADR 0005；`estimateFrameY` 改为只采样 footprint 列并增加早退（结果逐位一致），
+  精度声明不变（无官方 26.4 oracle；11 点 exact 8/11、#11 −9）。
+- 新增 Bedrock 世界生成：另一份独立 MIT 端口 cubiomes-bedrock，隔离为 `WitchFinderBedrock.dll`，见 ADR 0006。

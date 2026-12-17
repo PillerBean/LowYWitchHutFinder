@@ -1,7 +1,8 @@
 # ADR 0002: Windows 构建链 —— MSVC + CMake + Qt 6.11.2（v0.2 起含 Qt Quick/QML）
 
-- 日期：2026-12-16（v0.1 决定）；2026-12-17 修订（v0.2 QML）
-- 状态：已接受（v0.1 起；v0.2 更新）
+- 日期：2026-12-16（v0.1 决定）；2026-12-17 修订（v0.2 QML / v0.3 Bedrock DLL + C++ 端口）
+- 状态：已接受（v0.1 起；v0.2 更新）；**v0.3 延续并新增 `WitchFinderBedrock.dll` 目标（ADR 0006）与
+  Java 端口 C++20 编译（ADR 0007）**
 
 ## 背景
 
@@ -40,3 +41,12 @@ v0.1 因 cubiomes 等效移植与现成 Qt 套件，采用 MSVC + Qt 6.11.2 `msv
 - 许可：Qt 6.11.2 以 LGPLv3 / GPLv3 / 商业许可提供；动态分发 Qt 库/QML 模块/插件，许可文本见
   `licenses/Qt-LGPLv3.txt`（含 `licenses/GPLv3.txt` 引用），详见 `THIRD_PARTY_NOTICES.md`。
 - CI：工作流示例保存在 `scripts/github-actions-ci.yml.example`；**因推送 token 缺 `workflow` scope 尚未启用**。
+
+## v0.3 复核（2026-12-17）
+
+- 工具链不变：Windows 11 x64、Visual Studio 18 2026（cl 19.51.36257）、CMake 4.3.1、Qt 6.11.2 `msvc2022_64`。
+- 新增 `cmake/Bedrock.cmake`：`WitchFinderBedrock` 以 **C11** 编译为共享库（`WitchFinderBedrock.dll`，只导出 `wf_bedrock_*`），
+  放在 `bin\Release` 并复制到 exe / 测试旁；`witchfinder_core` 链接该 DLL 的导入库。
+- Java `cubiomes_port` 源改为 `.cpp`，由 `CXX` 以 C++20 编译；`witchfinder_core` / 新代码仍为 C++20；Bedrock 上游 C 保持 C11（vendored）。
+  CTest 由 1 个变为 **2 个**（`witchfinder_core_tests`、`witchfinder_bedrock_coverage_probe`）；`package.ps1` 复制 `WitchFinderBedrock.dll`。
+- 仍为 Windows / MSVC 构建；PowerShell 5.1 验证，PS7 未实测；CI 仍未启用（示例会构建 core + tests + 两个 CTest）。
