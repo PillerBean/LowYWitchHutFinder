@@ -35,7 +35,7 @@ v0.1 以 Qt Widgets 最小界面 + 外部 `.ts`/`.qm` 落地。v0.2 将界面改
    不保存搜索结果/历史/日志，不收集遥测；翻译不联网。
 7. **测试边界**：`tests/test_i18n.ps1` + `tests/i18n_probe/` 作为独立 Qt6::Core 探针，链接产品
    `src/ui/i18n.cpp` 检查 key 覆盖 / 占位符 / lrelease / 外部 `.qm` 加载 / exe 不内嵌译文；v0.2 的三语各 468 条、
-   `.qm` 与运行时切换已实机验证；全量结构/加载回归由 QA 通过（`I18N TESTS PASSED (24 checks)`，QA 报告 §16）。
+   `.qm` 与运行时切换已实机验证；全量结构/加载回归由 QA 通过（`I18N TESTS PASSED (25 checks)`，QA 报告 §16）。
 
 ## 后果
 

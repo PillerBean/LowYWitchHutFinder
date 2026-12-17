@@ -1,6 +1,6 @@
 # 架构与目录约定（WitchFinder v0.2.0）
 
-> 适用版本：**WitchFinder v0.2.0 预览版**（`feat/witchfinder-ui`，2026-12-17）。本文件描述当前实际实现，与
+> 适用版本：**WitchFinder v0.2.0 预览版**（已合并 `main`，2026-12-17）。本文件描述当前实际实现，与
 > [requirements.md](requirements.md)、[verification.md](verification.md) 配套；设计决策见 [docs/adr/](adr/)。
 > v0.1（Qt Widgets 最小界面）已合并 `main`，其历史见 [CHANGELOG.md](../CHANGELOG.md) 与 [qa-report.md](qa-report.md)
 > （QA 报告保留 v0.1 历史实测；v0.2 见第二部分 §12–§22）。
@@ -290,9 +290,11 @@ x = int32(chunkX << 4);      z = int32(chunkZ << 4)
 **退出规避（AMD 驱动）**：`app.exec()` 正常返回后，所有清理（搜索 cancel/wait、QSettings 同步、窗口关闭）已完成；
 若 `GetModuleHandleW(L"amdihk64.dll") != nullptr`，则 `fflush(nullptr)` 后 `TerminateProcess(GetCurrentProcess(), rc)`
 ——跳过第三方 AMD Radeon Settings 钩子（`amdihk64.dll`）的 DLL 卸载，规避本机 QA 观察到的退出期
-`0xC0000005`（WER `amdihk64.dll_unloaded`；28 场景中 1 次，截图已生成、stderr 空、重跑 3/3 正常）。加入后该模块
-加载时 30 次混合页面 / 深色 / settings 运行全部 exit 0、无新 amdihk WER；非 AMD 环境正常 `return rc`。
-**这是对本机 AMD 驱动的规避，不保证消除其它第三方钩子 / 驱动导致的退出异常。**（QA 报告 §17.5 / §19 B1 为规避前观察；规避后复跑以 QA 最终修订为准。）
+`0xC0000005`（WER `amdihk64.dll_unloaded`；修复前 28 场景中 1 次，另 2 次为强制结束截图轮 → 修复前共 3 次该模块
+WER；截图已生成、stderr 空、重跑 3/3 正常）。加入后
+该模块加载时 30 次混合页面 / 深色 / settings 运行全部 exit 0、无新 amdihk WER；QA 在规避后 build 上
+**33/33 场景 exit 0、235 checks 全 PASS**、13:25:30 后无新 WER；非 AMD 环境正常 `return rc`。
+**这是对本机 AMD 驱动的规避（非根因修复），不保证消除其它第三方钩子 / 驱动导致的退出异常。**
 
 **可选 QA / 截图环境变量**（均非用户功能；用于可复现截图与冒烟）：
 
@@ -533,7 +535,7 @@ toast 规划中；「粘贴示例」→ 填入两行种子 + 注释；「清空�
   `translations.json` 全量 en / zh_TW；`.qm` 已生成并外部加载；英文 / 繁體中文界面与运行时切换（`QQmlEngine::retranslate`）
   已实机验证。`tests/test_i18n.ps1` + `tests/i18n_probe/`（独立 Qt6::Core 探针，
   链接产品 `src/ui/i18n.cpp`）用于 key 覆盖 / 占位符 / lrelease / 外部 .qm 加载 / exe 不内嵌译文等检查；v0.2 的
-  全量校验由 QA 完成（`I18N TESTS PASSED (24 checks)`；QML 532 处 + C++ 32 处 literal；三语 468 keys probe 0 mismatch；
+  全量校验由 QA 完成（`I18N TESTS PASSED (25 checks)`；QML 532 处 + C++ 32 处 literal；三语 468 keys probe 0 mismatch；
   见 QA 报告 §16）。v0.1 的 39-key 记录属于历史。
 
 ## 10. 构建、运行、打包
@@ -569,14 +571,16 @@ toast 规划中；「粘贴示例」→ 填入两行种子 + 注释；「清空�
 - **v0.2 的回归 / i18n / 打包 / 性能见 [qa-report.md](qa-report.md) 第二部分（§12–§22）**；本文件仅做摘要。
 - **v0.2 QA 摘要（细节以 QA 报告为准）**：核心回归两次通过（392–400 项断言，随条件断言浮动；CTest 1/1，1.09 s）；
   默认范围 12 线程 4.750–4.855 s（中位 4.834 s）、无命中种子中位 4.355 s、1 区域 0.002–0.003 s（§15）；三语 468 条
-  i18n 全量通过（§16）；UI 28 场景 + 5 个额外场景、静态审阅 42 checks（§17）；**1 次 `settings` 退出期
-  `0xC0000005`**（WER 指 AMD 驱动 `amdihk64.dll_unloaded`；截图完成、stderr 空；重跑 3/3 正常），Lead 已加
-  §8.1 规避 → 30 次混合运行 exit 0、无新 WER；不保证其它第三方钩子 / 驱动，不宣称所有机器 / 重复启动 100% 稳定。
-  QA 结论：覆盖范围内无应用逻辑级阻断缺陷，建议可按 v0.2.0 发布；打包见 §18。
+  i18n 全量通过（§16）；**UI 33 场景 / 235 checks 全 PASS**（AMD 规避后 build 13:25:25），最终 build 13:34:25
+  （仅 `Field.qml` Enter-only / B8 修复）的最终 zip 独立解压复跑 6 场景 **45 checks 全 PASS**；静态审阅 45 checks；
+  修复前 1 次 `settings` 退出期 `0xC0000005`（WER 指 AMD 驱动 `amdihk64.dll_unloaded`；截图完成、stderr 空）
+  已由 §8.1 规避；不保证其它第三方钩子 / 驱动，不宣称所有机器 / 重复启动 100% 稳定。最终 zip 独立解压复跑 6 场景
+  45 checks 全 PASS；zip 附件 / 校验值与文档一致性以 QA §18 为准。QA 结论：覆盖范围内无应用
+  逻辑级阻断缺陷，**建议可按 v0.2.0 发布**。
 - **v0.1 QA 历史（仅作参考，不是 v0.2 结论）**：修整后本机（Ryzen 5 5600 / 12 线程）默认范围 12 线程中位约
   5.12 s、无命中种子约 4.42 s、1 区域约 0.002–0.003 s；核心测试某次采样 394 项断言；11 点误差 8/10/11；i18n v0.1
   3×39 key。v0.1 修整包含：F1 非法种子清结果、F2 协调器即时唤醒、F3 异常安全、F4 int64/threads 校验、F5 语言
-  回滚；详见 QA 报告 §4、§11。v0.2 继承这些核心/逻辑加固；QML 界面是新代码，需 v0.2 QA 重新验证。
+  回滚；详见 QA 报告 §4、§11。v0.2 继承这些核心/逻辑加固；QML 界面已由 v0.2 QA 验证（上述 §12–§22）。
 - **v0.2 已确认的实机 / 截图验证（2026-12-17）**：CUA 不可用，改用 §8.1 的环境变量钩子 + 截图 + QA UI smoke；
   浅色初始、搜索中、完成态（种子 `-143551518615525778` → `15008 / −55 / −2784`；地图标记、复制 `/tp`、详情条、
   活动 pill）、英文 / 繁體中文界面与运行时整窗切换（`retranslate`）、检查更新（当前无 Release →「GitHub 上暂无 Release」）
@@ -591,11 +595,13 @@ toast 规划中；「粘贴示例」→ 填入两行种子 + 注释；「清空�
   （1.09 s；见 QA 报告 §14）。
 - `benchmarks/benchmark.ps1`：默认配置 3 次重复、无命中种子、线程一致性、扩展性、单区域等场景（v0.2 已更名目标）；
   v0.2 21 checks 全 PASS（§15）。
-- `tests/test_ui_smoke.ps1`：QA 的 env 钩子 + 截图 UI 冒烟矩阵（无需 CUA）；覆盖 28 场景（初始 / 运行 / 完成 / 无命中 /
-  非法种子 / 基岩版 / 农场 / 种子列表 / 设置 / 弹层 / 深色 / English / 繁中 / 活动栏 / 最小窗 / 运行时切换）；
-  QA 另补 5 个额外场景（英文最小窗、设置英文最小窗、About 英文、验证英文最小窗、繁中运行时切换）；结果与 AMD
-  驱动退出期残余风险 / 规避见 QA 报告 §17、§19 与 [verification.md](verification.md) §6.4。`tests/test_ui_static.ps1`
-  静态审阅 42 checks 全 PASS（§17.7）。
+- `tests/test_ui_smoke.ps1`：QA 的 env 钩子 + 截图 UI 冒烟矩阵（无需 CUA）；**33 场景**（初始 / 运行 / 完成 / 无命中 /
+  非法种子 / 基岩版 / 农场 / 种子列表 / 设置 / 7 个弹层 / 深色 / English / 繁中 / 活动栏 / 最小窗 / 运行时切换 /
+  额外英文窄屏与 zh_TW 切换）；AMD 规避后 build 上 **33/33 exit 0、235 checks 全 PASS**；最终 zip 独立解压复跑
+  6 场景 45 checks 全 PASS；结果与 AMD 驱动残余风险 / 规避见 QA 报告 §17–§19 与
+  [verification.md](verification.md) §6.4。`tests/test_ui_static.ps1` 静态审阅 **45 checks** 全 PASS（§17.7）；
+  QA 发现并在验收后修复 **B8**：`Field.qml` 由 TextInput `onEditingFinished`（失焦也触发）改为 `onAccepted`
+  （仅 Enter/Return），种子失焦不再自动开始搜索（最终 build 13:34:25）。
 - i18n：三语各 468 条已生成、`.qm` 外部加载、英文 / 繁中与运行时切换已实机验证；`tests/test_i18n.ps1` /
   `tests/i18n_probe/` 的 v0.2 全量回归通过（468×3、占位符 / probe / 不内嵌 / 外部 `.qm`；见 QA 报告与 §9）。
 - 无官方 oracle / 真实生成对拍；无 GPU/OpenCL 验证；无批量/农场/验证实现可测；v0.2 回归见 QA 报告 v0.2 章节。

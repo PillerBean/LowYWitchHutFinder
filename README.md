@@ -20,7 +20,7 @@
 | 项目 | v0.2.0 |
 |---|---|
 | 项目名 | **WitchFinder**（低 Y 女巫小屋查找器；英文副题 Low-Y Witch Hut Finder） |
-| 仓库 / 分支 | <https://github.com/PillerBean/WitchFinder> · `feat/witchfinder-ui` |
+| 仓库 / 分支 | <https://github.com/PillerBean/WitchFinder> · `main` |
 | 游戏版本 | Minecraft Java **26.3** · **普通世界**（固定；界面里的其它版本/世界类型为规划中） |
 | 搜索范围 | 区域 X/Z **−512 ～ 511**，1,048,576 个区域；约 ±262,144 方块（每区域 512×512 格） |
 | 低 Y 门槛 | **估算 Y ≤ −40**（固定）；结果按 `(估算 Y, X, Z)` 升序 |
@@ -31,8 +31,8 @@
 | 平台 | Windows 10/11 x64；MSVC C++20 + CMake + Qt 6.11.2 `msvc2022_64` |
 | 许可 | 原创代码 **PolyForm Noncommercial 1.0.0**；cubiomes（MIT）；UI 布局/组件改编自同作者 SlimeFinder（PN 1.0.0） |
 
-**状态：** v0.2.0 是**预览版**（开发分支 `feat/witchfinder-ui`，未发布 GitHub Release）；v0.1.0 已合并到
-`main`，其完整历史见 [CHANGELOG.md](CHANGELOG.md)。v0.2 的回归 / i18n / 打包 / 性能数据见
+**状态：** v0.2.0 是**预览版**（已合并到 `main`，未上传 GitHub Release 资产）；v0.1.0 的标签与历史见
+[CHANGELOG.md](CHANGELOG.md)。v0.2 的回归 / i18n / 打包 / 性能数据见
 [docs/qa-report.md](docs/qa-report.md) 的 **v0.2 章节**（第二部分 §12–§22）；该报告同时保留 v0.1 的历史实测。
 
 ## v0.2 新变化
@@ -286,7 +286,7 @@ WitchFinder/
 - 这 11 个点分布在全图，固定范围（约 ±262,144 格）只覆盖 **#2**；其余点由核心测试逐点估算，不会出现在默认界面结果里。
 - 端到端（同一估算器）：种子 `-143551518615525778` → 固定范围内 1 条：`(15008, -2784)`，估算 Y `-55`，`/tp 15008 -55 -2784`；公开参考约 −54。种子 `123456789` → 0 命中。
 - 三语翻译已完成：`i18n/zh_CN.ts`、`zh_TW.ts`、`en.ts` **各 468 条**，`scripts/i18n/translations.json` 全量；英文 / 繁體中文界面与运行时切换已实机验证；`.qm` 外部加载。
-- **v0.2 QA 已完成并写入 [docs/qa-report.md](docs/qa-report.md) 第二部分（§12–§22）**：核心回归通过（两次 1.13 / 1.51 s；392–400 项断言，随条件断言浮动；CTest 1/1）、默认范围 12 线程 4.750–4.855 s（中位 4.834 s，见报告 §15）、三语 468 条 i18n 全量通过、UI 28 场景 + 5 个额外窄屏/切换场景、静态审阅 42 checks；打包验证见 §18。QA 结论：覆盖范围内无应用逻辑级阻断缺陷，建议可按 v0.2.0 发布；残余风险见 QA §19 与本文限制。该报告保留 v0.1 历史实测（核心算法未变，可作准确度参考；不得当作 v0.2 性能结论）。验证方法与未验证项见 [docs/verification.md](docs/verification.md)。
+- **v0.2 QA 已完成并写入 [docs/qa-report.md](docs/qa-report.md) 第二部分（§12–§22）**：核心回归通过（两次 1.13 / 1.51 s；392–400 项断言，随条件断言浮动；CTest 1/1）；默认范围 12 线程 4.750–4.855 s（中位 4.834 s）、无命中中位 4.355 s（§15）；三语 468 条 i18n 全量通过（25 checks）；**UI 33 场景 / 235 checks 全 PASS**（AMD 规避后 build；最终 build 13:34:25 含 AMD 规避 + `Field` Enter-only / B8 修复）、静态审阅 **45 checks**；最终 zip 独立解压复跑 6 场景 45 checks 全 PASS（§18，发布附件以 QA 报告为准）。QA 结论：覆盖范围内无应用逻辑级阻断缺陷，**建议可按 v0.2.0 发布**；残余风险见 QA §19 与本文限制。该报告保留 v0.1 历史实测（核心算法未变，可作准确度参考；不得当作 v0.2 性能结论）。验证方法与未验证项见 [docs/verification.md](docs/verification.md)。
 
 ## 已知限制与准确性声明
 
@@ -310,7 +310,8 @@ WitchFinder/
 
 **稳定性 / 验证**
 
-- **AMD 驱动退出期崩溃与规避**：v0.2 QA 最终 28 场景中 `settings` 场景出现 **1 次退出时 `0xC0000005`**（BEX64），WER 故障模块为 AMD Radeon Settings 钩子 `amdihk64.dll_unloaded`（截图已正常生成、stderr 空；非应用逻辑；该场景重跑 **3/3** 正常）。Lead 已在 `src/main.cpp` 加入针对性规避：`app.exec()` 正常返回后（搜索已 shutdown、QSettings 已同步），若 `GetModuleHandleW(L"amdihk64.dll")` 非空则 `fflush` + `TerminateProcess` 跳过第三方 DLL 卸载；实测该模块已加载时 **30 次混合页面 / 深色 / settings 运行全部 exit 0、无新 amdihk WER**；非 AMD 环境正常 return rc。**这是对本机 AMD 驱动的规避，不保证完全消除其它第三方钩子 / 驱动导致的退出异常；不宣称所有机器 / 所有重复启动 100% 稳定。**
+- **AMD 驱动退出期崩溃与规避**：修复前共出现 **3 次** `amdihk64.dll_unloaded` WER 崩溃（Lead 强制结束截图轮 2 次 + QA 的 `settings` 场景 1 次/28 场景；BEX64 `0xC0000005`；截图已正常生成、stderr 空；非应用逻辑；该场景重跑 **3/3** 正常）。Lead 已在 `src/main.cpp` 加入针对性规避：`app.exec()` 正常返回后（搜索已 shutdown、QSettings 已同步），若 `GetModuleHandleW(L"amdihk64.dll")` 非空则 `fflush` + `TerminateProcess` 跳过第三方 DLL 卸载；非 AMD 环境正常 return rc。复测：该模块加载时 Lead **30 次**混合页面 / 深色 / settings 运行全部 exit 0；QA 在规避后 build 上 **33/33 场景 exit 0、235 checks 全 PASS**，13:25:30 后无新 amdihk WER；最终 zip 独立解压复跑（含 settings）也 exit 0。**这是对本机 AMD 驱动的规避（非根因修复），不保证完全消除其它第三方钩子 / 驱动导致的退出异常；不宣称所有机器 / 所有重复启动 100% 稳定。**
+- **QA 验收后已修（B8）**：`Field.qml` 原用 TextInput `onEditingFinished`（失焦也触发）→ 有效种子失焦即自动开始搜索；最终 build 13:34:25 已改为 `onAccepted`（仅 Enter / Return 触发），失焦不再开始；「输入框内按 Enter 开始」的说明现准确。
 - **其它 QA 观察（低优先级 / 未覆盖）**：更新检查未设显式超时（网络 / DNS 挂起时可能停留在「正在检查更新…」；本次仅实测 404 → `noRelease`，未实测 available / upToDate / error / 超时）；English 1000×650 最小窗口有若干省略号截断（控件不丢，1280×860 无截断）；exe 尚无 Windows VERSIONINFO（文件属性版本为空，应用内为 v0.2.0）；CUA 不可用，未做真实鼠标键盘输入级回归（点击复制、终端逐条键入、拖拽缩放等靠静态审阅 / 截图）。详见 QA 报告 §19–§20。
 - v0.2 的三语 i18n 全量校验（468 条 × 3）、核心回归、打包验证等结果与遗留项，以 [docs/qa-report.md](docs/qa-report.md) 的 v0.2 章节为准。
 

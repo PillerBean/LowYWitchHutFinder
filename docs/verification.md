@@ -1,6 +1,6 @@
 # 验证记录（WitchFinder v0.2.0）
 
-> 适用版本：**WitchFinder v0.2.0 预览版**（`feat/witchfinder-ui`，2026-12-17）。
+> 适用版本：**WitchFinder v0.2.0 预览版**（已合并 `main`，2026-12-17）。
 > **v0.2 QA 已写入 `docs/qa-report.md` 第二部分（§12–§22）**；该报告同时保留 v0.1 历史 QA（2026-12-16，其中的
 > 耗时 / 断言数 / i18n 39-key 只作历史参考，**不能当作 v0.2 的 UI / 性能结论**）。本文是验证口径与 QA 摘要，
 > 精确数字、原始命令与 QA 的未覆盖项以报告第二部分为准；v0.2 仍是近似模式，无官方 26.3 oracle。
@@ -15,11 +15,12 @@
 | 种子 `123456789` 的端到端结果 | 固定范围与阈值下 **0 命中**（无命中状态）；v0.1 QA 核心验证；v0.2 无命中状态截图（`screenshot-no-hits.png`） |
 | 结果排序 | `(估算 Y, X, Z)` 升序；v0.1 QA 对 33 条小块命中逐条重算并验证 1/4/12 线程一致；v0.2 核心未改 |
 | 核心自动化测试 | **v0.2 QA 通过**：`witchfinder_tests` 两次 1.13 s / 1.51 s、exit 0、**392–400 项断言**（随条件断言浮动）；CTest `witchfinder_core_tests` 1/1、1.09 s（QA §14）；v0.1 历史 394 项仅为历史 |
-| v0.2 真实单种子 UI | 已验证：浅色初始、搜索中、完成态（种子 → 15008 / −55 / −2784；地图标记、复制 `/tp`、详情条、活动 pill）；QA 28 场景 + 5 额外场景（§6.4） |
-| v0.2 其余页面 / 弹层 / 主题 | CUA 不可用；env 钩子 + 截图 + QA 28 场景 UI smoke（§6.4）+ 静态 42 checks；最终 **27/28 exit 0**、stderr 全空；`settings` 场景 1 次退出期 `0xC0000005`（WER 指 AMD 驱动；重跑 3/3 通过）；Lead 已加 AMD 针对性规避（30 次混合运行 exit 0，§8）；9 张最终截图已写入 `docs/images/`（1280×860） |
-| 外部 i18n | **QA 全量通过**（`I18N TESTS PASSED (24 checks)`，§7）：三语 `i18n/{zh_CN,zh_TW,en}.ts` 各 **468** 条（中文源为 key）；QML 532 处 + C++ 32 处 literal 全覆盖；`zh_CN`==源；占位符 / 10 处 `.arg()` 一致；`en` 无 CJK；probe 三语 468 keys 0 mismatch；`.qm` 与新鲜编译字节相同；exe 不内嵌；运行时整窗切换（en 初始/运行中、zh_TW）通过 |
+| v0.2 真实单种子 UI | 已验证：浅色初始、搜索中、完成态（种子 → 15008 / −55 / −2784；地图标记、复制 `/tp`、详情条、活动 pill）；QA 最终 **33 场景 / 235 checks 全 PASS**（§6.4） |
+| v0.2 其余页面 / 弹层 / 主题 | CUA 不可用；env 钩子 + 截图 + QA **33 场景 UI smoke（235 checks 全 PASS）** + 静态 **45 checks**；修复前 28 场景中 1 次 `settings` 退出期 `0xC0000005`（WER 指 AMD 驱动；重跑 3/3 通过），Lead 加 AMD 规避后 **33/33 exit 0**（30 次混合运行 exit 0，§8）；9 张最终截图已写入 `docs/images/`（1280×860） |
+| 外部 i18n | **QA 全量通过**（`I18N TESTS PASSED (25 checks)`，§7）：三语 `i18n/{zh_CN,zh_TW,en}.ts` 各 **468** 条（中文源为 key）；QML 532 处 + C++ 32 处 literal 全覆盖；`zh_CN`==源；占位符 / 10 处 `.arg()` 一致；`en` 无 CJK；probe 三语 468 keys 0 mismatch；`.qm` 与新鲜编译字节相同；exe 不内嵌；运行时整窗切换（en 初始/运行中、zh_TW）通过 |
 | 性能（v0.2） | **QA 已实测（§15）**：默认范围 12 线程 4.750 / 4.834 / 4.855 s（中位 **4.834 s**）；无命中种子 4.016–4.468 s（中位 **4.355 s**）；1 区域 **0.002–0.003 s**；`−200…199` 1/4/12 线程 4.255 / 1.287 / 0.726 s；21 checks PASS。同机有并行构建/截图、未绑核，仅本机参考；**无性能提升声明**，v0.1 历史数字见 §9 |
 | 检查更新（GitHub） | 仅用户触发时请求 GitHub Releases API；仅实测 **404 → `noRelease`**（「GitHub 上暂无 Release」）；`available` / `upToDate` / 网络失败 / 超时未在界面实测；**无显式超时**（QA §19 B3）；不自动下载/安装 |
+| 打包（最终 zip，QA §18） | **通过**：最终 zip 独立解压复跑 6 场景 **45 checks 全 PASS**（含 settings / English / locale-switch / 最小窗英文）；`WitchFinder\qmldir`、3 个 `.qm`（与新鲜编译字节相同）、Qt QML 模块、VC 运行库、README/CHANGELOG/USAGE 与根一致（重打包后）；旧 `LowYWitchHutFinder*` 已删。**zip 的具体大小 / SHA-256 以 QA §18 与发布附件为准** |
 | 官方 26.3 oracle / 真实游戏生成对拍 | **未做**（不属于 v0.2） |
 
 > **v0.2 仍是近似模式，不是精确逆向后端。** 上述「通过」只表示符合近似口径与公开参考点，不表示与官方 26.3 的
@@ -31,10 +32,10 @@
    排序与确定性。
 2. **核心回归**：`witchfinder_tests`（无 Qt）+ CTest `witchfinder_core_tests`；v0.2 新增/保留的边界校验
    （`regionCount` 极端边界、`threads < 0`、取消 / 重启、非法配置等）。QA 两次通过、392–400 项条件断言（§14）。
-3. **v0.2 UI**：CUA 不可用 → env 钩子 + 截图（QA 28 场景 + 5 额外场景）、UI 静态审阅（42 checks）、源码审阅；
+3. **v0.2 UI**：CUA 不可用 → env 钩子 + 截图（QA 33 场景、235 checks 全 PASS）、UI 静态审阅（45 checks）、源码审阅；
    重点确认「真实可用功能」与「占位/预览」边界，占位不产生假数据；**未做真实鼠标键盘输入级回归**（QA §19 B6 / §20）。
 4. **i18n**：源文案提取完整性、三语翻译完整性与占位符一致性、`.ts → .qm`、外部 `.qm` 加载、不内嵌 exe、运行时切换。
-   v0.2 三语各 468 条已生成、`.qm` 已产出、运行时整窗切换已验证；QA 全量结构/加载回归通过（24 checks，§16）。
+   v0.2 三语各 468 条已生成、`.qm` 已产出、运行时整窗切换已验证；QA 全量结构/加载回归通过（25 checks，§16）。
 5. **性能**：v0.2 已由 QA 实测（§15）：默认范围 12 线程中位 4.834 s、无命中中位 4.355 s；同机并行负载、未绑核，
    仅本机参考。未测 UI 响应 / 资源采样耗时 / 长时稳定性；本文不将 v0.1 数字当作 v0.2 结论。
 
@@ -100,13 +101,13 @@
   全部通过；`threads<0` 拒绝、`regionCount(INT_MIN..INT_MAX)=4,294,967,296` 回归通过。
   （v0.1 历史：某次采样 394 项断言——非固定不变量。）
 - `tests/test_i18n.ps1` + `tests/i18n_probe/`：v0.1 对 39 key × 3 语言做过 key 集合 / 占位符 / lrelease / 外部 `.qm` 加载 /
-  exe 不内嵌译文检查；**v0.2 QA 全量通过（24 checks，§7）**：三语各 468 条、literal 覆盖、占位符 / `.arg()`、
+  exe 不内嵌译文检查；**v0.2 QA 全量通过（25 checks，§7）**：三语各 468 条、literal 覆盖、占位符 / `.arg()`、
   en 无 CJK、lrelease、外部 `.qm` probe 468 keys 0 mismatch、`.qm` 字节一致、exe 不内嵌、运行时整窗切换。
 - `benchmarks/benchmark.ps1`：目标改为 `witchfinder_tests.exe`（默认 `build-qa`）；场景包括默认范围 ×3、无命中种子 ×3、
   线程一致性（小块，1/4/12）、扩展性（−200..199）、单区域。**v0.2 21 checks 全 PASS**（QA §15）；v0.1 历史 20 项
   检查通过属历史。
-- `tests/test_ui_smoke.ps1`（28 + 5 场景）、`tests/test_ui_static.ps1`（42 checks）：QA 的 env 钩子截图矩阵与 QML↔
-  QmlBridge / 网络 / 占位 / copy `/tp` / 终端 / env hook 静态审阅；结果见 §6.4 与 QA §17。
+- `tests/test_ui_smoke.ps1`（33 场景、235 checks）、`tests/test_ui_static.ps1`（45 checks）：QA 的 env 钩子截图矩阵与
+  QML↔ QmlBridge / 网络 / 占位 / copy `/tp` / 终端 / `Field` Enter-only / env hook 静态审阅；结果见 §6.4 与 QA §17。
 - CI：`scripts/github-actions-ci.yml.example` 尚未启用（token 缺 `workflow` scope）；仅覆盖 core + tests（无 Qt/QML）。
 - 当前自动化测试**不覆盖**：QML 真实鼠标键盘交互（点击复制、拖拽缩放、终端逐条键入、语言下拉点击、关闭按钮 /
   Esc、快捷键）、QSettings 真实用户改动的持久化（smoke 快照/恢复自身设置）、资源采样数值、更新检查非 404 路径、
@@ -149,31 +150,35 @@
 | 主题 / 语言 | `setDark` / `setLocale` 写 QSettings；QML 绑定 `backend.dark` / `qsTranslate` 重译；不改结果 |
 | 占位不联网 | 占位页面/弹层不调用网络；仅检查更新与「打开 GitHub/发布页」走网络/系统浏览器 |
 
-> 上述为源码审阅 + 环境变量钩子/截图验证；**独立、系统性的 v0.2 UI / 占位回归见 QA 报告 §17（28 + 5 场景、静态 42 checks）**。
+> 上述为源码审阅 + 环境变量钩子/截图验证；**独立、系统性的 v0.2 UI / 占位回归见 QA 报告 §17（33 场景 / 235 checks、静态 45 checks）**。
 
 ### 6.4 QA v0.2 UI smoke（env 钩子 + 截图；细节以 QA 报告为准）
 
-- 工具：`tests/test_ui_smoke.ps1`（无需 CUA）；用 `WITCHFINDER_*` 环境变量启动应用副本并截图，覆盖初始、搜索中、
+- 工具：`tests/test_ui_smoke.ps1`（无需 CUA）；用 `WITCHFINDER_*` 环境变量启动应用副本并截图，**33 场景**：初始、搜索中、
   已知种子完成（15008 / −55 / −2784）、无命中、非法种子、基岩版、农场规划、种子列表、设置、7 个弹层、深色、
-  English、繁體中文、活动栏 4 个标签、检查更新、完成态深色、最小窗口 1000×650、运行时语言切换等。
-- 最终 build 的一轮：28 场景覆盖功能 / 截图 / QML 错误检查；**27/28 退出码 0、stderr 全空**、PNG 有效；
-  `smoke-09-settings-page` 出现 **1 次退出期 `0xC0000005`**（截图已写出且有效、无 QML 报错）。
-- WER 指向 AMD 驱动模块 `amdihk64.dll_unloaded`（版本 2.0.0.1788、偏移 0x6e9c），发生在截图之后、进程退出卸载阶段；
-  同一模块同一异常也出现在 Lead 自己 exe 的强制结束截图轮。该场景单独连续重跑 **3/3 exit 0**。结论：**环境级
-  AMD 驱动残余风险，不是 settings 页面逻辑**。
-- **Lead 的 AMD 针对性规避**（`src/main.cpp`）：`app.exec()` 正常返回后（搜索已 shutdown、QSettings 已同步），若
-  `GetModuleHandleW(L"amdihk64.dll")` 非空 → `fflush(nullptr)` + `TerminateProcess(GetCurrentProcess(), rc)` 跳过
-  第三方 AMD DLL 卸载；实测该模块加载时 **30 次混合页面 / 深色 / settings 运行全部 exit 0、无新 amdihk WER**；
-  非 AMD 环境正常 return rc。**这是对本机 AMD 驱动的规避，不保证完全消除其它第三方钩子 / 驱动导致的退出异常；
-  不宣称所有机器 / 所有重复启动 100% 稳定**；建议真实发布环境再确认。QA 报告 §17.5 / §19 B1 记录的是**规避前**
-  的观察与 WER 证据；规避后的复跑以 QA 报告最终修订为准（Lead 复测：30 次混合运行 exit 0、无新 amdihk WER）。
-- 其它：`smoke-14-overlay-more` 最终正常；英文 / 繁中运行中切换整窗重译（smoke-27/28/33）；英文 1000×650 极小窗
-  有若干省略号截断（`Low-Y se…` / `Farm plan…` / `Bedrock E…` / subtitle），无控件丢失；最终中文 / 繁中 /
-  English / dark / min-size 无布局溢出。
-- QA 主矩阵为 28 场景（200 checks；`ui-smoke-results.json`）；其后补跑 smoke-29..33（英文最小窗、设置英文最小窗、
-  About 英文、验证英文最小窗、繁中运行时切换；38 checks 全 PASS）属追加覆盖；另有 `tests/test_ui_static.ps1` 42 checks
-  全 PASS（`backend.*` / Connections / handler、固定 GitHub URL、占位 117 处、copy `/tp`、9 条终端命令、17 env hooks）。
-  细节见 QA §17。
+  English、繁體中文、活动栏 4 个标签、检查更新、完成态深色、最小窗口 1000×650、运行时语言切换，以及英文最小窗 /
+  设置英文最小窗 / About 英文 / 验证英文最小窗 / 繁中运行时切换（29–33）。
+- **最终结果（QA §17.2；AMD 规避后 build 13:25:25，170.8 s）**：**33/33 场景 exit 0、235 checks 全 PASS**；
+  33/33 截图有效且两两不同（29 张 1280×860 + 4 张 1000×650）；stderr / stdout 全空；`smoke-09-settings-page` exit 0。
+- **历史对照（修复前）**：13:17:01 build 的 28 场景首轮（13:18–13:21，200 checks）为 **27/28 exit 0**，`smoke-09-settings-page`
+  退出期 `0xC0000005`（截图已写出且有效、无 QML 报错）。WER 故障模块 `amdihk64.dll_unloaded`（AMD 驱动 store
+  2.0.0.1788、offset 0x6e9c），发生在截图后、进程退出卸载阶段；同一模块同一异常也出现在 Lead 强制结束截图轮
+  → **修复前共 3 次该模块 WER**（2 次强制结束截图轮 + 1 次 QA settings）。该场景单独连续重跑 **3/3 exit 0**。
+  结论：**环境级 AMD 驱动退出期问题，不是 settings 页面逻辑**。
+- **Lead 的 AMD 针对性规避**（`src/main.cpp`；非根因修复）：`app.exec()` 正常返回后（搜索已 shutdown、QSettings 已同步），
+  若 `GetModuleHandleW(L"amdihk64.dll")` 非空 → `fflush(nullptr)` + `TerminateProcess(GetCurrentProcess(), rc)` 跳过
+  第三方 AMD DLL 卸载；该模块加载时 **30 次混合页面 / 深色 / settings 运行全部 exit 0**；QA 在规避后 build 上
+  **33/33 场景 exit 0、235 checks 全 PASS**，13:25:30 后无新 amdihk WER；非 AMD 环境正常 return rc。
+  **不保证消除其它第三方钩子 / 驱动，不宣称所有机器 / 所有重复启动 100% 稳定**。QA 报告 §17.5 / §19 B1 已同时记录
+  规避前 WER 证据与规避后复测。
+- **最终 build 与 B8**：13:34:25 仅把 `Field.qml` 的 TextInput 由 `onEditingFinished`（失焦也触发）改为 `onAccepted`
+  （仅 Enter / Return；B8，验收后已修）；最终 zip 独立解压复跑 6 场景（known done / settings / English done /
+  locale-switch-en / min-size-en-done / settings-en-min）**45 checks 全 PASS**（43.1 s，stderr 空）。README「按 Enter 开始」现准确。
+- 其它：`smoke-14-overlay-more` 正常；英文 / 繁中运行中切换整窗重译（smoke-27/28/33）；英文 1000×650 极小窗有
+  若干省略号截断（`Low-Y se…` / `Farm plan…` / `Bedrock E…` / subtitle），无控件丢失；中文 / 繁中 / English /
+  dark / min-size 无布局溢出。
+- 静态：`tests/test_ui_static.ps1` **45 checks** 全 PASS（`backend.*` / Connections / handler、固定 GitHub URL、占位 117 处、
+  copy `/tp`、`Field` Enter-only、9 条终端命令、17 env hooks）。细节见 QA §17.7。
 
 ## 7. 外部 i18n 验证
 
@@ -186,7 +191,7 @@
 - **运行期**：`I18n` 使用 `QTranslator` 从磁盘加载；`main.cpp` 把 `QmlBridge::localeChanged` 连接到
   `QQmlEngine::retranslate()`（Qt 6.11 需显式调用）重算整窗 `qsTranslate` 绑定；`QmlBridge::setLocale` 写 QSettings；
   切换失败保留当前语言并提示；缺 `.qm` 时回退中文源 key。
-- **v0.2 QA 全量结果（`I18N TESTS PASSED (24 checks)`；QA §16）**：29 个 QML 文件 532 处 + C++ 32 处 literal
+- **v0.2 QA 全量结果（`I18N TESTS PASSED (25 checks)`；QA §16）**：29 个 QML 文件 532 处 + C++ 32 处 literal
   全覆盖（无可变参数 / 无 `qsTr()` 旁路）；三 `.ts` 各 468 条、集合相同、context 单一 `WitchFinder`、与源码零差异
   （`zh_CN` == 源）；占位符与 10 处 `.arg()` 一致；`en` 无 CJK；`lrelease` 三语成功；`build\bin\Release\i18n\*.qm`
   与新鲜编译字节相同；probe 三语 468 keys 0 mismatch、切换正确、失败保留；exe 未内嵌 en / zh_TW 长译文；
@@ -212,14 +217,16 @@
   回滚）；缺 `.qm` / `.qm` 损坏 / 缺 `WitchFinder\` 元数据时的 QML 实际显示未做 GUI 故障注入。
 - **环境**：仅 Windows 10/11 x64、MSVC + Qt 6.11.2 msvc2022_64 验证；PowerShell 7 未实测；CI 尚未启用；
   未验证其它 Windows/DPI/多显示器/高对比度。
-- **稳定性（AMD 驱动残余风险与规避）**：最终 28 场景 UI smoke 中 `settings` 场景出现 1 次退出期 `0xC0000005`
-  （WER 指向 `amdihk64.dll_unloaded`；重跑 3/3 exit 0）；Lead 已加 AMD 针对性规避（`app.exec()` 后检测模块 →
-  `fflush` + `TerminateProcess(rc)`；30 次混合运行 exit 0、无新 WER）。**不保证消除其它第三方钩子 / 驱动，不宣称
-  所有机器 / 重复启动 100% 稳定**。
+- **稳定性（AMD 驱动残余风险与规避）**：修复前共 3 次 `amdihk64.dll_unloaded` WER（强制结束截图轮 2 次 + QA 的
+  `settings` 场景 1 次/28 场景；重跑 3/3 exit 0）；Lead 已加 AMD 针对性规避（`app.exec()` 后检测模块 →
+  `fflush` + `TerminateProcess(rc)`；30 次混合运行 exit 0、无新 WER）；QA 在规避后 build 上 **33/33 场景 exit 0、
+  235 checks 全 PASS**，13:25:30 后无新 WER；最终 zip 解压版复跑（含 settings）exit 0。**这是非根因修复，不保证
+  消除其它第三方钩子 / 驱动，不宣称所有机器 / 重复启动 100% 稳定**。
 - **其它 QA 残余观察**：English 1000×650 最小窗口若干省略号截断（`Low-Y se…` / `Farm plan…` / `Bedrock E…` /
   subtitle；控件不丢，1280×860 无截断）；终端 `seed` 在运行中提示「世界种子已设为…」略误导（不会改种子）；
-  exe 无 Windows VERSIONINFO（文件属性版本为空）；见 QA §19 B2 / B4 / B5。
-- **无自动化 UI 输入测试**：CUA 不可用 → env 钩子 + 截图 + 静态审阅 + QA 的 28+5 场景；真实鼠标键盘交互未测
+  exe 无 Windows VERSIONINFO（文件属性版本为空）；见 QA §19 B2 / B4 / B5。**B8（种子失焦误触发开始）已在验收后
+  修复**：`Field.qml` 改为 `onAccepted`（仅 Enter/Return；最终 build 13:34:25）。
+- **无自动化 UI 输入测试**：CUA 不可用 → env 钩子 + 截图 + 静态审阅 + QA 的 33 场景；真实鼠标键盘交互未测
   （QA §19 B6 / §20）；v0.2 可能仍有 UI 小问题。
 - **性能**：v0.2 QA 实测默认范围 12 线程中位 4.834 s、无命中中位 4.355 s、1 区域 0.002–0.003 s（QA §15）；同机
   有并行构建/截图、未绑核，仅本机参考；**无「比 v0.1 更快」的声明**；QML/采样带来额外开销；GPU 不加速。

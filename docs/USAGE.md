@@ -53,7 +53,7 @@
 - **版本**：下拉框只有 `26.3`（只读；tooltip 提示更多版本见「更多选项」）。
 - **世界种子**：输入十进制有符号 64 位整数（−2^63 ～ 2^63−1，即 −9223372036854775808 ～ 9223372036854775807）。
   允许首尾空格和开头的 `+`；不要输入逗号、内部空格、小数、十六进制或全角字符。可点输入框右侧的 **×** 清空。
-  右侧「**填入示例**」会填入 `-143551518615525778`。输入框内按 **Enter** 等价于「开始搜索」（若可开始）。
+  右侧「**填入示例**」会填入 `-143551518615525778`。输入框内按 **Enter / Return** 等价于「开始搜索」（若可开始）；**仅 Enter 会触发，输入框失焦不会自动开始**（QA 验收后已修 B8，最终 build 13:34:25）。
 - **低 Y 查找 / 农场规划** 分段：默认「低 Y 查找」。切到「农场规划」后只显示规划说明，**无法开始搜索**；点「返回低 Y 查找」回到可用模式。
 - **更多选项**按钮：打开只读的「更多选项」弹层（规划中，见 §7）。
 - 选择「基岩版」或「农场规划」时，开始按钮不可用，按钮下方会显示原因（「基岩版暂未接入 · 当前仅支持 Java 26.3」/「农场规划暂未接入 · 点击『低 Y 查找』可返回」）。
@@ -421,7 +421,7 @@ WitchFinder 命令终端（预览）
 | `Ctrl+\`` | 展开 / 收起活动栏 |
 | `F1` | 打开「帮助与快速开始」 |
 | `Esc` | 关闭当前弹层 / 遮罩 |
-| 种子输入框内 `Enter` | 如果可开始（`canStart`）则开始搜索 |
+| 种子输入框内 `Enter` / `Return` | 如果可开始（`canStart`）则开始搜索；失焦不触发（B8 修复后） |
 | 结果行单击 / 「复制 /tp」 | 复制 `/tp <X> <估算 Y> <Z>` 并选中该行（toast 提示） |
 | 地图命中点单击 | 选中对应结果行并滚动到它（不复制） |
 | 地图滚轮 / `+` `−` / 拖动 | 缩放（1×–16×）/ 按钮缩放 / 放大后平移；「适配」复位；「聚焦命中」 |
@@ -448,7 +448,7 @@ WitchFinder 命令终端（预览）
 | 「界面语言加载失败：已保留当前语言。」 | `i18n\<locale>.qm` 缺失/损坏 | 用完整便携目录；或重新构建；保持 `i18n\` 与 exe 同目录 |
 | 界面全是中文源文本（如「搜索工作台」而不是译文） | 启动时找不到任何 `.qm` | 保留 `i18n\`；或从完整目录运行/重装包 |
 | 启动闪退 / 控制台报 `QML root failed to load` | 移动 exe 时漏了 `WitchFinder\` 目录（qmldir/qmltypes）或 Qt QML 运行库 | 保留完整便携目录；重新解压 zip；不要只拷 exe |
-| 关闭窗口时偶尔异常退出（事件查看器 / WER 报 `0xC0000005`，模块 `amdihk64.dll_unloaded`） | v0.2 QA 本机 28 场景中出现 1 次、发生在截图完成后的退出阶段，WER 指向 AMD Radeon Settings 钩子 `amdihk64.dll`；重跑 3/3 正常。Lead 已加针对性规避：`app.exec()` 正常返回后若检测到该模块 → `fflush` + `TerminateProcess(rc)` 跳过第三方 DLL 卸载；30 次混合运行 exit 0、无新 WER | 结果与设置已写入；重启应用即可；如仍反复出现请更新显卡驱动并向仓库反馈（详见 [qa-report.md](qa-report.md) §17.5 / §19） |
+| 关闭窗口时偶尔异常退出（事件查看器 / WER 报 `0xC0000005`，模块 `amdihk64.dll_unloaded`） | 修复前 QA 的 28 场景中出现 1 次、发生在截图完成后的退出阶段，WER 指向 AMD Radeon Settings 钩子 `amdihk64.dll`（修复前共 3 次该模块 WER，另 2 次为强制结束截图轮）；重跑 3/3 正常。Lead 已加针对性规避：`app.exec()` 正常返回后若检测到该模块 → `fflush` + `TerminateProcess(rc)` 跳过第三方 DLL 卸载；30 次混合运行 exit 0；QA 在规避后 build 上 33/33 场景 exit 0、235 checks 全 PASS、13:25:30 后无新 WER | 结果与设置已写入；重启应用即可；如仍反复出现请更新显卡驱动并向仓库反馈（详见 [qa-report.md](qa-report.md) §17.5 / §19） |
 | GPU 占用显示 `—` | 系统没有 WDDM GPU Engine 计数器或驱动不暴露（PDH），或采样失败 | 正常；不影响 CPU 搜索。CPU/RAM 应可用 |
 | 打开 GPU 预览开关但搜索没变快 | GPU/OpenCL 未接入；开关仅界面预览 | 正常；搜索始终 CPU。关闭开关恢复 CPU 面板显示 |
 | 「升级/API 钥匙」等不存在 | v0.2 无账号、无云同步、无自动更新 | 不用寻找；仅 GitHub Releases 检查更新 |
@@ -466,9 +466,10 @@ WitchFinder 命令终端（预览）
 - **不写日志文件、不收集遥测**；`QSettings` 只保存主题 / 语言 / GPU 预览开关；不保存结果或历史。
 - **依赖完整目录**：`WitchFinder\`（QML 元数据）+ `i18n\` + Qt DLL/QML 插件；缺一不可（见排错表）。
 - **平台**：仅 Windows 10/11 x64；v0.2 在 MSVC + Qt 6.11.2 msvc2022_64 下构建。PS7 未实测（构建/打包脚本以 Windows PowerShell 5.1 验证）；CI 示例未启用。
-- **AMD 驱动退出期崩溃与规避（v0.2 QA，本机）**：28 场景 smoke 中 27/28 退出码 0、QML stderr 全空；`settings` 场景出现 1 次**退出时** `0xC0000005`，WER 指向 AMD Radeon Settings 钩子 `amdihk64.dll_unloaded`（BEX64；截图已生成、stderr 空；单独重跑 3/3 正常）。Lead 已在 `src/main.cpp` 加规避：`app.exec()` 正常返回后（搜索已 shutdown、QSettings 已同步），若 `GetModuleHandleW(L"amdihk64.dll")` 非空 → `fflush` + `TerminateProcess(rc)` 跳过第三方 DLL 卸载；实测该模块加载时 **30 次混合页面 / 深色 / settings 运行全部 exit 0、无新 amdihk WER**；非 AMD 环境正常 return rc。**这是对本机 AMD 驱动的规避，不保证完全消除其它第三方钩子 / 驱动导致的退出异常；不宣称所有机器 / 所有重复启动 100% 稳定。**
+- **AMD 驱动退出期崩溃与规避（v0.2 QA，本机）**：修复前共出现 **3 次** `amdihk64.dll_unloaded` WER 崩溃（强制结束截图轮 2 次 + QA 的 `settings` 场景 1 次/28 场景；BEX64 `0xC0000005`；截图已生成、stderr 空；该场景单独重跑 3/3 正常）。Lead 已在 `src/main.cpp` 加规避：`app.exec()` 正常返回后（搜索已 shutdown、QSettings 已同步），若 `GetModuleHandleW(L"amdihk64.dll")` 非空 → `fflush` + `TerminateProcess(rc)` 跳过第三方 DLL 卸载；该模块加载时 **30 次混合页面 / 深色 / settings 运行全部 exit 0**；QA 在规避后 build 上 **33/33 场景 exit 0、235 checks 全 PASS、QML stderr 全空**，13:25:30 后无新 amdihk WER；最终 zip 解压版复跑（含 settings）也 exit 0；非 AMD 环境正常 return rc。**这是对本机 AMD 驱动的规避（非根因修复），不保证完全消除其它第三方钩子 / 驱动导致的退出异常；不宣称所有机器 / 所有重复启动 100% 稳定。**
+- **QA 验收后已修（B8）**：种子输入框原先失焦也会触发 `onEditingFinished` → 有效种子失焦即自动开始搜索；最终 build 13:34:25 改为 `onAccepted`（仅 Enter/Return 触发，失焦不开始），与「输入框内按 Enter 开始」的说明一致。
 - **其它 QA 观察（低优先级 / 未覆盖，报告 §19–§20）**：更新检查无显式超时（见 §7.3）；English 1000×650 最小窗口有省略号截断（`Low-Y se…` / `Farm plan…` / `Bedrock E…` 等，控件不丢；1280×860 无截断）；exe 尚无 Windows VERSIONINFO（文件属性版本为空，应用内为 v0.2.0）；CUA 不可用 → 未做真实鼠标键盘输入级回归（点击复制、终端逐条键入、拖拽缩放 / 悬停 / 快捷键 / 语言下拉点击 / 关闭按钮等由静态审阅与截图覆盖）；未测 4K / 高 DPI / 其它 Windows / 无 AMD 环境；未做 100 次启停压力；打包见 QA §18。
-- **v0.2 QA 结果**：核心回归通过（392–400 项条件断言；CTest 1/1）；默认范围 12 线程中位约 4.83 s；三语 468 条 i18n 全量通过；UI 28 + 5 场景；静态 42 checks；详细数字与残余风险见 [qa-report.md](qa-report.md) 第二部分（§12–§22）；不要引用 v0.1 历史数字作为 v0.2 结论。
+- **v0.2 QA 结果**：核心回归通过（392–400 项条件断言；CTest 1/1）；默认范围 12 线程中位约 4.83 s、无命中中位约 4.36 s；三语 468 条 i18n 全量通过（25 checks）；**UI 33 场景 / 235 checks 全 PASS**、静态审阅 45 checks；最终 zip 独立解压复跑 6 场景 45 checks 全 PASS；详细数字与残余风险见 [qa-report.md](qa-report.md) 第二部分（§12–§22）；不要引用 v0.1 历史数字作为 v0.2 结论。
 
 ## 15. 一页速查
 

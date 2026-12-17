@@ -7,7 +7,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [0.2.0] - 2026-12-17
 
-> 预览版（preview），开发分支 `feat/witchfinder-ui`；不发布 GitHub Release，不含自动更新下载。
+> 预览版（preview），已合并 `main`；未上传 GitHub Release 资产，不含自动更新下载。
 > **仍是近似模式**：搜索算法 / 估算口径与 v0.1.0 相同，没有精度或性能提升的声明。
 
 ### Added
@@ -45,7 +45,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - v0.2 QML 会话状态：修改种子（与上次搜索不同）、切换平台/模式或清空结果会重置结果 / 进度 / 选择，避免旧种子 `/tp` 残留；非法种子实时错误提示并禁用开始；错误提示可关闭。
 - 语言加载失败时保留当前语言并提示「界面语言加载失败：已保留当前语言。」；QML 语言分段随 `backend.locale` 回滚。
 - **运行时语言切换**：Qt 6.11 下 QML 不会自行重算 `qsTranslate()` 绑定 → `main.cpp` 连接 `localeChanged → QQmlEngine::retranslate()`；修复切换后仅部分界面重译（中英混合）及英文 `Low-Y filter` / `Fixed condition` 标签重叠（AppCard 布局）。`zh_CN → en`（初始页、搜索运行中）与 `zh_TW` 整窗重译已验证。
-- **Windows 退出期 AMD 驱动崩溃规避**：`app.exec()` 正常返回后（搜索已 shutdown、QSettings 已同步），若 `GetModuleHandleW(L"amdihk64.dll")` 非空则 `fflush` + `TerminateProcess(rc)` 跳过第三方 AMD 驱动 DLL 的卸载——针对 WER `amdihk64.dll_unloaded` 的退出时 `0xC0000005`（QA 最终 28 场景中 1 次；截图已完成、stderr 空；重跑 3/3 正常）；实测该模块加载时 30 次混合页面 / 深色 / settings 运行全部 exit 0、无新 amdihk WER；非 AMD 环境正常 return rc。**不保证完全消除其它第三方钩子 / 驱动导致的退出异常，不宣称 100% 稳定。**
+- **Windows 退出期 AMD 驱动崩溃规避**：`app.exec()` 正常返回后（搜索已 shutdown、QSettings 已同步），若 `GetModuleHandleW(L"amdihk64.dll")` 非空则 `fflush` + `TerminateProcess(rc)` 跳过第三方 AMD 驱动 DLL 的卸载——针对 WER `amdihk64.dll_unloaded` 的退出时 `0xC0000005`（修复前共 3 次该模块 WER：强制结束截图轮 2 次 + QA 的 settings 场景 1 次/28 场景；截图已完成、stderr 空；该场景重跑 3/3 正常）；Lead 30 次混合页面 / 深色 / settings 运行全部 exit 0；QA 在规避后 build 上 **33/33 场景 exit 0、235 checks 全 PASS**，13:25:30 后无新 amdihk WER；非 AMD 环境正常 return rc。**这是针对性规避（非根因修复），不保证完全消除其它第三方钩子 / 驱动导致的退出异常，不宣称 100% 稳定。**
+- **B8 种子失焦误触发开始（QA 验收后修复）**：`Field.qml` 的 TextInput 由 `onEditingFinished`（失焦也触发）改为 `onAccepted`（仅 Enter / Return）→ 有效种子失焦不再自动开始搜索；最终 build 13:34:25；「输入框内按 Enter 开始」现准确。
 
 ### Notes / known limitations
 
@@ -56,8 +57,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - 不写日志文件、不收集遥测；不保存结果/历史；`QSettings` 仅主题 / 语言 / GPU 预览开关。
 - 仅 Windows 10/11 x64；MSVC + Qt 6.11.2 `msvc2022_64`；构建/打包脚本以 Windows PowerShell 5.1 验证，PS7 未实测。
 - CI 工作流示例（`scripts/github-actions-ci.yml.example`）因 token 缺 `workflow` scope 尚未启用；覆盖 core + tests，不含 QML UI。
-- **v0.2 QA 摘要（详见 `docs/qa-report.md` 第二部分 §12–§22）**：核心回归两次通过（392–400 项断言，随条件断言浮动；CTest 1/1）、默认范围 12 线程中位约 4.83 s（见 §15）；三语 468 条 i18n 全量通过（QML 532 处 + C++ 32 处 literal 覆盖、占位符 / 10 处 `.arg()`、probe 三语 468 keys 0 mismatch、外部 `.qm` 与新鲜编译字节一致、exe 不内嵌、运行时整窗切换）；UI 28 场景 + 5 个额外窄屏/英文/繁中切换场景、静态审阅 42 checks 通过；打包见 §18。
-- **残余风险 / 未覆盖**：B1 AMD 驱动退出期偶发崩溃（1/28；已加上述规避，30 次混合运行 exit 0；仍不保证其它第三方驱动/钩子）；B2 English 1000×650 省略号截断（控件不丢）；B3 更新检查无显式超时（本次仅实测 404 → noRelease）；B4 运行中终端 `seed` 提示不准确；B5 exe 无 Windows VERSIONINFO；B6 无 CUA 真实鼠标键盘输入级回归。详见 QA 报告 §19–§20，不宣称「全 UI / 所有机器 100% 稳定」。
+- **v0.2 QA 摘要（详见 `docs/qa-report.md` 第二部分 §12–§22）**：核心回归两次通过（392–400 项断言，随条件断言浮动；CTest 1/1）；默认范围 12 线程中位约 4.83 s、无命中中位 4.36 s（§15）；三语 468 条 i18n 全量通过（25 checks；QML 532 处 + C++ 32 处 literal 覆盖、占位符 / 10 处 `.arg()`、probe 三语 468 keys 0 mismatch、外部 `.qm` 与新鲜编译字节一致、exe 不内嵌、运行时整窗切换）；**UI 33 场景 / 235 checks 全 PASS**（AMD 规避后 build；最终 zip 独立解压复跑 6 场景 45 checks 全 PASS）、静态审阅 **45 checks** 通过；最终 build 13:34:25（含 AMD 规避 + B8 修复）；打包验证见 §18。
+- **残余风险 / 未覆盖**：B1 AMD 驱动退出期偶发崩溃（修复前 3 次 WER；已加上述规避，30 次混合复测 + QA 33/33 场景 exit 0、13:25:30 后无新 WER；非根因修复，仍不保证其它第三方驱动/钩子）；B2 English 1000×650 省略号截断（控件不丢）；B3 更新检查无显式超时（本次仅实测 404 → noRelease）；B4 运行中终端 `seed` 提示不准确；B5 exe 无 Windows VERSIONINFO；B6 无 CUA 真实鼠标键盘输入级回归；B8 已修。详见 QA 报告 §19–§20，不宣称「全 UI / 所有机器 100% 稳定」。
 
 ## [0.1.0] - 2026-12-16
 

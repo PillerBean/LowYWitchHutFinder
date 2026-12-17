@@ -51,7 +51,7 @@ v0.2 的定位是**预览版界面重构**：把 v0.1 的最小 Qt Widgets 窗�
 ### 真实可用（必须有后端、可验证）
 
 1. **改名与仓库**：LowYWitchHutFinder → **WitchFinder**；`WitchFinder.exe`；版本 `0.2.0`；仓库
-   `PillerBean/WitchFinder`；分支 `feat/witchfinder-ui`；许可证 Required Notice 更新。
+`PillerBean/WitchFinder`；合并到 `main`；许可证 Required Notice 更新。
 2. **单种子搜索（Java 26.3 · 普通世界）**：种子输入（int64，支持示例填入/清空/Enter 开始）、开始/取消、
    进度（按钮/顶栏/活动栏）、结果按 `(估算 Y, X, Z)` 升序、无命中/停止/失败状态、清空结果。
 3. **结果与地图**：点击结果行或「复制 /tp」复制 `/tp <X> <估算 Y> <Z>` 并 toast；选中行/候选详情条；
@@ -123,13 +123,15 @@ v0.2 的定位是**预览版界面重构**：把 v0.1 的最小 Qt Widgets 窗�
   写入 `docs/images/`（1280×860，已替换旧图）。
 - QA（`docs/qa-report.md` 第二部分 §12–§22；该报告另保留 v0.1 历史）：核心回归两次通过（392–400 项条件断言；
   CTest 1/1）、默认范围 12 线程中位 4.834 s（§15）；三语 468 条 i18n 全量通过（literal 覆盖、占位符、probe 逐
-  locale、外部 `.qm`、exe 不内嵌、运行时整窗切换）；UI 28 场景 + 5 个额外场景、静态 42 checks 通过；
-  最终 27/28 exit 0、stderr 全空；`settings` 场景出现 1 次**退出时** `0xC0000005`（WER 指 AMD Radeon Settings
-  钩子 `amdihk64.dll_unloaded`；截图已生成、stderr 空；单独重跑 3/3 exit 0）。Lead 已在 `main.cpp` 加规避：
-  `app.exec()` 正常返回后若 `GetModuleHandleW(L"amdihk64.dll")` 非空 → `fflush` + `TerminateProcess(rc)` 跳过
-  第三方 DLL 卸载；实测 30 次混合页面 / 深色 / settings 运行全部 exit 0、无新 amdihk WER；非 AMD 环境正常 return rc。
-  **不保证消除其它第三方钩子 / 驱动导致的退出异常，不宣称所有机器 / 重复启动 100% 稳定**。QA 结论：覆盖范围内
-  无应用逻辑级阻断缺陷，建议可按 v0.2.0 发布；残余风险见 QA §19–§20；打包验证见 §18。
+  locale、外部 `.qm`、exe 不内嵌、运行时整窗切换；25 checks）；**UI 33 场景 / 235 checks 全 PASS**、静态 45 checks
+  通过；最终 zip 独立解压复跑 6 场景 45 checks 全 PASS。修复前共有 3 次 `amdihk64.dll_unloaded` WER 崩溃
+  （强制结束截图轮 2 次 + QA `settings` 场景 1 次/28 场景；BEX64 `0xC0000005`；截图已生成、stderr 空；该场景
+  重跑 3/3 exit 0）。Lead 已在 `main.cpp` 加规避：`app.exec()` 正常返回后若 `GetModuleHandleW(L"amdihk64.dll")`
+  非空 → `fflush` + `TerminateProcess(rc)` 跳过第三方 DLL 卸载；30 次混合页面 / 深色 / settings 运行全部 exit 0；
+  QA 在规避后 build 上 33/33 场景 exit 0、13:25:30 后无新 WER；非 AMD 环境正常 return rc；最终 build 13:34:25
+  （含 AMD 规避 + `Field` Enter-only / B8 修复）。**这是针对性规避（非根因修复），不保证消除其它第三方钩子 / 驱动
+  导致的退出异常，不宣称所有机器 / 重复启动 100% 稳定**。QA 结论：覆盖范围内无应用逻辑级阻断缺陷，建议可按
+  v0.2.0 发布；残余风险见 QA §19–§20；打包验证见 §18（发布附件为准）。
 - CI：`scripts/github-actions-ci.yml.example` 已准备，**尚未启用**（token 缺 `workflow` scope）；当前以本地
   构建/测试为准。脚本以 Windows PowerShell 5.1 验证；PS7 未实测。
 - 未验证 / 待办：真实生成 oracle、GPU/OpenCL、批量/农场/验证等占位功能接入；CUA 不可用 → 未做真实鼠标键盘
