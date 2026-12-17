@@ -364,7 +364,9 @@ foreach ($f in $qmlFiles) {
         $argCount = 0
         $pos = 0
         while ($true) {
-            while ($pos -lt $tail.Length -and [char]::IsWhiteSpace($tail[$pos])) { $pos++ }
+            # Allow closing grouping parens before a shared .arg() chain
+            # (ternary branches such as `(cond ? qsTranslate(...) : qsTranslate(...)).arg(x)`).
+            while ($pos -lt $tail.Length -and ([char]::IsWhiteSpace($tail[$pos]) -or $tail[$pos] -eq ')')) { $pos++ }
             if ($pos + 4 -gt $tail.Length -or $tail.Substring($pos, 4) -ne ".arg") { break }
             $j = $pos + 4
             while ($j -lt $tail.Length -and [char]::IsWhiteSpace($tail[$j])) { $j++ }
@@ -395,6 +397,24 @@ foreach ($f in $qmlFiles) {
             $pos = $k + 1
         }
         if ($maxPh -gt 0) { $qmlArgChecked++ }
+        # Some v0.3.1 QML strings are ternary branches with a shared `.arg(...)`
+        # chain after the closing ")" of the ternary (e.g. "exact Y" vs
+        # "approx Y" empty-state messages). If there is no immediate chain,
+        # allow the `.arg()` calls in the rest of the statement when their
+        # count exactly matches the source placeholder count.
+        if ($argCount -ne $maxPh -and $maxPh -gt 0) {
+            # First branch of a ternary: the shared .arg() chain follows the
+            # whole parenthesised ternary; find the next .arg() and count the
+            # chain on that same line.
+            $apos = $tail.IndexOf('.arg(')
+            if ($apos -ge 0) {
+                $lineEnd = $tail.IndexOf("`n", $apos)
+                if ($lineEnd -lt 0) { $lineEnd = $tail.Length }
+                $sameLine = $tail.Substring($apos, $lineEnd - $apos)
+                $fallback = ([regex]::Matches($sameLine, '\.arg\(')).Count
+                if ($fallback -eq $maxPh) { $argCount = $fallback }
+            }
+        }
         if ($argCount -ne $maxPh) {
             $qmlArgIssues.Add("$($f.Name): .arg() count=$argCount, max placeholder=$maxPh (source length $($src.Length))")
         }

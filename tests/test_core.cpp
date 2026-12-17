@@ -18,12 +18,16 @@
 //   * Bedrock runSearch pipeline + cancellation + thread consistency
 //   * cancellation, SearchJob state machine, invalid configuration errors
 //   * biome palette and biome-grid sampling basics
+//   * v0.3.1 Java exact precision tier (vendored MIT LowYSwampHut 2.0.3):
+//     supported-version mapping, 11 reference exact Ys, default-range exact
+//     hit, 26.4 fallback, pre-set/mid-run cancellation, thread determinism
 //
 // The optional `--benchmark` mode is used by benchmarks/benchmark.ps1.
 #include "app/search_job.h"
 #include "core/model/types.h"
 #include "core/search/bedrock_coverage.h"
 #include "core/search/bedrock_mechanics.h"
+#include "core/search/lowyswamphut_engine.h"
 #include "core/search/search_engine.h"
 #include "core/worldgen/bedrock_adapter.h"
 #include "core/worldgen/biome_map.h"
@@ -43,6 +47,7 @@
 #include <cstring>
 #include <limits>
 #include <mutex>
+#include <stdexcept>
 #include <string>
 #include <thread>
 #include <vector>
@@ -503,7 +508,7 @@ void testSeedParsingAndConfig() {
     EXPECT(tpCommand(hit) == "/tp 15008 -55 -2784");
     SearchHit neg{-5, -12, 34};
     EXPECT(tpCommand(neg) == "/tp -12 -5 34");
-    EXPECT(std::string(kAppVersion) == "0.3.0");
+    EXPECT(std::string(kAppVersion) == "0.3.1");
 }
 
 // ---------------------------------------------------------------------------
@@ -2050,6 +2055,594 @@ void testCancellationAndJob() {
     }
 }
 
+// ---------------------------------------------------------------------------
+// v0.3.1 Java exact precision tier: vendored MIT LowYSwampHutFinderBase 2.0.3
+//
+// Supported version ids (see core/search/lowyswamphut_engine.h):
+//   0 = 26.3, 1 = 26.2      -> upstream V26_2_26_3  (btree262; 26.3 reuses
+//                              the 26.2-26.3 tree, so it is an approximation)
+//   2 = 1.21.6-26.1.2, 3 = 1.21.5 -> upstream V1_19_TO_26_1 (btree215)
+//   4 = 1.21.4, 5 = 1.21-1.21.3, 6 = 26.4 -> cubiomes approximation fallback.
+// ---------------------------------------------------------------------------
+void testLowyExactPrecisionTier() {
+    // ---- supported-version mapping -----------------------------------------
+    for (int id : {0, 1, 2, 3}) EXPECT(lowyExactSupported(id));
+    for (int id : {4, 5, 6, -1, 7, 100, 104, 116, 9999}) EXPECT(!lowyExactSupported(id));
+    {
+        // Calling the exact entry point directly for an unsupported group is a
+        // configuration error, not an approximate run.
+        SearchConfig unsupported = defaultSearchConfig();
+        unsupported.versionId = 6;
+        EXPECT(runLowyExactSearch(unsupported).error == SearchError::InvalidConfiguration);
+        unsupported.platform = Platform::Bedrock;
+        unsupported.versionId = 104;
+        EXPECT(runLowyExactSearch(unsupported).error == SearchError::InvalidConfiguration);
+    }
+
+    // ---- 11 public reference points: exact Y for 26.2 (version id 1) -------
+    // M33Galaxy/LowYSwampHut README §4.2; archive CLI `hut` confirms Y and dir.
+    struct Ref {
+        int x;
+        int z;
+        int y;
+    };
+    const Ref refs[] = {
+        {-18740992, -18206128, -54}, {15008, -2784, -54},       {7652592, -26905808, -43},
+        {-12547840, 13669712, -43},  {8248000, 17264960, -44},  {12008512, -681920, -47},
+        {-27133216, 20324032, -46},  {29190240, -12559360, -53}, {14535024, -18059072, -47},
+        {-13654720, -21911344, -53}, {-18756416, 6244480, -43},
+    };
+    int exactRefs = 0;
+    const auto refStart = std::chrono::steady_clock::now();
+    for (const Ref& r : refs) {
+        SearchConfig cfg = defaultSearchConfig();
+        cfg.seed = kKnownSeed;
+        cfg.versionId = 1;  // 26.2
+        cfg.centerX = r.x;
+        cfg.centerZ = r.z;
+        cfg.radius = 0;
+        cfg.threads = 1;
+        EXPECT_EQ(regionCount(cfg), 1LL);
+        ProgressLog log;
+        const SearchOutcome o =
+            runSearch(cfg, nullptr, [&log](const SearchProgress& p) { log.add(p); });
+        EXPECT(o.error == SearchError::None);
+        EXPECT(!o.cancelled);
+        EXPECT(o.progress.completed);
+        EXPECT(!o.progress.cancelled);
+        EXPECT(!o.progress.coveragePhase);
+        EXPECT_EQ(o.progress.totalRegions, 1);
+        EXPECT_EQ(o.progress.processedRegions, 1);
+        EXPECT_EQ(o.progress.hits, 1);
+        EXPECT_EQ(o.hits.size(), 1);
+        if (o.hits.size() == 1) {
+            const SearchHit& h = o.hits[0];
+            EXPECT_EQ(h.x, r.x);
+            EXPECT_EQ(h.z, r.z);
+            EXPECT_EQ(h.approxY, r.y);  // exact footprint avg_y, not the -55 estimate
+            EXPECT(tpCommand(h) == "/tp " + std::to_string(r.x) + " " + std::to_string(r.y) +
+                                       " " + std::to_string(r.z));
+            if (h.x == r.x && h.z == r.z && h.approxY == r.y) ++exactRefs;
+        }
+        const std::vector<SearchProgress> events = log.snapshot();
+        EXPECT(!log.overlapped.load());
+        EXPECT(events.size() >= 2);
+        if (!events.empty()) {
+            EXPECT(events.back().completed);
+            EXPECT(!events.back().cancelled);
+            EXPECT_EQ(events.back().processedRegions, 1);
+            EXPECT_EQ(events.back().hits, 1);
+        }
+    }
+    std::printf("LowY exact 11 reference points (26.2, id 1): exact=%d/11 elapsed=%.2fs\n",
+                exactRefs, elapsedSince(refStart));
+    EXPECT_EQ(exactRefs, 11);
+
+    // ---- default range (centre 0/0, r=262144 -> 1,050,625 regions) ---------
+    // Every supported group must yield exactly the one hit (15008,-54,-2784).
+    const int exactIds[4] = {0, 1, 2, 3};
+    SearchOutcome byId[4];
+    for (int i = 0; i < 4; ++i) {
+        const int id = exactIds[i];
+        SearchConfig cfg = defaultSearchConfig();
+        cfg.seed = kKnownSeed;
+        cfg.versionId = id;
+        cfg.threads = 0;  // auto -> hardware concurrency
+        ProgressLog log;
+        const auto start = std::chrono::steady_clock::now();
+        byId[i] = runSearch(cfg, nullptr, [&log](const SearchProgress& p) { log.add(p); });
+        const double elapsed = elapsedSince(start);
+        const SearchOutcome& o = byId[i];
+        std::printf(
+            "LowY exact default range version=%d: hits=%zu elapsed=%.3fs processed=%lld/%lld\n",
+            id, o.hits.size(), elapsed, static_cast<long long>(o.progress.processedRegions),
+            static_cast<long long>(o.progress.totalRegions));
+        EXPECT(o.error == SearchError::None);
+        EXPECT(!o.cancelled);
+        EXPECT(o.progress.completed);
+        EXPECT(!o.progress.cancelled);
+        EXPECT(!o.progress.coveragePhase);
+        EXPECT_EQ(o.progress.totalRegions, 1050625LL);
+        EXPECT_EQ(o.progress.processedRegions, 1050625LL);
+        EXPECT_EQ(o.progress.hits, 1);
+        EXPECT_EQ(o.hits.size(), 1);
+        if (o.hits.size() == 1) {
+            EXPECT_EQ(o.hits[0].x, 15008);
+            EXPECT_EQ(o.hits[0].z, -2784);
+            EXPECT_EQ(o.hits[0].approxY, -54);  // exact Y, not the -55 estimate
+            EXPECT(tpCommand(o.hits[0]) == "/tp 15008 -54 -2784");
+        }
+        const std::vector<SearchProgress> events = log.snapshot();
+        EXPECT(!log.overlapped.load());
+        EXPECT(events.size() >= 2);
+        bool monotonic = true;
+        for (std::size_t e = 0; e < events.size(); ++e) {
+            if (events[e].totalRegions != 1050625LL || events[e].processedRegions < 0 ||
+                events[e].processedRegions > events[e].totalRegions || events[e].hits < 0 ||
+                events[e].hits > 1) {
+                monotonic = false;
+            }
+            if (e + 1 < events.size()) {
+                if (events[e].completed || events[e].cancelled ||
+                    events[e].processedRegions > events[e + 1].processedRegions ||
+                    events[e].hits > events[e + 1].hits) {
+                    monotonic = false;
+                }
+            }
+        }
+        EXPECT(monotonic);
+        if (!events.empty()) {
+            EXPECT(events.back().completed);
+            EXPECT(!events.back().cancelled);
+            EXPECT_EQ(events.back().processedRegions, 1050625LL);
+            EXPECT_EQ(events.back().hits, 1);
+            EXPECT_EQ(events.back().hits, o.progress.hits);
+            EXPECT_EQ(events.back().processedRegions, o.progress.processedRegions);
+        }
+    }
+
+    // ---- origin filter: effective bounds are inclusive on both axes --------
+    // The exact engine scans whole regions; a hit outside the effective block
+    // square must be filtered and must not be counted in progress.hits.
+    {
+        struct Boundary {
+            const char* name;
+            long long cx;
+            long long cz;
+            long long radius;
+            int expectHits;
+            long long expectRegions;
+        };
+        const Boundary cases[] = {
+            {"x max boundary included", 14908, -2784, 100, 1, 2},
+            {"x max boundary excluded", 14908, -2784, 99, 0, 2},
+            {"z max boundary included", 15008, -2884, 100, 1, 1},
+            {"z max boundary excluded", 15008, -2884, 99, 0, 1},
+        };
+        for (const Boundary& c : cases) {
+            SearchConfig cfg = defaultSearchConfig();
+            cfg.seed = kKnownSeed;
+            cfg.versionId = 1;
+            cfg.centerX = c.cx;
+            cfg.centerZ = c.cz;
+            cfg.radius = c.radius;
+            cfg.threads = 1;
+            EXPECT_EQ(regionCount(cfg), c.expectRegions);
+            const SearchOutcome o = runSearch(cfg);
+            EXPECT(o.error == SearchError::None);
+            EXPECT(!o.cancelled);
+            EXPECT(o.progress.completed);
+            EXPECT_EQ(o.progress.totalRegions, c.expectRegions);
+            EXPECT_EQ(o.progress.processedRegions, c.expectRegions);
+            EXPECT_EQ(static_cast<int>(o.hits.size()), c.expectHits);
+            EXPECT_EQ(o.progress.hits, c.expectHits);
+            for (const SearchHit& h : o.hits) {
+                EXPECT(std::llabs(static_cast<long long>(h.x) - c.cx) <= c.radius);
+                EXPECT(std::llabs(static_cast<long long>(h.z) - c.cz) <= c.radius);
+            }
+            if (c.expectHits == 1 && !o.hits.empty()) {
+                EXPECT_EQ(o.hits[0].x, 15008);
+                EXPECT_EQ(o.hits[0].z, -2784);
+                EXPECT_EQ(o.hits[0].approxY, -54);
+            }
+            if (o.hits.size() != static_cast<std::size_t>(c.expectHits)) {
+                std::fprintf(stderr, "FAIL exact boundary case '%s': hits=%zu expected=%d\n",
+                             c.name, o.hits.size(), c.expectHits);
+            }
+        }
+    }
+
+    // ---- thread determinism: 26.2 default range, 1 vs 4 threads ------------
+    {
+        SearchConfig cfg = defaultSearchConfig();
+        cfg.seed = kKnownSeed;
+        cfg.versionId = 1;
+        cfg.threads = 1;
+        const auto start = std::chrono::steady_clock::now();
+        const SearchOutcome one = runSearch(cfg);
+        const double oneSeconds = elapsedSince(start);
+        cfg.threads = 4;
+        const auto start4 = std::chrono::steady_clock::now();
+        const SearchOutcome four = runSearch(cfg);
+        const double fourSeconds = elapsedSince(start4);
+        std::printf("LowY exact determinism: threads=1 %.3fs, threads=4 %.3fs, sameHits=%d\n",
+                    oneSeconds, fourSeconds, sameHits(one.hits, four.hits) ? 1 : 0);
+        EXPECT(one.error == SearchError::None && four.error == SearchError::None);
+        EXPECT(one.progress.completed && four.progress.completed);
+        EXPECT_EQ(one.progress.processedRegions, 1050625LL);
+        EXPECT_EQ(four.progress.processedRegions, 1050625LL);
+        EXPECT_EQ(one.hits.size(), 1);
+        EXPECT_EQ(four.hits.size(), 1);
+        EXPECT(sameHits(one.hits, four.hits));
+        EXPECT(sameHits(one.hits, byId[1].hits));
+        EXPECT(!one.hits.empty() && one.hits[0].approxY == -54 && one.hits[0].x == 15008 &&
+               one.hits[0].z == -2784);
+    }
+
+    // ---- unsupported 26.4 (id 6) keeps the cubiomes approximation: Y=-55 ----
+    {
+        SearchConfig cfg = defaultSearchConfig();
+        cfg.seed = kKnownSeed;
+        cfg.versionId = 6;
+        cfg.threads = 0;
+        const auto start = std::chrono::steady_clock::now();
+        const SearchOutcome o = runSearch(cfg);
+        const double elapsed = elapsedSince(start);
+        std::printf("26.4 (id 6) fallback: hits=%zu Y=%d elapsed=%.3fs\n", o.hits.size(),
+                    o.hits.empty() ? 0 : o.hits[0].approxY, elapsed);
+        EXPECT(o.error == SearchError::None);
+        EXPECT(!o.cancelled);
+        EXPECT(o.progress.completed);
+        EXPECT_EQ(o.progress.totalRegions, 1050625LL);
+        EXPECT_EQ(o.progress.processedRegions, 1050625LL);
+        EXPECT_EQ(o.hits.size(), 1);
+        if (!o.hits.empty()) {
+            EXPECT_EQ(o.hits[0].x, 15008);
+            EXPECT_EQ(o.hits[0].z, -2784);
+            EXPECT_EQ(o.hits[0].approxY, -55);  // approximation path unchanged
+            EXPECT(tpCommand(o.hits[0]) == "/tp 15008 -55 -2784");
+        }
+    }
+
+    // ---- pre-set cancel flag on supported 26.2: cancelled quickly ----------
+    {
+        SearchConfig cfg = defaultSearchConfig();
+        cfg.seed = kKnownSeed;
+        cfg.versionId = 1;
+        cfg.threads = 12;
+        std::atomic<bool> cancel{true};
+        ProgressLog log;
+        const auto start = std::chrono::steady_clock::now();
+        const SearchOutcome o =
+            runSearch(cfg, &cancel, [&log](const SearchProgress& p) { log.add(p); });
+        const double elapsed = elapsedSince(start);
+        std::printf("LowY exact cancel-before-start: cancelled=%d processed=%lld elapsed=%.4fs\n",
+                    o.cancelled ? 1 : 0, static_cast<long long>(o.progress.processedRegions),
+                    elapsed);
+        EXPECT(o.error == SearchError::None);
+        EXPECT(o.cancelled);
+        EXPECT(o.progress.cancelled);
+        EXPECT(!o.progress.completed);
+        EXPECT_EQ(o.progress.totalRegions, 1050625LL);
+        EXPECT_EQ(o.progress.processedRegions, 0);
+        EXPECT_EQ(o.progress.hits, 0);
+        EXPECT(o.hits.empty());
+        EXPECT(elapsed < 1.0);
+        const std::vector<SearchProgress> events = log.snapshot();
+        EXPECT(!events.empty());
+        if (!events.empty()) {
+            EXPECT(events.back().cancelled);
+            EXPECT(!events.back().completed);
+            EXPECT_EQ(events.back().processedRegions, 0);
+            EXPECT_EQ(events.back().totalRegions, 1050625LL);
+            EXPECT_EQ(events.back().hits, 0);
+        }
+    }
+
+    // ---- mid-run cancel between bands via SearchJob on the exact path ------
+    {
+        SearchConfig cfg = defaultSearchConfig();
+        cfg.seed = kKnownSeed;
+        cfg.versionId = 1;
+        cfg.centerX = 0;
+        cfg.centerZ = 0;
+        cfg.radius = 1048576;  // -> regions -2048..2048 = 16,785,409
+        cfg.threads = 1;
+        EXPECT_EQ(regionCount(cfg), 16785409LL);
+        SearchJob job;
+        EXPECT(job.start(cfg));
+        const auto waitStart = std::chrono::steady_clock::now();
+        bool sawProgress = false;
+        while (elapsedSince(waitStart) < 5.0) {
+            const SearchProgress p = job.progress();
+            if (p.processedRegions > 0) {
+                sawProgress = true;
+                EXPECT_EQ(p.totalRegions, 16785409LL);
+                EXPECT(p.processedRegions < p.totalRegions);
+                EXPECT(!p.completed);
+                EXPECT(!p.cancelled);
+                break;
+            }
+            if (job.isFinished()) break;
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
+        const auto cancelStart = std::chrono::steady_clock::now();
+        job.requestCancel();
+        job.wait();
+        const double cancelSeconds = elapsedSince(cancelStart);
+        const SearchOutcome o = job.takeOutcome();
+        std::printf(
+            "LowY exact mid-run cancel: sawProgress=%d processed=%lld/%lld cancel->wait=%.3fs\n",
+            sawProgress ? 1 : 0, static_cast<long long>(o.progress.processedRegions),
+            static_cast<long long>(o.progress.totalRegions), cancelSeconds);
+        EXPECT(sawProgress);
+        EXPECT(job.isFinished());
+        EXPECT(cancelSeconds < 2.0);
+        EXPECT(o.error == SearchError::None);
+        EXPECT(o.cancelled);
+        EXPECT(o.progress.cancelled);
+        EXPECT(!o.progress.completed);
+        EXPECT_EQ(o.progress.totalRegions, 16785409LL);
+        EXPECT(o.progress.processedRegions > 0);
+        EXPECT(o.progress.processedRegions < o.progress.totalRegions);
+        EXPECT_EQ(o.progress.hits, static_cast<int>(o.hits.size()));
+    }
+
+    // ---- a throwing progress callback is an internal failure ---------------
+    {
+        SearchConfig cfg = defaultSearchConfig();
+        cfg.seed = kKnownSeed;
+        cfg.versionId = 1;
+        cfg.centerX = 15008;
+        cfg.centerZ = -2784;
+        cfg.radius = 0;
+        cfg.threads = 1;
+        int calls = 0;
+        const SearchOutcome o =
+            runSearch(cfg, nullptr, [&calls](const SearchProgress&) {
+                ++calls;
+                throw std::runtime_error("progress callback failure");
+            });
+        std::printf("LowY exact throwing progress callback: error=%d calls=%d\n",
+                    static_cast<int>(o.error), calls);
+        EXPECT(o.error == SearchError::InternalError);
+        EXPECT(!o.cancelled);
+        EXPECT(!o.progress.completed);
+        EXPECT(!o.progress.cancelled);
+        EXPECT(o.hits.empty());
+        EXPECT_EQ(o.progress.hits, 0);
+        EXPECT(calls >= 1);
+    }
+}
+
+
+// ---------------------------------------------------------------------------
+// v0.3.1: Bedrock pre-1.20.50 96-block horizontal limit (MCPE-102197) + wiring
+// ---------------------------------------------------------------------------
+void testV031Bedrock96AndJavaFallback() {
+    // ---- model / version mapping -------------------------------------------
+    EXPECT_EQ(kPre12050HorizontalRadius, 96);
+    for (int idx : {7, 8, 9}) EXPECT(bedrockGroupUsesPre12050HorizontalLimit(idx));
+    for (int idx : {-1, 0, 1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16, 17, 100})
+        EXPECT(!bedrockGroupUsesPre12050HorizontalLimit(idx));
+    for (const VersionInfo& v : allVersions()) {
+        if (v.platform != Platform::Bedrock) continue;
+        const bool expected = v.bedrockIndex >= 7 && v.bedrockIndex <= 9;
+        EXPECT((bedrockGroupUsesPre12050HorizontalLimit(v.bedrockIndex) ? 1 : 0) ==
+               (expected ? 1 : 0));
+    }
+
+    // The flag only takes effect for non-legacy models at D >= 6.
+    for (int d : {6, 7, 8, 9, 10, 11, 12}) {
+        const BedrockSpawnModel m = bedrockSpawnModel(false, d, true);
+        EXPECT(m.pre12050HorizontalLimit);
+        EXPECT(m.usesPre12050HorizontalLimit());
+        EXPECT_EQ(m.outerRadius, 128);
+        EXPECT_EQ(m.chunkTaxicabLimit, d - 1);
+        EXPECT(!m.legacySpawn);
+    }
+    for (int d : {4, 5}) {
+        const BedrockSpawnModel m = bedrockSpawnModel(false, d, true);
+        EXPECT(!m.pre12050HorizontalLimit);
+        EXPECT(!m.usesPre12050HorizontalLimit());
+    }
+    {
+        const BedrockSpawnModel off = bedrockSpawnModel(false, 8, false);
+        EXPECT(!off.pre12050HorizontalLimit);
+        const BedrockSpawnModel legacy = bedrockSpawnModel(true, 8, true);
+        EXPECT(!legacy.pre12050HorizontalLimit);
+        EXPECT_EQ(legacy.outerRadius, 54);
+        const BedrockSpawnModel mixed = bedrockSpawnModel(false, 8,
+            bedrockGroupUsesPre12050HorizontalLimit(10));
+        EXPECT(!mixed.pre12050HorizontalLimit);
+        const BedrockSpawnModel modern = bedrockSpawnModel(false, 8,
+            bedrockGroupUsesPre12050HorizontalLimit(16));
+        EXPECT(!modern.pre12050HorizontalLimit);
+    }
+
+    // ---- direct solver boundary semantics -----------------------------------
+    // Hut (0,0): chunk (0,0), NW-centre block (7,7).  D=8 model: outer 128,
+    // taxicab 7, plus 96 around (7,7).
+    const std::vector<BedrockHut> one = {{0, 0}};
+    auto cov = [](const std::vector<BedrockHut>& hs, BlockBounds b,
+                  const BedrockSpawnModel& m) {
+        return findBestBedrockCoverage(hs, b, m, nullptr);
+    };
+    const BedrockSpawnModel m96 = bedrockSpawnModel(false, 8, true);
+    const BedrockSpawnModel mNo = bedrockSpawnModel(false, 8, false);
+    const BedrockSpawnModel mD5 = bedrockSpawnModel(false, 5, true);
+
+    // Positive x boundary: (103,7) is exactly 96 from (7,7) and otherwise legal.
+    {
+        const BedrockCoverage c = cov(one, BlockBounds{103, 103, 7, 7}, m96);
+        EXPECT(c.valid);
+        EXPECT_EQ(c.count, 1);
+        EXPECT_EQ(c.centerX, 103);
+        EXPECT_EQ(c.centerZ, 7);
+        EXPECT_EQ(c.huts.size(), 1);
+    }
+    // (104,7) is 97 from the NW centre -> rejected only when 96 is active.
+    {
+        const BedrockCoverage c = cov(one, BlockBounds{104, 104, 7, 7}, m96);
+        EXPECT(!c.valid);
+        EXPECT_EQ(c.count, 0);
+        EXPECT_EQ(c.totalHuts, 1);
+        const BedrockCoverage n = cov(one, BlockBounds{104, 104, 7, 7}, mNo);
+        EXPECT(n.valid);
+        EXPECT_EQ(n.count, 1);
+        EXPECT_EQ(n.centerX, 104);
+        EXPECT_EQ(n.centerZ, 7);
+    }
+    // Negative x boundary: (-89,7) exactly 96 away; (-90,7) is 97 away.
+    {
+        const BedrockCoverage c = cov(one, BlockBounds{-89, -89, 7, 7}, m96);
+        EXPECT(c.valid);
+        EXPECT_EQ(c.count, 1);
+        EXPECT_EQ(c.centerX, -89);
+        EXPECT_EQ(c.centerZ, 7);
+        const BedrockCoverage bad = cov(one, BlockBounds{-90, -90, 7, 7}, m96);
+        EXPECT(!bad.valid);
+        EXPECT_EQ(bad.count, 0);
+        const BedrockCoverage n = cov(one, BlockBounds{-90, -90, 7, 7}, mNo);
+        EXPECT(n.valid);
+        EXPECT_EQ(n.count, 1);
+    }
+    // (-104,0) is a legal 24..128/taxicab centre without 96, but its distance
+    // to the NW centre (7,7) is sqrt(12370) > 96.
+    {
+        const BedrockCoverage c = cov(one, BlockBounds{-104, -104, 0, 0}, m96);
+        EXPECT(!c.valid);
+        EXPECT_EQ(c.count, 0);
+        const BedrockCoverage n = cov(one, BlockBounds{-104, -104, 0, 0}, mNo);
+        EXPECT(n.valid);
+        EXPECT_EQ(n.centerX, -104);
+        // D=5 never applies 96, even when the caller passes the group flag.
+        EXPECT(!mD5.pre12050HorizontalLimit);
+        const BedrockCoverage d5 = cov(one, BlockBounds{64, 64, 0, 0}, mD5);
+        EXPECT(d5.valid);
+        EXPECT_EQ(d5.count, 1);
+    }
+    // Negative hut chunk: hut (-17,-17) -> chunk (-2,-2) -> NW centre (-25,-25).
+    {
+        const std::vector<BedrockHut> neg = {{-17, -17}};
+        const BedrockCoverage c = cov(neg, BlockBounds{71, 71, -25, -25}, m96);
+        EXPECT(c.valid);
+        EXPECT_EQ(c.centerX, 71);
+        EXPECT_EQ(c.centerZ, -25);
+        const BedrockCoverage bad = cov(neg, BlockBounds{72, 72, -25, -25}, m96);
+        EXPECT(!bad.valid);
+        const BedrockCoverage n = cov(neg, BlockBounds{72, 72, -25, -25}, mNo);
+        EXPECT(n.valid);
+    }
+
+    // ---- runSearch integration: 96 is wired for groups 7/8/9 at D>=6 --------
+    // seed 12345, r=30000 (13,924 regions), 12 threads.
+    struct Case {
+        int id;
+        int sim;
+        int totalHuts;
+        int centerX;
+        int centerZ;
+        int hutX;  // 0 => covered-hut row not asserted (D=6 case)
+        int hutZ;
+    };
+    const Case cases[] = {
+        {108, 8, 149, -17129, 12087, -17032, 12088},  // 1.18 D8: 96 active
+        {108, 6, 149, -17120, 12080, 0, 0},           // 1.18 D6: 96 active
+        {108, 5, 149, -4848, -29888, -4776, -29880},  // 1.18 D5: 96 inactive
+        {107, 8, 99, -4633, -29849, -4536, -29848},   // 1.19 D8: 96 active
+        {109, 8, 307, -28569, -11225, -28472, -11224}, // 1.16-1.17.41 D8: 96 active
+        {104, 8, 99, -4896, -29888, -4776, -29880},   // 1.21.60-26.13: modern
+        {106, 8, 99, -4896, -29888, -4776, -29880},   // mixed 1.20: modern (not modeled)
+        {100, 8, 99, -4896, -29888, -4776, -29880},   // 26.60-26.71: modern
+        {110, 8, 308, -30000, -8477, -29992, -8424},  // 1.14 legacy: 96 never active
+    };
+    int checked = 0;
+    for (const Case& c : cases) {
+        const SearchOutcome o = bedrockSearch(12345, c.id, 0, 0, 30000, c.sim, 12);
+        EXPECT(o.error == SearchError::None);
+        EXPECT(o.progress.completed);
+        EXPECT_EQ(o.progress.totalRegions, 13924);
+        EXPECT_EQ(o.progress.processedRegions, 13924);
+        EXPECT_EQ(o.progress.hits, c.totalHuts);
+        EXPECT_EQ(o.coverage.totalHuts, c.totalHuts);
+        EXPECT(o.coverage.valid);
+        EXPECT_EQ(o.coverage.count, 1);
+        EXPECT_EQ(o.coverage.huts.size(), 1);
+        EXPECT_EQ(o.coverage.centerX, c.centerX);
+        EXPECT_EQ(o.coverage.centerZ, c.centerZ);
+        if (c.hutX != 0 && o.coverage.huts.size() == 1) {
+            const BedrockHut& h = o.coverage.huts[0];
+            EXPECT_EQ(h.x, c.hutX);
+            EXPECT_EQ(h.z, c.hutZ);
+            const int nwx = floorDiv(h.x, 16) * 16 + 7;
+            const int nwz = floorDiv(h.z, 16) * 16 + 7;
+            const long long dx = (long long)c.centerX - nwx;
+            const long long dz = (long long)c.centerZ - nwz;
+            const long long d2 = dx * dx + dz * dz;
+            const bool pre = (c.id == 107 || c.id == 108 || c.id == 109) && c.sim >= 6;
+            if (pre) {
+                // Chosen optimum sits exactly on the inclusive 96-block circle.
+                EXPECT_EQ(d2, 96LL * 96LL);
+            } else if (c.id == 110) {
+                // Legacy 1.14 ignores 96 (and the D model): only the 24..54 shell applies.
+                EXPECT(d2 <= 96LL * 96LL);
+            }
+        }
+        ++checked;
+    }
+    EXPECT_EQ(checked, 9);
+
+    // Direct comparisons proving the 96 wiring changes old groups, not modern.
+    {
+        const SearchOutcome d8 = bedrockSearch(12345, 108, 0, 0, 30000, 8, 12);
+        const SearchOutcome d6 = bedrockSearch(12345, 108, 0, 0, 30000, 6, 12);
+        const SearchOutcome d5 = bedrockSearch(12345, 108, 0, 0, 30000, 5, 12);
+        EXPECT(d8.coverage.centerX != d5.coverage.centerX);
+        EXPECT(d8.coverage.centerZ != d5.coverage.centerZ);
+        EXPECT(d6.coverage.centerX != d5.coverage.centerX);
+        EXPECT(d8.coverage.centerX != d6.coverage.centerX);
+        EXPECT(d8.coverage.count == d5.coverage.count);
+        EXPECT(d8.coverage.totalHuts == d5.coverage.totalHuts);
+        // Modern / mixed groups keep the v0.3 answer (-4896,-29888).
+        const SearchOutcome modern = bedrockSearch(12345, 104, 0, 0, 30000, 8, 12);
+        const SearchOutcome mixed = bedrockSearch(12345, 106, 0, 0, 30000, 8, 12);
+        EXPECT_EQ(modern.coverage.centerX, -4896);
+        EXPECT_EQ(modern.coverage.centerZ, -29888);
+        EXPECT_EQ(mixed.coverage.centerX, modern.coverage.centerX);
+        EXPECT_EQ(mixed.coverage.centerZ, modern.coverage.centerZ);
+        // 1.19 is affected; its old-inclusive result differs from modern 1.21.60.
+        const SearchOutcome v119 = bedrockSearch(12345, 107, 0, 0, 30000, 8, 12);
+        const SearchOutcome v116 = bedrockSearch(12345, 109, 0, 0, 30000, 8, 12);
+        EXPECT(v119.coverage.centerX != modern.coverage.centerX ||
+               v119.coverage.centerZ != modern.coverage.centerZ);
+        EXPECT(v116.coverage.centerX != modern.coverage.centerX ||
+               v116.coverage.centerZ != modern.coverage.centerZ);
+        // Legacy 1.14: 24..54 shell and no 96 constraint.
+        const SearchOutcome legacy = bedrockSearch(12345, 110, 0, 0, 30000, 8, 12);
+        EXPECT(legacy.coverage.legacySpawn);
+        EXPECT_EQ(legacy.coverage.outerRadius, 54);
+        EXPECT_EQ(legacy.coverage.chunkTaxicabLimit, 0);
+    }
+
+    // ---- Java exact fallback groups at a single region ----------------------
+    // Exact tier (ids 0..3) reports Y=-54; approx fallback ids 4,5,6 keep -55.
+    for (int id = 0; id <= 6; ++id) {
+        const SearchOutcome o = searchAt(kKnownSeed, 15008, -2784, 0, -40, 1, id);
+        EXPECT(o.error == SearchError::None);
+        EXPECT(o.progress.completed);
+        EXPECT_EQ(o.progress.totalRegions, 1);
+        EXPECT_EQ(o.progress.processedRegions, 1);
+        EXPECT_EQ(o.hits.size(), 1);
+        if (o.hits.size() == 1) {
+            EXPECT_EQ(o.hits[0].x, 15008);
+            EXPECT_EQ(o.hits[0].z, -2784);
+            EXPECT_EQ(o.hits[0].approxY, id <= 3 ? -54 : -55);
+        }
+        EXPECT((lowyExactSupported(id) ? 1 : 0) == (id <= 3 ? 1 : 0));
+    }
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -2182,6 +2775,8 @@ int main(int argc, char** argv) {
     testBedrockSearchPipeline();
     testBiomePaletteAndGrid();
     testCancellationAndJob();
+    testLowyExactPrecisionTier();
+    testV031Bedrock96AndJavaFallback();
 
     if (g_failures == 0) {
         std::printf("ALL TESTS PASSED (%d checks)\n", g_checks);
