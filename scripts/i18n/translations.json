@@ -1,0 +1,1874 @@
+{
+  "搜索": {
+    "en": "Search",
+    "zh_TW": "搜尋"
+  },
+  "种子列表": {
+    "en": "Seed list",
+    "zh_TW": "種子清單"
+  },
+  "设置": {
+    "en": "Settings",
+    "zh_TW": "設定"
+  },
+  "正在停止": {
+    "en": "Stopping",
+    "zh_TW": "正在停止"
+  },
+  "正在搜索": {
+    "en": "Searching",
+    "zh_TW": "正在搜尋"
+  },
+  "完成": {
+    "en": "Done",
+    "zh_TW": "完成"
+  },
+  " 个结果": {
+    "en": " result(s)",
+    "zh_TW": " 個結果"
+  },
+  "失败": {
+    "en": "Failed",
+    "zh_TW": "失敗"
+  },
+  "已停止": {
+    "en": "Stopped",
+    "zh_TW": "已停止"
+  },
+  "就绪": {
+    "en": "Ready",
+    "zh_TW": "就緒"
+  },
+  "低 Y 女巫小屋查找器": {
+    "en": "Low-Y Witch Hut Finder",
+    "zh_TW": "低 Y 女巫小屋查找器"
+  },
+  "工作区": {
+    "en": "Workspace",
+    "zh_TW": "工作區"
+  },
+  "搜索工作台": {
+    "en": "Search workbench",
+    "zh_TW": "搜尋工作臺"
+  },
+  "预览": {
+    "en": "Preview",
+    "zh_TW": "預覽"
+  },
+  "帮助与教程": {
+    "en": "Help and tutorials",
+    "zh_TW": "幫助與教程"
+  },
+  "GPU 状态": {
+    "en": "GPU status",
+    "zh_TW": "GPU 狀態"
+  },
+  "关于 WitchFinder": {
+    "en": "About WitchFinder",
+    "zh_TW": "關於 WitchFinder"
+  },
+  "检查更新": {
+    "en": "Check for updates",
+    "zh_TW": "檢查更新"
+  },
+  "切换浅色主题": {
+    "en": "Switch to light theme",
+    "zh_TW": "切換淺色主題"
+  },
+  "切换深色主题": {
+    "en": "Switch to dark theme",
+    "zh_TW": "切換深色主題"
+  },
+  "工作台": {
+    "en": "Workbench",
+    "zh_TW": "工作台"
+  },
+  "正在停止…": {
+    "en": "Stopping…",
+    "zh_TW": "正在停止…"
+  },
+  "活动与日志（Ctrl+`）": {
+    "en": "Activity & Logs (Ctrl+`)",
+    "zh_TW": "活動與日誌（Ctrl+`）"
+  },
+  "全屏切换（F11）": {
+    "en": "Toggle fullscreen (F11)",
+    "zh_TW": "全屏切換（F11）"
+  },
+  "活动": {
+    "en": "Activity",
+    "zh_TW": "活動"
+  },
+  "低 Y 女巫小屋查找器 · 离线桌面工具": {
+    "en": "Low-Y Witch Hut Finder · Offline desktop tool",
+    "zh_TW": "低 Y 女巫小屋查找器 · 離線桌面工具"
+  },
+  "打开 GitHub 仓库": {
+    "en": "Open GitHub repository",
+    "zh_TW": "開啟 GitHub 儲存庫"
+  },
+  "低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder": {
+    "en": "Low-Y Witch Hut Finder",
+    "zh_TW": "低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder"
+  },
+  "面向 Minecraft Java 版的离线桌面工具：在固定范围内筛选估算 Y 较低的女巫小屋候选，查看坐标并一键复制 /tp 命令。当前 v0.2 为预览版：估算 Y 是近似值，不是官方精确生成结果。": {
+    "en": "An offline desktop tool for Minecraft Java: screen witch hut candidates with lower estimated Y within a fixed range, view their coordinates, and copy the /tp command with one click. The current v0.2 is a preview: estimated Y is an approximation, not the official exact generation result.",
+    "zh_TW": "專為 Minecraft Java 版打造的離線桌面工具：在固定範圍內篩選估算 Y 較低的女巫小屋候選，查看座標並一鍵複製 /tp 命令。當前 v0.2 為預覽版：估算 Y 是近似值，不是官方精確生成結果。"
+  },
+  "版本": {
+    "en": "Version",
+    "zh_TW": "版本"
+  },
+  "（预览版）": {
+    "en": " (preview)",
+    "zh_TW": "（預覽版）"
+  },
+  "项目许可": {
+    "en": "Project license",
+    "zh_TW": "專案許可"
+  },
+  "算法参考": {
+    "en": "Algorithm reference",
+    "zh_TW": "演算法參考"
+  },
+  "cubiomes（MIT，独立移植；不包含 Mojang 代码）": {
+    "en": "cubiomes (MIT, independent port; no Mojang code)",
+    "zh_TW": "cubiomes（MIT，獨立移植；不包含 Mojang 程式碼）"
+  },
+  "界面来源": {
+    "en": "Interface source",
+    "zh_TW": "介面來源"
+  },
+  "改编自同一作者的 SlimeFinder QML 界面（紫色女巫主题）": {
+    "en": "Adapted from the same author's SlimeFinder QML interface (purple witch theme)",
+    "zh_TW": "改編自同一作者的 SlimeFinder QML 介面（紫色女巫主題）"
+  },
+  "项目仓库": {
+    "en": "Project repository",
+    "zh_TW": "專案儲存庫"
+  },
+  "致谢：cubiomes（Cubitect，MIT）；SlimeFinder 界面与图标（同一作者）。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。": {
+    "en": "Credits: cubiomes (Cubitect, MIT); SlimeFinder UI and icons (same author). This tool is not affiliated with Mojang / Microsoft; Minecraft is a trademark of Mojang Studios. Checking for updates only accesses GitHub Releases; all other features run offline.",
+    "zh_TW": "致謝：cubiomes（Cubitect，MIT）；SlimeFinder 介面與圖示（同一作者）。本工具與 Mojang / Microsoft 無關；Minecraft 是 Mojang Studios 的商標。檢查更新僅存取 GitHub Releases，其餘功能離線執行。"
+  },
+  "进度": {
+    "en": "Progress",
+    "zh_TW": "進度"
+  },
+  "反馈": {
+    "en": "Feedback",
+    "zh_TW": "反饋"
+  },
+  "日志": {
+    "en": "Logs",
+    "zh_TW": "日誌"
+  },
+  "命令终端": {
+    "en": "Command terminal",
+    "zh_TW": "命令終端"
+  },
+  "收起（Ctrl+`）": {
+    "en": "Collapse (Ctrl+`)",
+    "zh_TW": "收起（Ctrl+`）"
+  },
+  "已扫描": {
+    "en": "Scanned",
+    "zh_TW": "已掃描"
+  },
+  "搜索开始后，这里会显示累积进度。": {
+    "en": "Cumulative progress will appear here once the search starts.",
+    "zh_TW": "搜尋開始後，這裡會顯示累積進度。"
+  },
+  "暂无反馈。\n\n反馈面板规划中：后续会在这里汇总失败原因、重试建议与可读的诊断信息。": {
+    "en": "No feedback yet.\n\nThe feedback panel is planned: failure reasons, retry suggestions, and readable diagnostics will be summarized here in a future version.",
+    "zh_TW": "暫無反饋。\n\n反饋面板規劃中：後續會在這裡彙總失敗原因、重試建議與可讀的診斷資訊。"
+  },
+  "日志未启用。可在「设置 → 日志」中启用（规划中）。": {
+    "en": "Logging is off. You can enable it in “Settings → Logs” (planned).",
+    "zh_TW": "日誌未啟用。可在「設定 → 日誌」中啟用（規劃中）。"
+  },
+  "Tab 补全 · Enter 执行 · ↑↓ 历史": {
+    "en": "Tab to complete · Enter to run · ↑↓ history",
+    "zh_TW": "Tab 補全 · Enter 執行 · ↑↓ 歷史"
+  },
+  "关闭（Esc）": {
+    "en": "Close (Esc)",
+    "zh_TW": "關閉（Esc）"
+  },
+  "关闭": {
+    "en": "Close",
+    "zh_TW": "關閉"
+  },
+  "GPU 与硬件加速": {
+    "en": "GPU and hardware acceleration",
+    "zh_TW": "GPU 與硬體加速"
+  },
+  "CPU 搜索已可用 · OpenCL / GPU 加速仍在评估中": {
+    "en": "CPU search is available · OpenCL / GPU acceleration is still under evaluation",
+    "zh_TW": "CPU 搜尋已可用 · OpenCL / GPU 加速仍在評估中"
+  },
+  "OpenCL / GPU 加速 · 评估中 · 搜索当前始终使用 CPU": {
+    "en": "OpenCL / GPU acceleration · Evaluating · Search always uses CPU for now",
+    "zh_TW": "OpenCL / GPU 加速 · 評估中 · 搜尋當前始終使用 CPU"
+  },
+  "当前搜索后端": {
+    "en": "Current search backend",
+    "zh_TW": "當前搜尋後端"
+  },
+  "使用中": {
+    "en": "In use",
+    "zh_TW": "使用中"
+  },
+  "OpenCL / GPU 加速": {
+    "en": "OpenCL / GPU acceleration",
+    "zh_TW": "OpenCL / GPU 加速"
+  },
+  "可用": {
+    "en": "Available",
+    "zh_TW": "可用"
+  },
+  "未接入": {
+    "en": "Not integrated",
+    "zh_TW": "未接入"
+  },
+  "评估中": {
+    "en": "Evaluating",
+    "zh_TW": "評估中"
+  },
+  "GPU 预览开关": {
+    "en": "GPU preview switch",
+    "zh_TW": "GPU 預覽開關"
+  },
+  "仅保存界面预览状态；搜索始终使用 CPU，不会改变结果或速度": {
+    "en": "Only saves the UI preview state; search always uses CPU, so results and speed are unaffected",
+    "zh_TW": "僅儲存介面預覽狀態；搜尋始終使用 CPU，不會改變結果或速度"
+  },
+  "v0.2 使用 CPU 多线程搜索；OpenCL 后端尚未移植，GPU 开关不会启用任何 GPU 计算。待准确性里程碑完成后再评估 GPU 加速。": {
+    "en": "v0.2 uses multi-threaded CPU search; the OpenCL backend has not been ported yet, so the GPU switch does not enable any GPU compute. GPU acceleration will be evaluated after the accuracy milestone is complete.",
+    "zh_TW": "v0.2 使用 CPU 多執行緒搜尋；OpenCL 後端尚未移植，GPU 開關不會啟用任何 GPU 計算。待準確性里程碑完成後再評估 GPU 加速。"
+  },
+  "逻辑核心": {
+    "en": "Logical cores",
+    "zh_TW": "邏輯核心"
+  },
+  "搜索线程": {
+    "en": "Search threads",
+    "zh_TW": "搜尋執行緒"
+  },
+  "CPU 占用": {
+    "en": "CPU usage",
+    "zh_TW": "CPU 佔用"
+  },
+  "GPU 占用": {
+    "en": "GPU usage",
+    "zh_TW": "GPU 佔用"
+  },
+  "内存占用": {
+    "en": "Memory usage",
+    "zh_TW": "記憶體佔用"
+  },
+  "搜索状态": {
+    "en": "Search status",
+    "zh_TW": "搜尋狀態"
+  },
+  "运行中": {
+    "en": "Running",
+    "zh_TW": "執行中"
+  },
+  "空闲": {
+    "en": "Idle",
+    "zh_TW": "空閒"
+  },
+  "规划路线": {
+    "en": "Roadmap",
+    "zh_TW": "規劃路線"
+  },
+  "OpenCL 设备探测与能力评估 → 搜索内核移植 → 与 CPU 结果逐位对拍 → 提供可切换的 GPU 后端。": {
+    "en": "OpenCL device probing and capability assessment → search kernel port → bit-for-bit comparison with CPU results → switchable GPU backend.",
+    "zh_TW": "OpenCL 裝置探測與能力評估 → 搜尋核心移植 → 與 CPU 結果逐位比對 → 提供可切換的 GPU 後端。"
+  },
+  "在接入并验证之前，界面会一直标注「评估中 / 预览」；硬件面板与 GPU 状态页仅展示当前状态。": {
+    "en": "Until integrated and validated, the UI will keep showing “Evaluating / Preview”; the hardware panel and GPU status page only show the current state.",
+    "zh_TW": "在接入並驗證之前，介面會一直標示「評估中 / 預覽」；硬體面板與 GPU 狀態頁僅展示當前狀態。"
+  },
+  "CPU 计算中": {
+    "en": "Computing on CPU",
+    "zh_TW": "CPU 計算中"
+  },
+  "GPU 预览 · 评估中": {
+    "en": "GPU preview · Evaluating",
+    "zh_TW": "GPU 預覽 · 評估中"
+  },
+  "CPU 模式": {
+    "en": "CPU mode",
+    "zh_TW": "CPU 模式"
+  },
+  "搜索使用 CPU · GPU 尚未接入": {
+    "en": "Search uses CPU · GPU not integrated yet",
+    "zh_TW": "搜尋使用 CPU · GPU 尚未接入"
+  },
+  "OpenCL 尚未接入 · 仅界面预览": {
+    "en": "OpenCL not integrated yet · UI preview only",
+    "zh_TW": "OpenCL 尚未接入 · 僅介面預覽"
+  },
+  "使用 CPU 搜索 · 空闲": {
+    "en": "CPU search · idle",
+    "zh_TW": "使用 CPU 搜尋 · 空閒"
+  },
+  "搜索中 · 模式已锁定为 CPU": {
+    "en": "Searching · Mode locked to CPU",
+    "zh_TW": "搜尋中 · 模式已鎖定為 CPU"
+  },
+  "点击开关预览 GPU 状态": {
+    "en": "Click the switch to preview GPU status",
+    "zh_TW": "點選開關預覽 GPU 狀態"
+  },
+  "帮助与快速开始": {
+    "en": "Help and quick start",
+    "zh_TW": "幫助與快速開始"
+  },
+  "第一次使用 WitchFinder？三步找到低 Y 女巫小屋候选": {
+    "en": "First time using WitchFinder? Find low-Y witch hut candidates in three steps",
+    "zh_TW": "第一次使用 WitchFinder？三步找到低 Y 女巫小屋候選"
+  },
+  "Esc / 点击遮罩关闭": {
+    "en": "Esc / click overlay to close",
+    "zh_TW": "Esc / 點選遮罩關閉"
+  },
+  "快速开始": {
+    "en": "Quick start",
+    "zh_TW": "快速開始"
+  },
+  "① 在「搜索工作台」填写世界种子（例如 -143551518615525778），然后点击「开始搜索」。": {
+    "en": "① Enter the world seed in “Search workbench” (e.g. -143551518615525778), then click “Start search”.",
+    "zh_TW": "① 在「搜尋工作台」填寫世界種子（例如 -143551518615525778），然後點選「開始搜尋」。"
+  },
+  "② 等待进度到 100%；运行中可以点击「取消」，已经找到的结果会保留。": {
+    "en": "② Wait for progress to reach 100%; you can click “Cancel” while it runs, and results already found will be kept.",
+    "zh_TW": "② 等待進度到 100%；執行中可以點選「取消」，已經找到的結果會保留。"
+  },
+  "③ 在「结果」中点击任意一行即可复制 /tp 命令；选中行后，地图会高亮对应的命中点。": {
+    "en": "③ Click any row in “Results” to copy the /tp command; selecting a row highlights the matching hit on the map.",
+    "zh_TW": "③ 在「結果」中點選任意一行即可複製 /tp 命令；選取行後，地圖會高亮對應的命中點。"
+  },
+  "当前版本（v0.2）提供什么": {
+    "en": "What the current version (v0.2) offers",
+    "zh_TW": "當前版本（v0.2）提供什麼"
+  },
+  "Minecraft Java 26.3 · 普通世界；搜索范围固定为区域 −512…511（1,048,576 个区域，约 ±262,144 方块）。": {
+    "en": "Minecraft Java 26.3 · Normal world; the search range is fixed to regions −512…511 (1,048,576 regions, approx. ±262,144 blocks).",
+    "zh_TW": "Minecraft Java 26.3 · 普通世界；搜尋範圍固定為區域 −512…511（1,048,576 個區域，約 ±262,144 方塊）。"
+  },
+  "仅保留估算 Y ≤ −40 的候选，并按「估算 Y 升序 → X 升序 → Z 升序」排列。": {
+    "en": "Only candidates with estimated Y ≤ −40 are kept and sorted by “estimated Y ascending → X ascending → Z ascending”.",
+    "zh_TW": "僅保留估算 Y ≤ −40 的候選，並按「估算 Y 升序 → X 升序 → Z 升序」排列。"
+  },
+  "基岩版、种子列表、农场规划、真实生成验证与 OpenCL 加速目前都是预览/规划中，不会产生结果。": {
+    "en": "Bedrock, the seed list, farm planning, real generation verification, and OpenCL acceleration are all preview/planned for now and will not produce results.",
+    "zh_TW": "基岩版、種子清單、農場規劃、真實生成驗證與 OpenCL 加速目前都是預覽/規劃中，不會產生結果。"
+  },
+  "结果可信度": {
+    "en": "Result reliability",
+    "zh_TW": "結果可信度"
+  },
+  "估算 Y 是按实际朝向的 7×9 或 9×7 footprint，在 cubiomes 等效 26.3 地形噪声下取地表高度并平均（整数截断）。它不是游戏内精确高度，也不含雕刻层、含水层与真实结构生成。": {
+    "en": "Estimated Y takes the surface height over the 7×9 or 9×7 footprint for the actual orientation under cubiomes-equivalent 26.3 terrain noise and averages it (integer truncation). It is not the exact in-game height, and it does not include carvers, aquifers, or real structure generation.",
+    "zh_TW": "估算 Y 是按實際朝向的 7×9 或 9×7 footprint，在 cubiomes 等效 26.3 地形雜訊下取地表高度並平均（整數截斷）。它不是遊戲內精確高度，也不含雕刻層、含水層與真實結構生成。"
+  },
+  "11 个参考点中 8 个完全一致、10 个误差 ≤1 格、11 个误差 ≤10 格；第 11 点偏差 −9 格。已知种子 -143551518615525778 的估算 Y 为 −55，公开参考约 −54。": {
+    "en": "Of 11 reference points, 8 match exactly, 10 are within ≤1 block, and 11 are within ≤10 blocks; point 11 deviates by −9 blocks. Known seed -143551518615525778 has estimated Y of −55, versus a public reference of about −54.",
+    "zh_TW": "11 個參考點中 8 個完全一致、10 個誤差 ≤1 格、11 個誤差 ≤10 格；第 11 點偏差 −9 格。已知種子 -143551518615525778 的估算 Y 為 −55，公開參考約 −54。"
+  },
+  "结果仅用于筛选候选，不保证进游戏一定生成；建议进游戏确认。": {
+    "en": "Results are for candidate screening only and do not guarantee in-game generation; verify in-game.",
+    "zh_TW": "結果僅用於篩選候選，不保證進遊戲一定生成；建議進遊戲確認。"
+  },
+  "离线与隐私": {
+    "en": "Offline and privacy",
+    "zh_TW": "離線與隱私"
+  },
+  "不收集遥测、不联网搜索。只有当你点击「检查更新」时才会访问 GitHub Releases。": {
+    "en": "No telemetry is collected and no network search is performed. GitHub Releases is accessed only when you click “Check for updates”.",
+    "zh_TW": "不收集遙測、不連網搜尋。只有當你點選「檢查更新」時才會存取 GitHub Releases。"
+  },
+  "更完整的公式与误差说明见「低 Y 筛选 → 条件说明」；快捷键：F11 全屏、Ctrl+` 活动栏、Esc 关闭弹层。": {
+    "en": "For the full formula and error notes, see “Low-Y filter → Condition details”. Shortcuts: F11 fullscreen, Ctrl+` activity dock, Esc close overlays.",
+    "zh_TW": "更完整的公式與誤差說明見「低 Y 篩選 → 條件說明」；快速鍵：F11 全屏、Ctrl+` 活動欄、Esc 關閉彈層。"
+  },
+  "低 Y 条件说明": {
+    "en": "Low-Y condition details",
+    "zh_TW": "低 Y 條件說明"
+  },
+  "v0.2 的全部筛选条件与「估算 Y」的含义": {
+    "en": "All v0.2 filter conditions and what “estimated Y” means",
+    "zh_TW": "v0.2 的全部篩選條件與「估算 Y」的含義"
+  },
+  "估算结果仅供筛选参考，请进游戏确认": {
+    "en": "Estimates are for screening only; verify in-game",
+    "zh_TW": "估算結果僅供篩選參考，請進遊戲確認"
+  },
+  "当前门槛": {
+    "en": "Current threshold",
+    "zh_TW": "當前門檻"
+  },
+  "估算 Y ≤ ": {
+    "en": "Estimated Y ≤ ",
+    "zh_TW": "估算 Y ≤ "
+  },
+  "固定条件": {
+    "en": "Fixed condition",
+    "zh_TW": "固定條件"
+  },
+  "当前公式（近似）": {
+    "en": "Current formula (approximate)",
+    "zh_TW": "當前公式（近似）"
+  },
+  "先用 cubiomes 26.3 等效算法求每个区域的女巫小屋候选原点，并检查群系是否为沼泽（群系门）。": {
+    "en": "First, use the cubiomes-equivalent 26.3 algorithm to find the witch hut candidate origin for each region, and check whether the biome is swamp (biome gate).",
+    "zh_TW": "先用 cubiomes 26.3 等效演算法求每個區域的女巫小屋候選原點，並檢查群系是否為沼澤（群系門）。"
+  },
+  "按朝向取 footprint：南 / 北 → 7×9，东 / 西 → 9×7（X×Z，共 63 列）。": {
+    "en": "Take the footprint by orientation: south / north → 7×9, east / west → 9×7 (X×Z, 63 columns total).",
+    "zh_TW": "按朝向取 footprint：南 / 北 → 7×9，東 / 西 → 9×7（X×Z，共 63 欄）。"
+  },
+  "对 footprint 的 63 列取 cubiomes 等效 26.3 地形噪声的地表高度，求和后整数除以 63（向零取整），得到「估算 Y」。": {
+    "en": "Sample the surface height for all 63 footprint columns from cubiomes-equivalent 26.3 terrain noise, sum them, then integer-divide by 63 (truncating toward zero) to get “estimated Y”.",
+    "zh_TW": "對 footprint 的 63 欄取 cubiomes 等效 26.3 地形雜訊的地表高度，求和後整數除以 63（向零取整），得到「估算 Y」。"
+  },
+  "只保留估算 Y ≤ −40 的候选，并按估算 Y 升序、再按 X 与 Z 升序输出。": {
+    "en": "Keep only candidates with estimated Y ≤ −40, and output them by estimated Y ascending, then X and Z ascending.",
+    "zh_TW": "僅保留估算 Y ≤ −40 的候選，並按估算 Y 升序、再按 X 與 Z 升序輸出。"
+  },
+  "不包含什么": {
+    "en": "What is not included",
+    "zh_TW": "不包含什麼"
+  },
+  "不含雕刻层（carver）、含水层（aquifer）、真实结构 piece 生成与碰撞；因此它不是官方精确结构高度，也不是玩家站立脚底 Y。": {
+    "en": "Does not include carvers, aquifers, real structure piece generation, or collision; therefore it is not the official exact structure height, nor the player's standing foot Y.",
+    "zh_TW": "不含雕刻層（carver）、含水層（aquifer）、真實結構 piece 生成與碰撞；因此它不是官方精確結構高度，也不是玩家站立腳底 Y。"
+  },
+  "不保证候选在游戏中一定生成，也不保证找到所有可能的小屋。请把它当作候选筛选工具，并进游戏确认。": {
+    "en": "Candidates are not guaranteed to generate in-game, and not all possible huts are guaranteed to be found. Treat this as a candidate screening tool and verify in-game.",
+    "zh_TW": "不保證候選在遊戲中一定生成，也不保證找到所有可能的小屋。請把它當作候選篩選工具，並進遊戲確認。"
+  },
+  "误差实测（11 个参考点）": {
+    "en": "Measured error (11 reference points)",
+    "zh_TW": "誤差實測（11 個參考點）"
+  },
+  "8/11 完全一致 · 10/11 误差 ≤1 格 · 11/11 误差 ≤10 格；平均绝对偏差 1.0 格，最大偏差为第 11 点的 −9 格。": {
+    "en": "8/11 exact · 10/11 within ≤1 block · 11/11 within ≤10 blocks; mean absolute deviation 1.0 block, largest deviation −9 blocks at point 11.",
+    "zh_TW": "8/11 完全一致 · 10/11 誤差 ≤1 格 · 11/11 誤差 ≤10 格；平均絕對偏差 1.0 格，最大偏差為第 11 點的 −9 格。"
+  },
+  "已知种子 -143551518615525778 的 (15008, -2784)：估算 Y −55，公开参考约 −54（偏差 −1）。": {
+    "en": "Known seed -143551518615525778 at (15008, -2784): estimated Y −55, public reference about −54 (deviation −1).",
+    "zh_TW": "已知種子 -143551518615525778 的 (15008, -2784)：估算 Y −55，公開參考約 −54（偏差 −1）。"
+  },
+  "11 个参考点分布在全图；当前固定范围约 ±262,144 格，只覆盖其中的第 2 点。": {
+    "en": "The 11 reference points span the full map; the current fixed range of about ±262,144 blocks covers only point 2.",
+    "zh_TW": "11 個參考點分布於整張地圖；當前固定範圍約 ±262,144 格，僅覆蓋其中的第 2 點。"
+  },
+  "规划中（当前不参与筛选）": {
+    "en": "Planned (not currently used for filtering)",
+    "zh_TW": "規劃中（當前不參與篩選）"
+  },
+  "真实生成验证（官方 26.3 oracle）：规划中，结果表中的「验证」目前只标记为「估算」。": {
+    "en": "Real generation verification (official 26.3 oracle): planned; the “Verify” column in the results table currently shows only “Estimated”.",
+    "zh_TW": "真實生成驗證（官方 26.3 oracle）：規劃中，結果表中的「驗證」目前僅標示為「估算」。"
+  },
+  "可建农场评分、覆盖率与 AFK 挂机点：规划中，结果表中的「农场」列目前显示为「—」。": {
+    "en": "Farm feasibility score, coverage, and AFK spots: planned; the “Farm” column in the results table currently shows “—”.",
+    "zh_TW": "可建農場評分、覆蓋率與 AFK 掛機點：規劃中，結果表中的「農場」欄目前顯示為「—」。"
+  },
+  "估算 Y": {
+    "en": "Estimated Y",
+    "zh_TW": "估算 Y"
+  },
+  "区域": {
+    "en": "Region",
+    "zh_TW": "區域"
+  },
+  "缩放": {
+    "en": "Zoom",
+    "zh_TW": "縮放"
+  },
+  "农场规划模式 · 不显示低 Y 命中": {
+    "en": "Farm planning mode · Low-Y hits are not shown",
+    "zh_TW": "農場規劃模式 · 不顯示低 Y 命中"
+  },
+  "正在扫描…": {
+    "en": "Scanning…",
+    "zh_TW": "正在掃描…"
+  },
+  "开始搜索后，命中点会显示在这里": {
+    "en": "Hits will appear here after you start a search",
+    "zh_TW": "開始搜尋後，命中點會顯示在這裡"
+  },
+  "请先填写世界种子，再显示地图": {
+    "en": "Enter the world seed first to show the map",
+    "zh_TW": "請先填寫世界種子，再顯示地圖"
+  },
+  "地图会显示固定搜索范围、区域网格与命中的小屋候选；填写种子后即可预览。": {
+    "en": "The map shows the fixed search range, region grid, and matching hut candidates; enter a seed to preview.",
+    "zh_TW": "地圖會顯示固定搜尋範圍、區域網格與命中的小屋候選；填寫種子後即可預覽。"
+  },
+  "聚焦命中": {
+    "en": "Focus hits",
+    "zh_TW": "聚焦命中"
+  },
+  "放大": {
+    "en": "Zoom in",
+    "zh_TW": "放大"
+  },
+  "缩小": {
+    "en": "Zoom out",
+    "zh_TW": "縮小"
+  },
+  "更多选项": {
+    "en": "More options",
+    "zh_TW": "更多選項"
+  },
+  "更多版本、世界类型与精度设置（规划中）": {
+    "en": "More versions, world types, and precision settings (planned)",
+    "zh_TW": "更多版本、世界類型與精度設定（規劃中）"
+  },
+  "当前实际搜索：Java 26.3 · 普通世界 · 区域 −512…511 · 估算 Y ≤ −40": {
+    "en": "Current search: Java 26.3 · Normal world · regions −512…511 · estimated Y ≤ −40",
+    "zh_TW": "當前實際搜尋：Java 26.3 · 普通世界 · 區域 −512…511 · 估算 Y ≤ −40"
+  },
+  "以下选项在当前版本固定或尚未接入，修改它们不会改变实际搜索行为。": {
+    "en": "The following options are fixed or not yet integrated in this version; changing them will not affect actual search behavior.",
+    "zh_TW": "以下選項在當前版本固定或尚未接入，修改它們不會改變實際搜尋行為。"
+  },
+  "游戏版本": {
+    "en": "Game version",
+    "zh_TW": "遊戲版本"
+  },
+  "仅支持 Java 26.3；1.18.x / 1.19.x–26.2 等更多版本规划中": {
+    "en": "Java 26.3 only; more versions such as 1.18.x / 1.19.x–26.2 are planned",
+    "zh_TW": "僅支援 Java 26.3；1.18.x / 1.19.x–26.2 等更多版本規劃中"
+  },
+  "世界类型": {
+    "en": "World type",
+    "zh_TW": "世界類型"
+  },
+  "普通世界": {
+    "en": "Normal world",
+    "zh_TW": "普通世界"
+  },
+  "巨型生物群系、单一沼泽群系规划中": {
+    "en": "Large biomes and single-swamp-biome worlds are planned",
+    "zh_TW": "巨型生物群系、單一沼澤群系規劃中"
+  },
+  "精度模式": {
+    "en": "Precision mode",
+    "zh_TW": "精度模式"
+  },
+  "地形估算": {
+    "en": "Terrain estimate",
+    "zh_TW": "地形估算"
+  },
+  "真实生成精确验证规划中；当前全部结果为估算": {
+    "en": "Exact real generation verification is planned; all current results are estimates",
+    "zh_TW": "真實生成精確驗證規劃中；當前全部結果為估算"
+  },
+  "线程数": {
+    "en": "Threads",
+    "zh_TW": "執行緒數"
+  },
+  " 线程（自动）": {
+    "en": " threads (auto)",
+    "zh_TW": " 執行緒（自動）"
+  },
+  "逻辑核心 ": {
+    "en": "Logical cores ",
+    "zh_TW": "邏輯核心 "
+  },
+  "；自定义线程数规划中": {
+    "en": "; custom thread count is planned",
+    "zh_TW": "；自訂執行緒數規劃中"
+  },
+  "范围预设": {
+    "en": "Range preset",
+    "zh_TW": "範圍預設"
+  },
+  "区域 −512…511": {
+    "en": "Regions −512…511",
+    "zh_TW": "區域 −512…511"
+  },
+  "附近 / 局部 / 全局 / 世界预设规划中；v0.2 固定为当前范围": {
+    "en": "Nearby / Local / Global / World presets are planned; v0.2 is fixed to the current range",
+    "zh_TW": "附近 / 區域性 / 全域性 / 世界預設規劃中；v0.2 固定為當前範圍"
+  },
+  "最大结果数": {
+    "en": "Max results",
+    "zh_TW": "最大結果數"
+  },
+  "全部": {
+    "en": "All",
+    "zh_TW": "全部"
+  },
+  "限制返回数量规划中": {
+    "en": "Limiting the number of returned results is planned",
+    "zh_TW": "限制返回數量規劃中"
+  },
+  "平台": {
+    "en": "Platform",
+    "zh_TW": "平臺"
+  },
+  "基岩版搜索将在后续版本接入（界面预览）": {
+    "en": "Bedrock search will be added in a later version (UI preview)",
+    "zh_TW": "基岩版搜尋將在後續版本接入（介面預覽）"
+  },
+  "规划中": {
+    "en": "Planned",
+    "zh_TW": "規劃中"
+  },
+  "仅从 GitHub Releases 获取更新": {
+    "en": "Updates come only from GitHub Releases",
+    "zh_TW": "僅從 GitHub Releases 取得更新"
+  },
+  "正在检查…": {
+    "en": "Checking…",
+    "zh_TW": "正在檢查…"
+  },
+  "仅 GitHub Releases · 无其他更新源": {
+    "en": "GitHub Releases only · no other update sources",
+    "zh_TW": "僅 GitHub Releases · 無其他更新來源"
+  },
+  "正在检查更新…": {
+    "en": "Checking for updates…",
+    "zh_TW": "正在檢查更新…"
+  },
+  "已是最新版本": {
+    "en": "Already up to date",
+    "zh_TW": "已是最新版本"
+  },
+  "发现新版本 v": {
+    "en": "New version v",
+    "zh_TW": "發現新版本 v"
+  },
+  "GitHub 上暂无 Release": {
+    "en": "No Release on GitHub yet",
+    "zh_TW": "GitHub 上暫無 Release"
+  },
+  "检查失败": {
+    "en": "Check failed",
+    "zh_TW": "檢查失敗"
+  },
+  "尚未检查更新": {
+    "en": "Not checked for updates yet",
+    "zh_TW": "尚未檢查更新"
+  },
+  "正在访问 GitHub Releases（api.github.com），请稍候。": {
+    "en": "Accessing GitHub Releases (api.github.com), please wait.",
+    "zh_TW": "正在存取 GitHub Releases（api.github.com），請稍候。"
+  },
+  "当前版本 v": {
+    "en": "Current version v",
+    "zh_TW": "當前版本 v"
+  },
+  " 已是最新发布。": {
+    "en": " is the latest release.",
+    "zh_TW": " 已是最新發布。"
+  },
+  "可前往 GitHub Releases 查看更新说明并下载新版本。": {
+    "en": "Visit GitHub Releases to view release notes and download the new version.",
+    "zh_TW": "可前往 GitHub Releases 查看更新說明並下載新版本。"
+  },
+  "仓库尚未发布 Release，暂时没有可下载的新版本。": {
+    "en": "The repository has not published a Release yet, so there is no new version to download.",
+    "zh_TW": "儲存庫尚未發布 Release，暫時沒有可下載的新版本。"
+  },
+  "无法访问 GitHub，请检查网络后重试。": {
+    "en": "Could not reach GitHub; check your network connection and try again.",
+    "zh_TW": "無法存取 GitHub，請檢查網路後重試。"
+  },
+  "点击「检查更新」访问 GitHub Releases 获取最新版本信息。": {
+    "en": "Click “Check for updates” to access GitHub Releases for the latest version information.",
+    "zh_TW": "點選「檢查更新」存取 GitHub Releases 取得最新版本資訊。"
+  },
+  "当前版本": {
+    "en": "Current version",
+    "zh_TW": "當前版本"
+  },
+  "已安装": {
+    "en": "Installed",
+    "zh_TW": "已安裝"
+  },
+  "最新版本：v": {
+    "en": "Latest version: v",
+    "zh_TW": "最新版本：v"
+  },
+  "打开发布页": {
+    "en": "Open release page",
+    "zh_TW": "開啟發布頁"
+  },
+  "查看新版本": {
+    "en": "View new version",
+    "zh_TW": "檢視新版本"
+  },
+  "更新来源仅限 GitHub Releases（api.github.com / github.com）。检查更新会联网访问 GitHub；不发送任何个人信息，也不使用其他更新服务器。": {
+    "en": "Update sources are limited to GitHub Releases (api.github.com / github.com). Checking for updates accesses GitHub over the network; no personal information is sent, and no other update servers are used.",
+    "zh_TW": "更新來源僅限 GitHub Releases（api.github.com / github.com）。檢查更新會連網存取 GitHub；不傳送任何個人資訊，也不使用其他更新伺服器。"
+  },
+  "验证候选": {
+    "en": "Verify candidate",
+    "zh_TW": "驗證候選"
+  },
+  "真实生成验证 · 规划中": {
+    "en": "Real generation verification · Planned",
+    "zh_TW": "真實生成驗證 · 規劃中"
+  },
+  "开始验证（规划中）": {
+    "en": "Start verification (planned)",
+    "zh_TW": "開始驗證（規劃中）"
+  },
+  "真实生成验证将在准确性里程碑接入": {
+    "en": "Real generation verification will be added at the accuracy milestone",
+    "zh_TW": "真實生成驗證將在準確性里程碑接入"
+  },
+  "已选候选 #": {
+    "en": "Selected candidate #",
+    "zh_TW": "已選候選 #"
+  },
+  " · 估算 Y ": {
+    "en": " · estimated Y ",
+    "zh_TW": " · 估算 Y "
+  },
+  "（来自结果列表，尚未真实验证）": {
+    "en": " (from the results list, not yet verified in-game)",
+    "zh_TW": "（來自結果列表，尚未真實驗證）"
+  },
+  "尚未选择候选：请先在结果列表中选择一行，再打开验证。": {
+    "en": "No candidate selected: select a row in the results list first, then open verification.",
+    "zh_TW": "尚未選擇候選：請先在結果列表中選擇一行，再開啟驗證。"
+  },
+  "待验证": {
+    "en": "Pending verification",
+    "zh_TW": "待驗證"
+  },
+  "世界种子": {
+    "en": "World seed",
+    "zh_TW": "世界種子"
+  },
+  "例如 -143551518615525778": {
+    "en": "e.g. -143551518615525778",
+    "zh_TW": "例如 -143551518615525778"
+  },
+  "验证尚未接入（规划中）": {
+    "en": "Verification is not integrated yet (planned)",
+    "zh_TW": "驗證尚未接入（規劃中）"
+  },
+  "v0.2 只提供估算 Y 与群系门 / 地形估算；官方 26.3 oracle 真实生成验证尚未接入。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。": {
+    "en": "v0.2 provides only estimated Y and biome gate / terrain estimates; real generation verification with the official 26.3 oracle is not integrated yet. This form is a UI preview only; “Start verification” will not run any computations or change results.",
+    "zh_TW": "v0.2 僅提供估算 Y 與群系門 / 地形估算；官方 26.3 oracle 真實生成驗證尚未接入。當前表單僅作介面預覽，「開始驗證」不會執行計算，也不會修改結果。"
+  },
+  "接入后将检查": {
+    "en": "What will be checked once integrated",
+    "zh_TW": "接入後將檢查"
+  },
+  "候选原点是否属于该区域、群系门是否通过、雕刻与含水层后的真实 footprint 高度，以及结构 piece 是否能实际生成。": {
+    "en": "Whether the candidate origin belongs to the region, whether the biome gate passes, the real footprint height after carvers and aquifers, and whether the structure pieces can actually generate.",
+    "zh_TW": "候選原點是否屬於該區域、群系門是否通過、雕刻與含水層後的真實 footprint 高度，以及結構 piece 是否能實際生成。"
+  },
+  "验证结果会与本页的估算 Y 并列展示；在此之前，结果表中的「验证」列仅表示「估算」。": {
+    "en": "Verification results will be shown alongside the estimated Y on this page; until then, the “Verify” column in the results table only indicates “Estimated”.",
+    "zh_TW": "驗證結果會與本頁的估算 Y 並列展示；在此之前，結果表中的「驗證」欄僅表示「估算」。"
+  },
+  "已复制 /tp": {
+    "en": "Copied /tp",
+    "zh_TW": "已複製 /tp"
+  },
+  "范围预设规划中": {
+    "en": "Range presets are planned",
+    "zh_TW": "範圍預設規劃中"
+  },
+  "v0.2 固定为区域 −512…511": {
+    "en": "v0.2 is fixed to regions −512…511",
+    "zh_TW": "v0.2 固定為區域 −512…511"
+  },
+  "种子无效：请输入 −2^63 到 2^63−1 之间的整数。": {
+    "en": "Invalid seed: enter an integer between −2^63 and 2^63−1.",
+    "zh_TW": "種子無效：請輸入 −2^63 到 2^63−1 之間的整數。"
+  },
+  "搜索失败：内部错误，请重试或查看活动栏。": {
+    "en": "Search failed: internal error. Try again or check the activity dock.",
+    "zh_TW": "搜尋失敗：內部錯誤，請重試或查看活動欄。"
+  },
+  "界面语言加载失败：已保留当前语言。": {
+    "en": "Failed to load the interface language; keeping the current language.",
+    "zh_TW": "介面語言載入失敗：已保留當前語言。"
+  },
+  "出现错误，请重试。": {
+    "en": "An error occurred; please try again.",
+    "zh_TW": "出現錯誤，請重試。"
+  },
+  "缺少必要信息": {
+    "en": "Missing required info",
+    "zh_TW": "缺少必要資訊"
+  },
+  "种子无效": {
+    "en": "Invalid seed",
+    "zh_TW": "種子無效"
+  },
+  "基岩版暂未接入": {
+    "en": "Bedrock is not available yet",
+    "zh_TW": "基岩版暫未接入"
+  },
+  "农场规划暂未接入": {
+    "en": "Farm planning is not available yet",
+    "zh_TW": "農場規劃暫未接入"
+  },
+  "正在搜索…": {
+    "en": "Searching…",
+    "zh_TW": "正在搜尋…"
+  },
+  "正在停止搜索，请稍候…": {
+    "en": "Stopping the search, please wait…",
+    "zh_TW": "正在停止搜尋，請稍候…"
+  },
+  "搜索进行中 · 可点击「取消」提前结束并保留已有结果": {
+    "en": "Search in progress · Click “Cancel” to stop early and keep results found so far",
+    "zh_TW": "搜尋進行中 · 可點選「取消」提前結束並保留已有結果"
+  },
+  "请先填写世界种子": {
+    "en": "Enter the world seed first",
+    "zh_TW": "請先填寫世界種子"
+  },
+  "请输入 −2^63 到 2^63−1 之间的整数": {
+    "en": "Enter an integer between −2^63 and 2^63−1",
+    "zh_TW": "請輸入 −2^63 到 2^63−1 之間的整數"
+  },
+  "当前仅支持 Java 26.3": {
+    "en": "Currently only Java 26.3 is supported",
+    "zh_TW": "當前僅支援 Java 26.3"
+  },
+  "点击「低 Y 查找」可返回": {
+    "en": "Click “Low-Y search” to go back",
+    "zh_TW": "點選「低 Y 查找」可返回"
+  },
+  "搜索完成 · 命中 ": {
+    "en": "Search complete · hits: ",
+    "zh_TW": "搜尋完成 · 命中 "
+  },
+  " 条 · 用时 ": {
+    "en": " · time ",
+    "zh_TW": " 條 · 用時 "
+  },
+  "已停止 · 保留 ": {
+    "en": "Stopped · kept ",
+    "zh_TW": "已停止 · 保留 "
+  },
+  " 条结果": {
+    "en": " result(s)",
+    "zh_TW": " 條結果"
+  },
+  "搜索失败 · 请查看错误提示后重试": {
+    "en": "Search failed · check the error message and try again",
+    "zh_TW": "搜尋失敗 · 請查看錯誤提示後重試"
+  },
+  "就绪 · 将扫描 ": {
+    "en": "Ready · will scan ",
+    "zh_TW": "就緒 · 將掃描 "
+  },
+  " 个区域 · 约 ±262,144 方块": {
+    "en": " regions · approx. ±262,144 blocks",
+    "zh_TW": " 個區域 · 約 ±262,144 方塊"
+  },
+  "正在搜索 ": {
+    "en": "Searching ",
+    "zh_TW": "正在搜尋 "
+  },
+  "已扫描 ": {
+    "en": "scanned ",
+    "zh_TW": "已掃描 "
+  },
+  "农场规划 · 预览": {
+    "en": "Farm planning · Preview",
+    "zh_TW": "農場規劃 · 預覽"
+  },
+  "点击行复制 /tp 命令": {
+    "en": "Click a row to copy the /tp command",
+    "zh_TW": "點選行復制 /tp 命令"
+  },
+  "还没有结果": {
+    "en": "No results yet",
+    "zh_TW": "還沒有結果"
+  },
+  "基岩版搜索尚未接入（界面预览）": {
+    "en": "Bedrock search is not integrated yet (UI preview)",
+    "zh_TW": "基岩版搜尋尚未接入（介面預覽）"
+  },
+  "没有找到估算 Y ≤ -40 的候选": {
+    "en": "No candidates found with estimated Y ≤ -40",
+    "zh_TW": "沒有找到估算 Y ≤ -40 的候選"
+  },
+  "已停止 · 尚无命中": {
+    "en": "Stopped · no hits yet",
+    "zh_TW": "已停止 · 尚無命中"
+  },
+  "搜索失败": {
+    "en": "Search failed",
+    "zh_TW": "搜尋失敗"
+  },
+  "农场规划尚未接入": {
+    "en": "Farm planning is not integrated yet",
+    "zh_TW": "農場規劃尚未接入"
+  },
+  "基岩版搜索尚未接入": {
+    "en": "Bedrock search is not integrated yet",
+    "zh_TW": "基岩版搜尋尚未接入"
+  },
+  "已停止 · 保留 0 条结果": {
+    "en": "Stopped · kept 0 results",
+    "zh_TW": "已停止 · 保留 0 條結果"
+  },
+  "没有找到估算 Y ≤ ": {
+    "en": "No candidates found with estimated Y ≤ ",
+    "zh_TW": "沒有找到估算 Y ≤ "
+  },
+  " 的候选。": {
+    "en": " in this range.",
+    "zh_TW": " 的候選。"
+  },
+  "填写种子并开始搜索后，结果会显示在这里。": {
+    "en": "Enter a seed and start a search; results will appear here.",
+    "zh_TW": "填寫種子並開始搜尋後，結果會顯示在這裡。"
+  },
+  "可建农场评分、覆盖率与 AFK 挂机点规划中；点击左侧「返回低 Y 查找」回到当前可用模式。": {
+    "en": "Farm feasibility score, coverage, and AFK spots are planned; click “Back to Low-Y search” on the left to return to the currently available mode.",
+    "zh_TW": "可建農場評分、覆蓋率與 AFK 掛機點規劃中；點選左側「返回低 Y 查找」回到當前可用模式。"
+  },
+  "基岩版搜索将在后续版本接入（界面预览）；当前仅支持 Java 26.3。": {
+    "en": "Bedrock search will be added in a later version (UI preview); currently only Java 26.3 is supported.",
+    "zh_TW": "基岩版搜尋將在後續版本接入（介面預覽）；當前僅支援 Java 26.3。"
+  },
+  "正在停止搜索，已找到的结果会保留。": {
+    "en": "Stopping the search; results already found will be kept.",
+    "zh_TW": "正在停止搜尋，已找到的結果會保留。"
+  },
+  " 个区域 · 完成后一次性显示结果": {
+    "en": " regions · results appear when finished",
+    "zh_TW": " 個區域 · 完成後一次顯示結果"
+  },
+  "搜索过程出现内部错误；请查看左侧错误提示后重试，详情可在活动栏查看。": {
+    "en": "An internal error occurred during the search; check the error message on the left and try again. Details are available in the activity dock.",
+    "zh_TW": "搜尋過程出現內部錯誤；請查看左側錯誤提示後重試，詳情可在活動欄查看。"
+  },
+  "已停止 · 当前没有命中的候选；可以重新开始搜索。": {
+    "en": "Stopped · no matching candidates so far; you can start a new search.",
+    "zh_TW": "已停止 · 當前沒有命中的候選；可以重新開始搜尋。"
+  },
+  "可以尝试更换种子；v0.2 的搜索范围固定为区域 −512…511，暂不支持扩大范围。": {
+    "en": "Try a different seed; the v0.2 search range is fixed to regions −512…511, and expanding it is not supported yet.",
+    "zh_TW": "可以嘗試更換種子；v0.2 的搜尋範圍固定為區域 −512…511，暫不支援擴大範圍。"
+  },
+  "请填写有效的世界种子：−2^63 到 2^63−1 之间的整数。": {
+    "en": "Enter a valid world seed: an integer from −2^63 to 2^63−1.",
+    "zh_TW": "請填寫有效的世界種子：−2^63 到 2^63−1 之間的整數。"
+  },
+  "填写世界种子后，点击左侧「开始搜索」；也可以先用示例种子 -143551518615525778 体验。": {
+    "en": "After entering the world seed, click “Start search” on the left; you can also try the sample seed -143551518615525778 first.",
+    "zh_TW": "填寫世界種子後，點選左側「開始搜尋」；也可以先用範例種子 -143551518615525778 體驗。"
+  },
+  "点击左侧「开始搜索」，结果会按估算 Y 升序显示。": {
+    "en": "Click “Start search” on the left; results will be listed by estimated Y ascending.",
+    "zh_TW": "點選左側「開始搜尋」，結果會按估算 Y 升序顯示。"
+  },
+  " · 保留 ": {
+    "en": " · kept ",
+    "zh_TW": " · 保留 "
+  },
+  " · 请查看错误提示后重试": {
+    "en": " · check the error message and try again",
+    "zh_TW": " · 請查看錯誤提示後重試"
+  },
+  "输入世界种子，在固定范围内找出估算高度较低的沼泽女巫小屋候选。": {
+    "en": "Enter a world seed to find swamp witch hut candidates with lower estimated height within the fixed range.",
+    "zh_TW": "輸入世界種子，在固定範圍內找出估算高度較低的沼澤女巫小屋候選。"
+  },
+  "近似估算": {
+    "en": "Approximate estimate",
+    "zh_TW": "近似估算"
+  },
+  "建议进游戏确认": {
+    "en": "Verify in-game",
+    "zh_TW": "建議進遊戲確認"
+  },
+  "搜索设置": {
+    "en": "Search settings",
+    "zh_TW": "搜尋設定"
+  },
+  "基岩版": {
+    "en": "Bedrock Edition",
+    "zh_TW": "基岩版"
+  },
+  "平台、版本与种子": {
+    "en": "Platform, version and seed",
+    "zh_TW": "平臺、版本與種子"
+  },
+  "v0.2 仅支持 Minecraft 26.3；更多版本见「更多选项」": {
+    "en": "v0.2 supports Minecraft 26.3 only; see “More options” for more versions",
+    "zh_TW": "v0.2 僅支援 Minecraft 26.3；更多版本見「更多選項」"
+  },
+  "填入示例": {
+    "en": "Use sample",
+    "zh_TW": "填入範例"
+  },
+  "示例种子 -143551518615525778（固定范围内命中 15008, -2784）": {
+    "en": "Sample seed -143551518615525778 (hit at 15008, -2784 within the fixed range)",
+    "zh_TW": "範例種子 -143551518615525778（固定範圍內命中 15008, -2784）"
+  },
+  "填写种子，例如 -143551518615525778": {
+    "en": "Enter a seed, e.g. -143551518615525778",
+    "zh_TW": "填寫種子，例如 -143551518615525778"
+  },
+  "低 Y 查找": {
+    "en": "Low-Y search",
+    "zh_TW": "低 Y 查找"
+  },
+  "农场规划": {
+    "en": "Farm planning",
+    "zh_TW": "農場規劃"
+  },
+  "基岩版搜索将在后续版本接入（界面预览）。当前仅 Java 26.3 可以开始搜索。": {
+    "en": "Bedrock search will be added in a later version (UI preview). Currently only Java 26.3 can start a search.",
+    "zh_TW": "基岩版搜尋將在後續版本接入（介面預覽）。當前僅 Java 26.3 可以開始搜尋。"
+  },
+  "低 Y 筛选": {
+    "en": "Low-Y filter",
+    "zh_TW": "低 Y 篩選"
+  },
+  "估算 Y 门槛": {
+    "en": "Estimated Y threshold",
+    "zh_TW": "估算 Y 門檻"
+  },
+  "越低越稀有": {
+    "en": "The lower, the rarer",
+    "zh_TW": "越低越稀有"
+  },
+  "沼泽群系门": {
+    "en": "Swamp biome gate",
+    "zh_TW": "沼澤群系門"
+  },
+  "footprint 地形估算": {
+    "en": "Footprint height",
+    "zh_TW": "footprint 地形估算"
+  },
+  "真实生成验证": {
+    "en": "Real generation",
+    "zh_TW": "真實生成驗證"
+  },
+  "可建农场评分": {
+    "en": "Farm score",
+    "zh_TW": "可建農場評分"
+  },
+  "已启用": {
+    "en": "Enabled",
+    "zh_TW": "已啟用"
+  },
+  "条件说明": {
+    "en": "Condition details",
+    "zh_TW": "條件說明"
+  },
+  "清空结果": {
+    "en": "Clear results",
+    "zh_TW": "清空結果"
+  },
+  "清空当前结果并重置搜索状态": {
+    "en": "Clear current results and reset search state",
+    "zh_TW": "清空當前結果並重設搜尋狀態"
+  },
+  "尚未接入": {
+    "en": "Not integrated yet",
+    "zh_TW": "尚未接入"
+  },
+  "规划中的能力：": {
+    "en": "Planned capabilities:",
+    "zh_TW": "規劃中的能力："
+  },
+  "可建农场评分：评估候选能否改建为高效女巫小屋农场": {
+    "en": "Farm feasibility score: assesses whether a candidate can be converted into an efficient witch hut farm",
+    "zh_TW": "可建農場評分：評估候選能否改建為高效女巫小屋農場"
+  },
+  "覆盖率：农场平台覆盖与刷怪范围估算": {
+    "en": "Coverage: estimate of farm platform coverage and spawn range",
+    "zh_TW": "覆蓋率：農場平台覆蓋與刷怪範圍估算"
+  },
+  "AFK 挂机点：建议的挂机位置与安全距离": {
+    "en": "AFK spots: suggested AFK positions and safe distances",
+    "zh_TW": "AFK 掛機點：建議的掛機位置與安全距離"
+  },
+  "当前为预览，不会执行农场规划计算，也不会生成任何结果。": {
+    "en": "This is a preview; no farm planning calculations will run and no results will be generated.",
+    "zh_TW": "當前為預覽，不會執行農場規劃計算，也不會生成任何結果。"
+  },
+  "返回低 Y 查找": {
+    "en": "Back to Low-Y search",
+    "zh_TW": "返回低 Y 查找"
+  },
+  "搜索范围": {
+    "en": "Search range",
+    "zh_TW": "搜尋範圍"
+  },
+  "固定": {
+    "en": "Fixed",
+    "zh_TW": "固定"
+  },
+  "v0.2 只读": {
+    "en": "Read-only in v0.2",
+    "zh_TW": "v0.2 唯讀"
+  },
+  "区域 X/Z  ": {
+    "en": "Region X/Z  ",
+    "zh_TW": "區域 X/Z  "
+  },
+  " 个区域 · 约 ±262,144 方块（边长 524,288 格）": {
+    "en": " regions · approx. ±262,144 blocks (524,288 blocks per side)",
+    "zh_TW": " 個區域 · 約 ±262,144 方塊（邊長 524,288 格）"
+  },
+  "附近": {
+    "en": "Nearby",
+    "zh_TW": "附近"
+  },
+  "局部": {
+    "en": "Local",
+    "zh_TW": "區域性"
+  },
+  "全局": {
+    "en": "Global",
+    "zh_TW": "全域性"
+  },
+  "世界": {
+    "en": "World",
+    "zh_TW": "世界"
+  },
+  "v0.2 范围固定为全局（区域 −512…511）；预设切换规划中": {
+    "en": "v0.2 range is fixed to global (regions −512…511); switching presets is planned",
+    "zh_TW": "v0.2 範圍固定為全域性（區域 −512…511）；預設切換規劃中"
+  },
+  "中心 X": {
+    "en": "Center X",
+    "zh_TW": "中心 X"
+  },
+  "中心 Z": {
+    "en": "Center Z",
+    "zh_TW": "中心 Z"
+  },
+  "最多找几个": {
+    "en": "Max results to find",
+    "zh_TW": "最多找幾個"
+  },
+  "耗时预测": {
+    "en": "Time estimate",
+    "zh_TW": "耗時預測"
+  },
+  "查看耗时预测的占位说明": {
+    "en": "View placeholder note about time estimates",
+    "zh_TW": "查看耗時預測的佔位說明"
+  },
+  "固定范围 · 只读": {
+    "en": "Fixed range · Read-only",
+    "zh_TW": "固定範圍 · 唯讀"
+  },
+  "耗时预测 · 规划中：实际耗时取决于 CPU 与命中密度；v0.2 暂不提供预估，请以搜索中的进度与用时为准。": {
+    "en": "Time estimate · Planned: actual time depends on CPU and hit density; v0.2 does not provide an estimate yet, so use the progress and elapsed time shown during the search.",
+    "zh_TW": "耗時預測 · 規劃中：實際耗時取決於 CPU 與命中密度；v0.2 暫不提供預估，請以搜尋中的進度與用時為準。"
+  },
+  "v0.2 固定为以原点为中心；自定义矩形与范围预设将在后续版本开放。": {
+    "en": "v0.2 is fixed to an origin-centered range; custom rectangles and range presets will be available in a later version.",
+    "zh_TW": "v0.2 固定為以原點為中心；自訂矩形與範圍預設將在後續版本開放。"
+  },
+  "关闭错误提示": {
+    "en": "Close error message",
+    "zh_TW": "關閉錯誤提示"
+  },
+  "正在取消…": {
+    "en": "Cancelling…",
+    "zh_TW": "正在取消…"
+  },
+  "取消": {
+    "en": "Cancel",
+    "zh_TW": "取消"
+  },
+  "开始搜索": {
+    "en": "Start search",
+    "zh_TW": "開始搜尋"
+  },
+  "地图": {
+    "en": "Map",
+    "zh_TW": "地圖"
+  },
+  "基岩版 · 预览": {
+    "en": "Bedrock · Preview",
+    "zh_TW": "基岩版 · 預覽"
+  },
+  "命中小屋": {
+    "en": "Hut hits",
+    "zh_TW": "命中小屋"
+  },
+  "适配": {
+    "en": "Fit",
+    "zh_TW": "適配"
+  },
+  "重置缩放，显示完整搜索范围": {
+    "en": "Reset zoom to show the full search range",
+    "zh_TW": "重設縮放，顯示完整搜尋範圍"
+  },
+  "结果": {
+    "en": "Results",
+    "zh_TW": "結果"
+  },
+  " 个": {
+    "en": " item(s)",
+    "zh_TW": " 個"
+  },
+  "排名": {
+    "en": "Rank",
+    "zh_TW": "排名"
+  },
+  "小屋估算坐标 (X / 估算 Y / Z)": {
+    "en": "Hut coords (X / estimated Y / Z)",
+    "zh_TW": "小屋估算座標 (X / 估算 Y / Z)"
+  },
+  "距离": {
+    "en": "Distance",
+    "zh_TW": "距離"
+  },
+  "验证": {
+    "en": "Verify",
+    "zh_TW": "驗證"
+  },
+  "农场": {
+    "en": "Farm",
+    "zh_TW": "農場"
+  },
+  " 格": {
+    "en": " blocks",
+    "zh_TW": " 格"
+  },
+  "估算": {
+    "en": "Estimated",
+    "zh_TW": "估算"
+  },
+  "复制": {
+    "en": "Copy",
+    "zh_TW": "複製"
+  },
+  "复制 /tp": {
+    "en": "Copy /tp",
+    "zh_TW": "複製 /tp"
+  },
+  " · 点击复制": {
+    "en": " · click to copy",
+    "zh_TW": " · 點選複製"
+  },
+  "范围固定 · 区域 −512…511 · 估算 Y ≤ −40": {
+    "en": "Fixed range · regions −512…511 · estimated Y ≤ −40",
+    "zh_TW": "範圍固定 · 區域 −512…511 · 估算 Y ≤ −40"
+  },
+  "已选 #": {
+    "en": "Selected #",
+    "zh_TW": "已選 #"
+  },
+  " · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中） · 农场评分：未接入": {
+    "en": " · Biome: Swamp (gate) · Real-gen: unverified · Farm: —",
+    "zh_TW": " · 群系：沼澤（群系門通過） · 真實生成：未驗證（規劃中） · 農場評分：未接入"
+  },
+  "选择一行以查看候选详情与验证入口": {
+    "en": "Select a row to view candidate details and open verification",
+    "zh_TW": "選擇一行以查看候選詳情與驗證入口"
+  },
+  "打开候选验证（规划中）": {
+    "en": "Open candidate verification (planned)",
+    "zh_TW": "開啟候選驗證（規劃中）"
+  },
+  "已输入 ": {
+    "en": "Entered ",
+    "zh_TW": "已輸入 "
+  },
+  " 行": {
+    "en": " line(s)",
+    "zh_TW": " 行"
+  },
+  "有效种子 ": {
+    "en": "Valid seeds: ",
+    "zh_TW": "有效種子 "
+  },
+  "忽略 ": {
+    "en": "Ignored ",
+    "zh_TW": "忽略 "
+  },
+  "（预览计数）": {
+    "en": " (preview count)",
+    "zh_TW": "（預覽計數）"
+  },
+  "每行一个种子；# 开头为注释": {
+    "en": "One seed per line; lines starting with # are comments",
+    "zh_TW": "每行一個種子；# 開頭為註解"
+  },
+  "已填入示例种子": {
+    "en": "Sample seed filled in",
+    "zh_TW": "已填入範例種子"
+  },
+  "预览：不会启动批量筛选": {
+    "en": "Preview: batch filtering will not start",
+    "zh_TW": "預覽：不會啟動批次篩選"
+  },
+  "一次筛选多个种子，找出拥有低 Y 女巫小屋的种子（批量筛选规划中）。": {
+    "en": "Filter multiple seeds at once to find seeds with low-Y witch huts (batch filtering is planned).",
+    "zh_TW": "一次篩選多個種子，找出擁有低 Y 女巫小屋的種子（批次篩選規劃中）。"
+  },
+  "不会生成结果": {
+    "en": "Will not produce results",
+    "zh_TW": "不會生成結果"
+  },
+  "预览 · 批量筛选尚未接入": {
+    "en": "Preview · Batch filtering is not integrated yet",
+    "zh_TW": "預覽 · 批次篩選尚未接入"
+  },
+  "以下为界面预览：可以编辑或粘贴种子列表，但不会启动批量搜索，也不会生成任何结果。当前可用的真实功能仍为「搜索工作台」的单种子搜索。": {
+    "en": "This is a UI preview: you can edit or paste a seed list, but batch search will not start and no results will be generated. The only working feature remains single-seed search in “Search workbench”.",
+    "zh_TW": "以下為介面預覽：可以編輯或貼上種子清單，但不會啟動批次搜尋，也不會生成任何結果。當前可用的真實功能仍為「搜尋工作台」的單種子搜尋。"
+  },
+  "每行一个种子": {
+    "en": "One seed per line",
+    "zh_TW": "每行一個種子"
+  },
+  "每行一个世界种子，例如：\n-143551518615525778\n123456789\n# 以 # 开头的行视为注释": {
+    "en": "One world seed per line, for example:\n-143551518615525778\n123456789\n# Lines starting with # are treated as comments",
+    "zh_TW": "每行一個世界種子，例如：\n-143551518615525778\n123456789\n# 以 # 開頭的行視為註解"
+  },
+  "导入 TXT": {
+    "en": "Import TXT",
+    "zh_TW": "匯入 TXT"
+  },
+  "导入 TXT · 规划中": {
+    "en": "Import TXT · Planned",
+    "zh_TW": "匯入 TXT · 規劃中"
+  },
+  "批量筛选接入后可读取 .txt；现在可直接在上方粘贴种子。": {
+    "en": "Reading .txt files will be supported once batch filtering is integrated; for now you can paste seeds above.",
+    "zh_TW": "批次篩選接入後可讀取 .txt；現在可直接在上方貼上種子。"
+  },
+  "粘贴示例": {
+    "en": "Paste sample",
+    "zh_TW": "貼上範例"
+  },
+  "清空": {
+    "en": "Clear",
+    "zh_TW": "清空"
+  },
+  "支持空行与 # 注释；每行一个 64 位有符号整数种子。以上计数仅为本地预览。": {
+    "en": "Blank lines and # comments are supported; one 64-bit signed integer seed per line. The counts above are a local preview only.",
+    "zh_TW": "支援空行與 # 註解；每行一個 64 位元有號整數種子。以上計數僅為本機預覽。"
+  },
+  "筛选条件": {
+    "en": "Filter conditions",
+    "zh_TW": "篩選條件"
+  },
+  "与单种子一致": {
+    "en": "Same as single-seed search",
+    "zh_TW": "與單種子一致"
+  },
+  "基岩版批量筛选暂未接入（界面预览）": {
+    "en": "Bedrock batch filtering is not available yet (UI preview)",
+    "zh_TW": "基岩版批次篩選暫未接入（介面預覽）"
+  },
+  "Y 门槛": {
+    "en": "Y threshold",
+    "zh_TW": "Y 門檻"
+  },
+  "估算 Y ≤ −40": {
+    "en": "Estimated Y ≤ −40",
+    "zh_TW": "估算 Y ≤ −40"
+  },
+  "排序": {
+    "en": "Sort",
+    "zh_TW": "排序"
+  },
+  "估算 Y 升序": {
+    "en": "Estimated Y ascending",
+    "zh_TW": "估算 Y 升序"
+  },
+  "线程": {
+    "en": "Threads",
+    "zh_TW": "執行緒"
+  },
+  "批量筛选将复用与单种子搜索相同的近似估算与固定范围；每个种子独立按估算 Y 升序输出。": {
+    "en": "Batch filtering will reuse the same approximate estimation method and fixed range as single-seed search; each seed is output independently by estimated Y ascending.",
+    "zh_TW": "批次篩選將沿用與單種子搜尋相同的近似估算與固定範圍；每個種子獨立按估算 Y 升序輸出。"
+  },
+  "开始筛选": {
+    "en": "Start filtering",
+    "zh_TW": "開始篩選"
+  },
+  "批量筛选尚未接入 · 当前不会启动搜索；请使用「搜索工作台」进行单种子搜索。": {
+    "en": "Batch filtering is not integrated yet · no search will start; use “Search workbench” for single-seed search.",
+    "zh_TW": "批次篩選尚未接入 · 當前不會啟動搜尋；請使用「搜尋工作台」進行單種子搜尋。"
+  },
+  "筛选结果": {
+    "en": "Filter results",
+    "zh_TW": "篩選結果"
+  },
+  "导出 CSV": {
+    "en": "Export CSV",
+    "zh_TW": "匯出 CSV"
+  },
+  "批量筛选接入后可导出 CSV（规划中）": {
+    "en": "CSV export will be available once batch filtering is integrated (planned)",
+    "zh_TW": "批次篩選接入後可匯出 CSV（規劃中）"
+  },
+  "种子": {
+    "en": "Seed",
+    "zh_TW": "種子"
+  },
+  "状态": {
+    "en": "Status",
+    "zh_TW": "狀態"
+  },
+  "命中": {
+    "en": "Hits",
+    "zh_TW": "命中"
+  },
+  "最低估算 Y": {
+    "en": "Min estimated Y",
+    "zh_TW": "最低估算 Y"
+  },
+  "批量筛选尚未接入": {
+    "en": "Batch filtering is not integrated yet",
+    "zh_TW": "批次篩選尚未接入"
+  },
+  "接入后，这里会显示每个种子的状态、命中数量与最低估算 Y。": {
+    "en": "Once integrated, this area will show each seed's status, hit count, and lowest estimated Y.",
+    "zh_TW": "接入後，這裡會顯示每個種子的狀態、命中數量與最低估算 Y。"
+  },
+  "当前页面仅用于展示布局与交互预览，不会生成结果。": {
+    "en": "This page is for layout and interaction preview only; it will not produce results.",
+    "zh_TW": "當前頁面僅用於展示版面與互動預覽，不會生成結果。"
+  },
+  "规划流程：导入种子 → 并行筛选 → 导出命中种子 / CSV": {
+    "en": "Planned flow: Import seeds → Parallel filtering → Export seeds with hits / CSV",
+    "zh_TW": "規劃流程：匯入種子 → 平行篩選 → 匯出命中種子 / CSV"
+  },
+  "导出命中种子（每行一个至少命中一次的种子）与结果 CSV 均为规划中；v0.2 暂不提供批量导出。": {
+    "en": "Exporting seeds with hits (one per line for each seed with at least one hit) and a results CSV are both planned; v0.2 does not offer batch export.",
+    "zh_TW": "匯出命中種子（每行一個至少命中一次的種子）與結果 CSV 均為規劃中；v0.2 暫不提供批次匯出。"
+  },
+  "通用": {
+    "en": "General",
+    "zh_TW": "通用"
+  },
+  "后端与 GPU": {
+    "en": "Backend and GPU",
+    "zh_TW": "後端與 GPU"
+  },
+  "高级": {
+    "en": "Advanced",
+    "zh_TW": "高階"
+  },
+  "已恢复默认设置": {
+    "en": "Default settings restored",
+    "zh_TW": "已恢復預設設定"
+  },
+  "浅色主题 · GPU 预览关闭 · 系统语言": {
+    "en": "Light theme · GPU preview off · System language",
+    "zh_TW": "淺色主題 · GPU 預覽關閉 · 系統語言"
+  },
+  "主题、语言与实验性功能；部分设置将在后续版本开放。": {
+    "en": "Theme, language, and experimental features; some settings will be available in later versions.",
+    "zh_TW": "主題、語言與實驗性功能；部分設定將在後續版本開放。"
+  },
+  "本地保存": {
+    "en": "Stored locally",
+    "zh_TW": "本機儲存"
+  },
+  "设置分类": {
+    "en": "Settings categories",
+    "zh_TW": "設定分類"
+  },
+  "设置仅保存在本机（QSettings），不联网、不收集遥测。": {
+    "en": "Settings are saved only on this machine (QSettings); no network access and no telemetry.",
+    "zh_TW": "設定僅儲存在本機（QSettings），不連網、不收集遙測。"
+  },
+  "外观与语言": {
+    "en": "Appearance and language",
+    "zh_TW": "外觀與語言"
+  },
+  "即时生效": {
+    "en": "Applies immediately",
+    "zh_TW": "即時生效"
+  },
+  "界面主题": {
+    "en": "Interface theme",
+    "zh_TW": "介面主題"
+  },
+  "浅色为默认；深色保留同一套紫色强调色与深紫侧栏": {
+    "en": "Light is the default; dark keeps the same purple accent color and deep-purple sidebar",
+    "zh_TW": "淺色為預設；深色保留同一套紫色強調色與深紫側欄"
+  },
+  "浅色": {
+    "en": "Light",
+    "zh_TW": "淺色"
+  },
+  "深色": {
+    "en": "Dark",
+    "zh_TW": "深色"
+  },
+  "界面语言": {
+    "en": "Interface language",
+    "zh_TW": "介面語言"
+  },
+  "切换后立即应用；翻译文件由外部 .qm 提供": {
+    "en": "Applies immediately after switching; translation files are provided by external .qm files",
+    "zh_TW": "切換後立即套用；翻譯檔案由外部 .qm 提供"
+  },
+  "结果说明": {
+    "en": "Result notes",
+    "zh_TW": "結果說明"
+  },
+  "估算 Y 为近似值；真实生成验证与农场评分规划中": {
+    "en": "Estimated Y is approximate; real generation verification and farm scoring are planned",
+    "zh_TW": "估算 Y 為近似值；真實生成驗證與農場評分規劃中"
+  },
+  "估算模式": {
+    "en": "Estimate mode",
+    "zh_TW": "估算模式"
+  },
+  "更新通道": {
+    "en": "Update channel",
+    "zh_TW": "更新通道"
+  },
+  "只访问 GitHub Releases，不使用其他更新源": {
+    "en": "Only accesses GitHub Releases; no other update sources are used",
+    "zh_TW": "僅存取 GitHub Releases，不使用其他更新來源"
+  },
+  "主题与语言会立即生效并保存在本机；不会上传任何数据。": {
+    "en": "Theme and language apply immediately and are saved locally; no data is uploaded.",
+    "zh_TW": "主題與語言會立即生效並儲存在本機；不會上傳任何資料。"
+  },
+  "关于本版本": {
+    "en": "About this version",
+    "zh_TW": "關於本版本"
+  },
+  "预览版": {
+    "en": "Preview",
+    "zh_TW": "預覽版"
+  },
+  "WitchFinder v0.2 聚焦单种子 Java 26.3 搜索与全新的紫色女巫主题界面。以下是当前各模块的开放状态：": {
+    "en": "WitchFinder v0.2 focuses on single-seed Java 26.3 search and a new purple witch-themed interface. Here is the current availability of each module:",
+    "zh_TW": "WitchFinder v0.2 聚焦單種子 Java 26.3 搜尋與全新的紫色女巫主題介面。以下是當前各模組的開放狀態："
+  },
+  "单种子搜索 · 可用": {
+    "en": "Single-seed search · Available",
+    "zh_TW": "單種子搜尋 · 可用"
+  },
+  "种子列表 · 预览": {
+    "en": "Seed list · Preview",
+    "zh_TW": "種子清單 · 預覽"
+  },
+  "GPU / OpenCL · 评估中": {
+    "en": "GPU / OpenCL · Evaluating",
+    "zh_TW": "GPU / OpenCL · 評估中"
+  },
+  "估算 Y 由 cubiomes 等效地形噪声按 footprint 平均地表高度计算，并非官方精确结构高度；结果仅供候选筛选参考。": {
+    "en": "Estimated Y is calculated from cubiomes-equivalent terrain noise as the average surface height over the footprint; it is not the official exact structure height, and results are for candidate screening only.",
+    "zh_TW": "估算 Y 由 cubiomes 等效地形雜訊按 footprint 平均地表高度計算，並非官方精確結構高度；結果僅供候選篩選參考。"
+  },
+  "默认搜索设置": {
+    "en": "Default search settings",
+    "zh_TW": "預設搜尋設定"
+  },
+  "只读": {
+    "en": "Read-only",
+    "zh_TW": "唯讀"
+  },
+  "当前由固定配置决定": {
+    "en": "Currently determined by fixed configuration",
+    "zh_TW": "當前由固定設定決定"
+  },
+  "默认线程数": {
+    "en": "Default threads",
+    "zh_TW": "預設執行緒數"
+  },
+  "自动使用全部逻辑核心；自定义线程数规划中": {
+    "en": "Automatically uses all logical cores; custom thread counts are planned",
+    "zh_TW": "自動使用全部邏輯核心；自訂執行緒數規劃中"
+  },
+  " 线程": {
+    "en": " threads",
+    "zh_TW": " 執行緒"
+  },
+  "自动": {
+    "en": "Auto",
+    "zh_TW": "自動"
+  },
+  "默认范围预设": {
+    "en": "Default range preset",
+    "zh_TW": "預設範圍預設"
+  },
+  "区域 −512…511，约 ±262,144 方块；其他预设规划中": {
+    "en": "Regions −512…511, approx. ±262,144 blocks; other presets are planned",
+    "zh_TW": "區域 −512…511，約 ±262,144 方塊；其他預設規劃中"
+  },
+  "固定 · 全局": {
+    "en": "Fixed · Global",
+    "zh_TW": "固定 · 全域性"
+  },
+  "世界类型与版本": {
+    "en": "World type and version",
+    "zh_TW": "世界類型與版本"
+  },
+  "普通世界 · Minecraft Java 26.3": {
+    "en": "Normal world · Minecraft Java 26.3",
+    "zh_TW": "普通世界 · Minecraft Java 26.3"
+  },
+  "地形估算；不含雕刻、含水层与真实生成": {
+    "en": "Terrain estimate; excludes carvers, aquifers, and real generation",
+    "zh_TW": "地形估算；不含雕刻、含水層與真實生成"
+  },
+  "返回全部估算 Y ≤ −40 的候选": {
+    "en": "Returns all candidates with estimated Y ≤ −40",
+    "zh_TW": "返回全部估算 Y ≤ −40 的候選"
+  },
+  "搜索参数当前在「搜索工作台」中按 v0.2 固定配置运行；此页仅展示当前值，编辑能力规划中。": {
+    "en": "Search parameters currently run with the fixed v0.2 configuration in “Search workbench”; this page only displays current values, and editing is planned.",
+    "zh_TW": "搜尋參數當前在「搜尋工作台」中按 v0.2 固定設定執行；此頁僅展示當前值，編輯能力規劃中。"
+  },
+  "OpenCL 评估中": {
+    "en": "OpenCL under evaluation",
+    "zh_TW": "OpenCL 評估中"
+  },
+  "多线程 CPU，自动选择线程数；搜索中模式锁定为 CPU": {
+    "en": "Multi-threaded CPU with automatic thread selection; mode is locked to CPU during search",
+    "zh_TW": "多執行緒 CPU，自動選擇執行緒數；搜尋中模式鎖定為 CPU"
+  },
+  "CPU 使用中": {
+    "en": "CPU in use",
+    "zh_TW": "CPU 使用中"
+  },
+  "尚未接入；当前不影响搜索结果与速度": {
+    "en": "Not integrated yet; does not currently affect search results or speed",
+    "zh_TW": "尚未接入；當前不影響搜尋結果與速度"
+  },
+  "逻辑核心 / 搜索线程": {
+    "en": "Logical cores / search threads",
+    "zh_TW": "邏輯核心 / 搜尋執行緒"
+  },
+  "由硬件与运行时自动决定": {
+    "en": "Determined automatically by hardware and runtime",
+    "zh_TW": "由硬體與執行環境自動決定"
+  },
+  "实时资源：": {
+    "en": "Live resources: ",
+    "zh_TW": "即時資源："
+  },
+  "日志与反馈": {
+    "en": "Logs and feedback",
+    "zh_TW": "日誌與反饋"
+  },
+  "当前不写入文件": {
+    "en": "Not currently written to files",
+    "zh_TW": "當前不寫入檔案"
+  },
+  "启用日志": {
+    "en": "Enable logging",
+    "zh_TW": "啟用日誌"
+  },
+  "把搜索诊断写入本地日志文件（规划中）": {
+    "en": "Write search diagnostics to a local log file (planned)",
+    "zh_TW": "將搜尋診斷寫入本機日誌檔案（規劃中）"
+  },
+  "日志目录": {
+    "en": "Log directory",
+    "zh_TW": "日誌目錄"
+  },
+  "未启用日志；自定义目录规划中": {
+    "en": "Logging is off; custom directories are planned",
+    "zh_TW": "未啟用日誌；自訂目錄規劃中"
+  },
+  "反馈面板": {
+    "en": "Feedback panel",
+    "zh_TW": "反饋面板"
+  },
+  "活动栏 → 反馈（规划中）": {
+    "en": "Activity dock → Feedback (planned)",
+    "zh_TW": "活動欄 → 反饋（規劃中）"
+  },
+  "活动栏 → 命令终端（help / status / version / seed / start / cancel / clear / theme / language）": {
+    "en": "Activity dock → Command terminal (help / status / version / seed / start / cancel / clear / theme / language)",
+    "zh_TW": "活動欄 → 命令終端（help / status / version / seed / start / cancel / clear / theme / language）"
+  },
+  "v0.2 不写入日志文件，也不收集遥测。搜索过程可在活动栏 → 进度 / 命令终端查看。": {
+    "en": "v0.2 does not write log files or collect telemetry. You can follow the search in Activity dock → Progress / Command terminal.",
+    "zh_TW": "v0.2 不寫入日誌檔案，也不收集遙測。搜尋過程可在活動欄 → 進度 / 命令終端查看。"
+  },
+  "更新与版本": {
+    "en": "Updates and version",
+    "zh_TW": "更新與版本"
+  },
+  "部分可用": {
+    "en": "Partially available",
+    "zh_TW": "部分可用"
+  },
+  "GitHub-only": {
+    "en": "GitHub-only",
+    "zh_TW": "僅限 GitHub"
+  },
+  "检查更新源": {
+    "en": "Update source",
+    "zh_TW": "檢查更新來源"
+  },
+  "仅 GitHub Releases；不使用其他更新源": {
+    "en": "GitHub Releases only; no other update sources are used",
+    "zh_TW": "僅 GitHub Releases；不使用其他更新來源"
+  },
+  "WitchFinder v0.2 预览版": {
+    "en": "WitchFinder v0.2 preview",
+    "zh_TW": "WitchFinder v0.2 預覽版"
+  },
+  "配置存储": {
+    "en": "Configuration storage",
+    "zh_TW": "設定儲存"
+  },
+  "仅用本机 QSettings 保存主题、语言与 GPU 预览开关": {
+    "en": "Only the theme, language, and GPU preview switch are saved locally via QSettings",
+    "zh_TW": "僅用本機 QSettings 儲存主題、語言與 GPU 預覽開關"
+  },
+  "本地": {
+    "en": "Local",
+    "zh_TW": "本機"
+  },
+  "检查更新可前往侧栏「检查更新」；更新只访问 GitHub Releases。": {
+    "en": "For updates, use “Check for updates” in the sidebar; updates only access GitHub Releases.",
+    "zh_TW": "檢查更新可前往側欄「檢查更新」；更新僅存取 GitHub Releases。"
+  },
+  "恢复默认设置": {
+    "en": "Restore default settings",
+    "zh_TW": "恢復預設設定"
+  },
+  "不影响当前搜索结果": {
+    "en": "Does not affect current search results",
+    "zh_TW": "不影響當前搜尋結果"
+  },
+  "恢复浅色主题、关闭 GPU 预览并恢复系统语言；不会清空当前搜索结果或中断正在进行的搜索。": {
+    "en": "Restores the light theme, turns off GPU preview, and restores the system language; it will not clear current search results or interrupt a search in progress.",
+    "zh_TW": "恢復淺色主題、關閉 GPU 預覽並恢復系統語言；不會清空當前搜尋結果或中斷正在進行的搜尋。"
+  },
+  "主题 · GPU 预览 · 界面语言": {
+    "en": "Theme · GPU preview · Interface language",
+    "zh_TW": "主題 · GPU 預覽 · 介面語言"
+  },
+  "WitchFinder 命令终端（预览）\n输入 help 查看命令；↑↓ 历史，Tab 补全。\n": {
+    "en": "WitchFinder command terminal (preview)\nType help to see commands; ↑↓ history, Tab completion.\n",
+    "zh_TW": "WitchFinder 命令終端（預覽）\n輸入 help 查看命令；↑↓ 歷史，Tab 補全。\n"
+  },
+  "开始搜索：种子 %1 · Minecraft Java 26.3 · 普通世界 · 区域 −512…511 · 估算 Y ≤ −40": {
+    "en": "Start search: seed %1 · Minecraft Java 26.3 · Normal world · regions −512…511 · estimated Y ≤ −40",
+    "zh_TW": "開始搜尋：種子 %1 · Minecraft Java 26.3 · 普通世界 · 區域 −512…511 · 估算 Y ≤ −40"
+  },
+  "搜索失败：内部错误。": {
+    "en": "Search failed: internal error.",
+    "zh_TW": "搜尋失敗：內部錯誤。"
+  },
+  "正在停止搜索…": {
+    "en": "Stopping the search…",
+    "zh_TW": "正在停止搜尋…"
+  },
+  "进度 %1% · 已扫描 %2 / %3 个区域 · 命中 %4": {
+    "en": "Progress %1% · scanned %2 / %3 regions · hits %4",
+    "zh_TW": "進度 %1% · 已掃描 %2 / %3 個區域 · 命中 %4"
+  },
+  "搜索已停止 · 已扫描 %1 / %2 个区域 · 保留 %3 条结果 · 用时 %4 s": {
+    "en": "Search stopped · scanned %1 / %2 regions · results kept: %3 · time %4 s",
+    "zh_TW": "搜尋已停止 · 已掃描 %1 / %2 個區域 · 保留 %3 條結果 · 用時 %4 s"
+  },
+  "搜索完成 · 命中 %1 条 · 用时 %2 s": {
+    "en": "Search complete · hits %1 · time %2 s",
+    "zh_TW": "搜尋完成 · 命中 %1 條 · 用時 %2 s"
+  },
+  "可用命令：help · status · version · seed <值> · start · cancel · clear · theme <light|dark> · language <zh_CN|zh_TW|en>\n命令终端目前为界面预览，以上基础命令可用。": {
+    "en": "Available commands: help · status · version · seed <value> · start · cancel · clear · theme <light|dark> · language <zh_CN|zh_TW|en>\nThe command terminal is currently a UI preview; the basic commands above are available.",
+    "zh_TW": "可用命令：help · status · version · seed <值> · start · cancel · clear · theme <light|dark> · language <zh_CN|zh_TW|en>\n命令終端目前為介面預覽，以上基礎命令可用。"
+  },
+  "正在搜索… %1% · 已扫描 %2 / %3 · 命中 %4": {
+    "en": "Searching… %1% · scanned %2 / %3 · hits %4",
+    "zh_TW": "正在搜尋… %1% · 已掃描 %2 / %3 · 命中 %4"
+  },
+  "已完成": {
+    "en": "Completed",
+    "zh_TW": "已完成"
+  },
+  "阶段：%1 · 结果 %2 条 · 用时 %3 s": {
+    "en": "Phase: %1 · results: %2 · time %3 s",
+    "zh_TW": "階段：%1 · 結果 %2 條 · 用時 %3 s"
+  },
+  "用法：seed <世界种子>": {
+    "en": "Usage: seed <world seed>",
+    "zh_TW": "用法：seed <世界種子>"
+  },
+  "世界种子已设为 %1。": {
+    "en": "World seed set to %1.",
+    "zh_TW": "世界種子已設為 %1。"
+  },
+  "正在搜索中，请稍候。": {
+    "en": "A search is running; please wait.",
+    "zh_TW": "正在搜尋中，請稍候。"
+  },
+  "无法开始：当前为基岩版界面预览（搜索仅支持 Java）。": {
+    "en": "Cannot start: the Bedrock UI preview is active (search only supports Java).",
+    "zh_TW": "無法開始：當前為基岩版介面預覽（搜尋僅支援 Java）。"
+  },
+  "无法开始：农场规划尚未接入。": {
+    "en": "Cannot start: farm planning is not integrated yet.",
+    "zh_TW": "無法開始：農場規劃尚未接入。"
+  },
+  "无法开始：请先填写有效的世界种子。": {
+    "en": "Cannot start: enter a valid world seed first.",
+    "zh_TW": "無法開始：請先填寫有效的世界種子。"
+  },
+  "已开始搜索。": {
+    "en": "Search started.",
+    "zh_TW": "已開始搜尋。"
+  },
+  "当前没有正在运行的搜索。": {
+    "en": "No search is currently running.",
+    "zh_TW": "當前沒有正在執行的搜尋。"
+  },
+  "已请求停止搜索。": {
+    "en": "Search stop requested.",
+    "zh_TW": "已要求停止搜尋。"
+  },
+  "搜索进行中，暂不能清空结果。": {
+    "en": "A search is running; results cannot be cleared yet.",
+    "zh_TW": "搜尋進行中，暫不能清空結果。"
+  },
+  "主题已切换为深色。": {
+    "en": "Theme switched to dark.",
+    "zh_TW": "主題已切換為深色。"
+  },
+  "主题已切换为浅色。": {
+    "en": "Theme switched to light.",
+    "zh_TW": "主題已切換為淺色。"
+  },
+  "用法：theme <light|dark>": {
+    "en": "Usage: theme <light|dark>",
+    "zh_TW": "用法：theme <light|dark>"
+  },
+  "用法：language <zh_CN|zh_TW|en>": {
+    "en": "Usage: language <zh_CN|zh_TW|en>",
+    "zh_TW": "用法：language <zh_CN|zh_TW|en>"
+  },
+  "界面语言已切换为 %1。": {
+    "en": "Interface language switched to %1.",
+    "zh_TW": "介面語言已切換為 %1。"
+  },
+  "无法加载语言文件：%1": {
+    "en": "Could not load language file: %1",
+    "zh_TW": "無法載入語言檔案：%1"
+  },
+  "未知命令：%1。输入 help 查看命令。": {
+    "en": "Unknown command: %1. Type help to see available commands.",
+    "zh_TW": "未知命令：%1。輸入 help 查看命令。"
+  }
+}

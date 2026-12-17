@@ -1,163 +1,1895 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" language="en" sourcelanguage="en">
+<TS version="2.1" language="en" sourcelanguage="zh_CN">
   <context>
-    <name>Lywh</name>
+    <name>WitchFinder</name>
     <message>
-      <source>app.windowTitle</source>
+      <source>搜索</source>
+      <translation>Search</translation>
+    </message>
+    <message>
+      <source>种子列表</source>
+      <translation>Seed list</translation>
+    </message>
+    <message>
+      <source>设置</source>
+      <translation>Settings</translation>
+    </message>
+    <message>
+      <source>正在停止</source>
+      <translation>Stopping</translation>
+    </message>
+    <message>
+      <source>正在搜索</source>
+      <translation>Searching</translation>
+    </message>
+    <message>
+      <source>完成</source>
+      <translation>Done</translation>
+    </message>
+    <message>
+      <source> 个结果</source>
+      <translation> result(s)</translation>
+    </message>
+    <message>
+      <source>失败</source>
+      <translation>Failed</translation>
+    </message>
+    <message>
+      <source>已停止</source>
+      <translation>Stopped</translation>
+    </message>
+    <message>
+      <source>就绪</source>
+      <translation>Ready</translation>
+    </message>
+    <message>
+      <source>低 Y 女巫小屋查找器</source>
       <translation>Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>app.title</source>
+      <source>工作区</source>
+      <translation>Workspace</translation>
+    </message>
+    <message>
+      <source>搜索工作台</source>
+      <translation>Search workbench</translation>
+    </message>
+    <message>
+      <source>预览</source>
+      <translation>Preview</translation>
+    </message>
+    <message>
+      <source>帮助与教程</source>
+      <translation>Help and tutorials</translation>
+    </message>
+    <message>
+      <source>GPU 状态</source>
+      <translation>GPU status</translation>
+    </message>
+    <message>
+      <source>关于 WitchFinder</source>
+      <translation>About WitchFinder</translation>
+    </message>
+    <message>
+      <source>检查更新</source>
+      <translation>Check for updates</translation>
+    </message>
+    <message>
+      <source>切换浅色主题</source>
+      <translation>Switch to light theme</translation>
+    </message>
+    <message>
+      <source>切换深色主题</source>
+      <translation>Switch to dark theme</translation>
+    </message>
+    <message>
+      <source>工作台</source>
+      <translation>Workbench</translation>
+    </message>
+    <message>
+      <source>正在停止…</source>
+      <translation>Stopping…</translation>
+    </message>
+    <message>
+      <source>活动与日志（Ctrl+`）</source>
+      <translation>Activity &amp; Logs (Ctrl+`)</translation>
+    </message>
+    <message>
+      <source>全屏切换（F11）</source>
+      <translation>Toggle fullscreen (F11)</translation>
+    </message>
+    <message>
+      <source>活动</source>
+      <translation>Activity</translation>
+    </message>
+    <message>
+      <source>低 Y 女巫小屋查找器 · 离线桌面工具</source>
+      <translation>Low-Y Witch Hut Finder · Offline desktop tool</translation>
+    </message>
+    <message>
+      <source>打开 GitHub 仓库</source>
+      <translation>Open GitHub repository</translation>
+    </message>
+    <message>
+      <source>低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder</source>
       <translation>Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>app.subtitle</source>
-      <translation>Minecraft Java 26.3 · Normal world · v0.1 approximate mode</translation>
+      <source>面向 Minecraft Java 版的离线桌面工具：在固定范围内筛选估算 Y 较低的女巫小屋候选，查看坐标并一键复制 /tp 命令。当前 v0.2 为预览版：估算 Y 是近似值，不是官方精确生成结果。</source>
+      <translation>An offline desktop tool for Minecraft Java: screen witch hut candidates with lower estimated Y within a fixed range, view their coordinates, and copy the /tp command with one click. The current v0.2 is a preview: estimated Y is an approximation, not the official exact generation result.</translation>
     </message>
     <message>
-      <source>language.label</source>
-      <translation>Language</translation>
+      <source>版本</source>
+      <translation>Version</translation>
     </message>
     <message>
-      <source>language.zh_CN</source>
-      <translation>简体中文</translation>
+      <source>（预览版）</source>
+      <translation> (preview)</translation>
     </message>
     <message>
-      <source>language.zh_TW</source>
-      <translation>繁體中文</translation>
+      <source>项目许可</source>
+      <translation>Project license</translation>
     </message>
     <message>
-      <source>language.en</source>
-      <translation>English</translation>
+      <source>算法参考</source>
+      <translation>Algorithm reference</translation>
     </message>
     <message>
-      <source>seed.label</source>
-      <translation>World seed</translation>
+      <source>cubiomes（MIT，独立移植；不包含 Mojang 代码）</source>
+      <translation>cubiomes (MIT, independent port; no Mojang code)</translation>
     </message>
     <message>
-      <source>seed.placeholder</source>
-      <translation>Enter a seed, e.g. -143551518615525778</translation>
+      <source>界面来源</source>
+      <translation>Interface source</translation>
     </message>
     <message>
-      <source>button.start</source>
-      <translation>Start search</translation>
+      <source>改编自同一作者的 SlimeFinder QML 界面（紫色女巫主题）</source>
+      <translation>Adapted from the same author's SlimeFinder QML interface (purple witch theme)</translation>
     </message>
     <message>
-      <source>button.stop</source>
-      <translation>Stop</translation>
+      <source>项目仓库</source>
+      <translation>Project repository</translation>
     </message>
     <message>
-      <source>scope.summary</source>
-      <translation>Scope: regions X/Z %1 … %2 (512×512 blocks each) · keep candidates with estimated Y ≤ %3</translation>
+      <source>致谢：cubiomes（Cubitect，MIT）；SlimeFinder 界面与图标（同一作者）。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。</source>
+      <translation>Credits: cubiomes (Cubitect, MIT); SlimeFinder UI and icons (same author). This tool is not affiliated with Mojang / Microsoft; Minecraft is a trademark of Mojang Studios. Checking for updates only accesses GitHub Releases; all other features run offline.</translation>
     </message>
     <message>
-      <source>results.header.index</source>
-      <translation>#</translation>
+      <source>进度</source>
+      <translation>Progress</translation>
     </message>
     <message>
-      <source>results.header.y</source>
+      <source>反馈</source>
+      <translation>Feedback</translation>
+    </message>
+    <message>
+      <source>日志</source>
+      <translation>Logs</translation>
+    </message>
+    <message>
+      <source>命令终端</source>
+      <translation>Command terminal</translation>
+    </message>
+    <message>
+      <source>收起（Ctrl+`）</source>
+      <translation>Collapse (Ctrl+`)</translation>
+    </message>
+    <message>
+      <source>已扫描</source>
+      <translation>Scanned</translation>
+    </message>
+    <message>
+      <source>搜索开始后，这里会显示累积进度。</source>
+      <translation>Cumulative progress will appear here once the search starts.</translation>
+    </message>
+    <message>
+      <source>暂无反馈。
+
+反馈面板规划中：后续会在这里汇总失败原因、重试建议与可读的诊断信息。</source>
+      <translation>No feedback yet.
+
+The feedback panel is planned: failure reasons, retry suggestions, and readable diagnostics will be summarized here in a future version.</translation>
+    </message>
+    <message>
+      <source>日志未启用。可在「设置 → 日志」中启用（规划中）。</source>
+      <translation>Logging is off. You can enable it in “Settings → Logs” (planned).</translation>
+    </message>
+    <message>
+      <source>Tab 补全 · Enter 执行 · ↑↓ 历史</source>
+      <translation>Tab to complete · Enter to run · ↑↓ history</translation>
+    </message>
+    <message>
+      <source>关闭（Esc）</source>
+      <translation>Close (Esc)</translation>
+    </message>
+    <message>
+      <source>关闭</source>
+      <translation>Close</translation>
+    </message>
+    <message>
+      <source>GPU 与硬件加速</source>
+      <translation>GPU and hardware acceleration</translation>
+    </message>
+    <message>
+      <source>CPU 搜索已可用 · OpenCL / GPU 加速仍在评估中</source>
+      <translation>CPU search is available · OpenCL / GPU acceleration is still under evaluation</translation>
+    </message>
+    <message>
+      <source>OpenCL / GPU 加速 · 评估中 · 搜索当前始终使用 CPU</source>
+      <translation>OpenCL / GPU acceleration · Evaluating · Search always uses CPU for now</translation>
+    </message>
+    <message>
+      <source>当前搜索后端</source>
+      <translation>Current search backend</translation>
+    </message>
+    <message>
+      <source>使用中</source>
+      <translation>In use</translation>
+    </message>
+    <message>
+      <source>OpenCL / GPU 加速</source>
+      <translation>OpenCL / GPU acceleration</translation>
+    </message>
+    <message>
+      <source>可用</source>
+      <translation>Available</translation>
+    </message>
+    <message>
+      <source>未接入</source>
+      <translation>Not integrated</translation>
+    </message>
+    <message>
+      <source>评估中</source>
+      <translation>Evaluating</translation>
+    </message>
+    <message>
+      <source>GPU 预览开关</source>
+      <translation>GPU preview switch</translation>
+    </message>
+    <message>
+      <source>仅保存界面预览状态；搜索始终使用 CPU，不会改变结果或速度</source>
+      <translation>Only saves the UI preview state; search always uses CPU, so results and speed are unaffected</translation>
+    </message>
+    <message>
+      <source>v0.2 使用 CPU 多线程搜索；OpenCL 后端尚未移植，GPU 开关不会启用任何 GPU 计算。待准确性里程碑完成后再评估 GPU 加速。</source>
+      <translation>v0.2 uses multi-threaded CPU search; the OpenCL backend has not been ported yet, so the GPU switch does not enable any GPU compute. GPU acceleration will be evaluated after the accuracy milestone is complete.</translation>
+    </message>
+    <message>
+      <source>逻辑核心</source>
+      <translation>Logical cores</translation>
+    </message>
+    <message>
+      <source>搜索线程</source>
+      <translation>Search threads</translation>
+    </message>
+    <message>
+      <source>CPU 占用</source>
+      <translation>CPU usage</translation>
+    </message>
+    <message>
+      <source>GPU 占用</source>
+      <translation>GPU usage</translation>
+    </message>
+    <message>
+      <source>内存占用</source>
+      <translation>Memory usage</translation>
+    </message>
+    <message>
+      <source>搜索状态</source>
+      <translation>Search status</translation>
+    </message>
+    <message>
+      <source>运行中</source>
+      <translation>Running</translation>
+    </message>
+    <message>
+      <source>空闲</source>
+      <translation>Idle</translation>
+    </message>
+    <message>
+      <source>规划路线</source>
+      <translation>Roadmap</translation>
+    </message>
+    <message>
+      <source>OpenCL 设备探测与能力评估 → 搜索内核移植 → 与 CPU 结果逐位对拍 → 提供可切换的 GPU 后端。</source>
+      <translation>OpenCL device probing and capability assessment → search kernel port → bit-for-bit comparison with CPU results → switchable GPU backend.</translation>
+    </message>
+    <message>
+      <source>在接入并验证之前，界面会一直标注「评估中 / 预览」；硬件面板与 GPU 状态页仅展示当前状态。</source>
+      <translation>Until integrated and validated, the UI will keep showing “Evaluating / Preview”; the hardware panel and GPU status page only show the current state.</translation>
+    </message>
+    <message>
+      <source>CPU 计算中</source>
+      <translation>Computing on CPU</translation>
+    </message>
+    <message>
+      <source>GPU 预览 · 评估中</source>
+      <translation>GPU preview · Evaluating</translation>
+    </message>
+    <message>
+      <source>CPU 模式</source>
+      <translation>CPU mode</translation>
+    </message>
+    <message>
+      <source>搜索使用 CPU · GPU 尚未接入</source>
+      <translation>Search uses CPU · GPU not integrated yet</translation>
+    </message>
+    <message>
+      <source>OpenCL 尚未接入 · 仅界面预览</source>
+      <translation>OpenCL not integrated yet · UI preview only</translation>
+    </message>
+    <message>
+      <source>使用 CPU 搜索 · 空闲</source>
+      <translation>CPU search · idle</translation>
+    </message>
+    <message>
+      <source>搜索中 · 模式已锁定为 CPU</source>
+      <translation>Searching · Mode locked to CPU</translation>
+    </message>
+    <message>
+      <source>点击开关预览 GPU 状态</source>
+      <translation>Click the switch to preview GPU status</translation>
+    </message>
+    <message>
+      <source>帮助与快速开始</source>
+      <translation>Help and quick start</translation>
+    </message>
+    <message>
+      <source>第一次使用 WitchFinder？三步找到低 Y 女巫小屋候选</source>
+      <translation>First time using WitchFinder? Find low-Y witch hut candidates in three steps</translation>
+    </message>
+    <message>
+      <source>Esc / 点击遮罩关闭</source>
+      <translation>Esc / click overlay to close</translation>
+    </message>
+    <message>
+      <source>快速开始</source>
+      <translation>Quick start</translation>
+    </message>
+    <message>
+      <source>① 在「搜索工作台」填写世界种子（例如 -143551518615525778），然后点击「开始搜索」。</source>
+      <translation>① Enter the world seed in “Search workbench” (e.g. -143551518615525778), then click “Start search”.</translation>
+    </message>
+    <message>
+      <source>② 等待进度到 100%；运行中可以点击「取消」，已经找到的结果会保留。</source>
+      <translation>② Wait for progress to reach 100%; you can click “Cancel” while it runs, and results already found will be kept.</translation>
+    </message>
+    <message>
+      <source>③ 在「结果」中点击任意一行即可复制 /tp 命令；选中行后，地图会高亮对应的命中点。</source>
+      <translation>③ Click any row in “Results” to copy the /tp command; selecting a row highlights the matching hit on the map.</translation>
+    </message>
+    <message>
+      <source>当前版本（v0.2）提供什么</source>
+      <translation>What the current version (v0.2) offers</translation>
+    </message>
+    <message>
+      <source>Minecraft Java 26.3 · 普通世界；搜索范围固定为区域 −512…511（1,048,576 个区域，约 ±262,144 方块）。</source>
+      <translation>Minecraft Java 26.3 · Normal world; the search range is fixed to regions −512…511 (1,048,576 regions, approx. ±262,144 blocks).</translation>
+    </message>
+    <message>
+      <source>仅保留估算 Y ≤ −40 的候选，并按「估算 Y 升序 → X 升序 → Z 升序」排列。</source>
+      <translation>Only candidates with estimated Y ≤ −40 are kept and sorted by “estimated Y ascending → X ascending → Z ascending”.</translation>
+    </message>
+    <message>
+      <source>基岩版、种子列表、农场规划、真实生成验证与 OpenCL 加速目前都是预览/规划中，不会产生结果。</source>
+      <translation>Bedrock, the seed list, farm planning, real generation verification, and OpenCL acceleration are all preview/planned for now and will not produce results.</translation>
+    </message>
+    <message>
+      <source>结果可信度</source>
+      <translation>Result reliability</translation>
+    </message>
+    <message>
+      <source>估算 Y 是按实际朝向的 7×9 或 9×7 footprint，在 cubiomes 等效 26.3 地形噪声下取地表高度并平均（整数截断）。它不是游戏内精确高度，也不含雕刻层、含水层与真实结构生成。</source>
+      <translation>Estimated Y takes the surface height over the 7×9 or 9×7 footprint for the actual orientation under cubiomes-equivalent 26.3 terrain noise and averages it (integer truncation). It is not the exact in-game height, and it does not include carvers, aquifers, or real structure generation.</translation>
+    </message>
+    <message>
+      <source>11 个参考点中 8 个完全一致、10 个误差 ≤1 格、11 个误差 ≤10 格；第 11 点偏差 −9 格。已知种子 -143551518615525778 的估算 Y 为 −55，公开参考约 −54。</source>
+      <translation>Of 11 reference points, 8 match exactly, 10 are within ≤1 block, and 11 are within ≤10 blocks; point 11 deviates by −9 blocks. Known seed -143551518615525778 has estimated Y of −55, versus a public reference of about −54.</translation>
+    </message>
+    <message>
+      <source>结果仅用于筛选候选，不保证进游戏一定生成；建议进游戏确认。</source>
+      <translation>Results are for candidate screening only and do not guarantee in-game generation; verify in-game.</translation>
+    </message>
+    <message>
+      <source>离线与隐私</source>
+      <translation>Offline and privacy</translation>
+    </message>
+    <message>
+      <source>不收集遥测、不联网搜索。只有当你点击「检查更新」时才会访问 GitHub Releases。</source>
+      <translation>No telemetry is collected and no network search is performed. GitHub Releases is accessed only when you click “Check for updates”.</translation>
+    </message>
+    <message>
+      <source>更完整的公式与误差说明见「低 Y 筛选 → 条件说明」；快捷键：F11 全屏、Ctrl+` 活动栏、Esc 关闭弹层。</source>
+      <translation>For the full formula and error notes, see “Low-Y filter → Condition details”. Shortcuts: F11 fullscreen, Ctrl+` activity dock, Esc close overlays.</translation>
+    </message>
+    <message>
+      <source>低 Y 条件说明</source>
+      <translation>Low-Y condition details</translation>
+    </message>
+    <message>
+      <source>v0.2 的全部筛选条件与「估算 Y」的含义</source>
+      <translation>All v0.2 filter conditions and what “estimated Y” means</translation>
+    </message>
+    <message>
+      <source>估算结果仅供筛选参考，请进游戏确认</source>
+      <translation>Estimates are for screening only; verify in-game</translation>
+    </message>
+    <message>
+      <source>当前门槛</source>
+      <translation>Current threshold</translation>
+    </message>
+    <message>
+      <source>估算 Y ≤ </source>
+      <translation>Estimated Y ≤ </translation>
+    </message>
+    <message>
+      <source>固定条件</source>
+      <translation>Fixed condition</translation>
+    </message>
+    <message>
+      <source>当前公式（近似）</source>
+      <translation>Current formula (approximate)</translation>
+    </message>
+    <message>
+      <source>先用 cubiomes 26.3 等效算法求每个区域的女巫小屋候选原点，并检查群系是否为沼泽（群系门）。</source>
+      <translation>First, use the cubiomes-equivalent 26.3 algorithm to find the witch hut candidate origin for each region, and check whether the biome is swamp (biome gate).</translation>
+    </message>
+    <message>
+      <source>按朝向取 footprint：南 / 北 → 7×9，东 / 西 → 9×7（X×Z，共 63 列）。</source>
+      <translation>Take the footprint by orientation: south / north → 7×9, east / west → 9×7 (X×Z, 63 columns total).</translation>
+    </message>
+    <message>
+      <source>对 footprint 的 63 列取 cubiomes 等效 26.3 地形噪声的地表高度，求和后整数除以 63（向零取整），得到「估算 Y」。</source>
+      <translation>Sample the surface height for all 63 footprint columns from cubiomes-equivalent 26.3 terrain noise, sum them, then integer-divide by 63 (truncating toward zero) to get “estimated Y”.</translation>
+    </message>
+    <message>
+      <source>只保留估算 Y ≤ −40 的候选，并按估算 Y 升序、再按 X 与 Z 升序输出。</source>
+      <translation>Keep only candidates with estimated Y ≤ −40, and output them by estimated Y ascending, then X and Z ascending.</translation>
+    </message>
+    <message>
+      <source>不包含什么</source>
+      <translation>What is not included</translation>
+    </message>
+    <message>
+      <source>不含雕刻层（carver）、含水层（aquifer）、真实结构 piece 生成与碰撞；因此它不是官方精确结构高度，也不是玩家站立脚底 Y。</source>
+      <translation>Does not include carvers, aquifers, real structure piece generation, or collision; therefore it is not the official exact structure height, nor the player's standing foot Y.</translation>
+    </message>
+    <message>
+      <source>不保证候选在游戏中一定生成，也不保证找到所有可能的小屋。请把它当作候选筛选工具，并进游戏确认。</source>
+      <translation>Candidates are not guaranteed to generate in-game, and not all possible huts are guaranteed to be found. Treat this as a candidate screening tool and verify in-game.</translation>
+    </message>
+    <message>
+      <source>误差实测（11 个参考点）</source>
+      <translation>Measured error (11 reference points)</translation>
+    </message>
+    <message>
+      <source>8/11 完全一致 · 10/11 误差 ≤1 格 · 11/11 误差 ≤10 格；平均绝对偏差 1.0 格，最大偏差为第 11 点的 −9 格。</source>
+      <translation>8/11 exact · 10/11 within ≤1 block · 11/11 within ≤10 blocks; mean absolute deviation 1.0 block, largest deviation −9 blocks at point 11.</translation>
+    </message>
+    <message>
+      <source>已知种子 -143551518615525778 的 (15008, -2784)：估算 Y −55，公开参考约 −54（偏差 −1）。</source>
+      <translation>Known seed -143551518615525778 at (15008, -2784): estimated Y −55, public reference about −54 (deviation −1).</translation>
+    </message>
+    <message>
+      <source>11 个参考点分布在全图；当前固定范围约 ±262,144 格，只覆盖其中的第 2 点。</source>
+      <translation>The 11 reference points span the full map; the current fixed range of about ±262,144 blocks covers only point 2.</translation>
+    </message>
+    <message>
+      <source>规划中（当前不参与筛选）</source>
+      <translation>Planned (not currently used for filtering)</translation>
+    </message>
+    <message>
+      <source>真实生成验证（官方 26.3 oracle）：规划中，结果表中的「验证」目前只标记为「估算」。</source>
+      <translation>Real generation verification (official 26.3 oracle): planned; the “Verify” column in the results table currently shows only “Estimated”.</translation>
+    </message>
+    <message>
+      <source>可建农场评分、覆盖率与 AFK 挂机点：规划中，结果表中的「农场」列目前显示为「—」。</source>
+      <translation>Farm feasibility score, coverage, and AFK spots: planned; the “Farm” column in the results table currently shows “—”.</translation>
+    </message>
+    <message>
+      <source>估算 Y</source>
       <translation>Estimated Y</translation>
     </message>
     <message>
-      <source>results.header.x</source>
-      <translation>X</translation>
+      <source>区域</source>
+      <translation>Region</translation>
     </message>
     <message>
-      <source>results.header.z</source>
-      <translation>Z</translation>
+      <source>缩放</source>
+      <translation>Zoom</translation>
     </message>
     <message>
-      <source>results.header.tp</source>
-      <translation>/tp command</translation>
+      <source>农场规划模式 · 不显示低 Y 命中</source>
+      <translation>Farm planning mode · Low-Y hits are not shown</translation>
     </message>
     <message>
-      <source>results.title</source>
+      <source>正在扫描…</source>
+      <translation>Scanning…</translation>
+    </message>
+    <message>
+      <source>开始搜索后，命中点会显示在这里</source>
+      <translation>Hits will appear here after you start a search</translation>
+    </message>
+    <message>
+      <source>请先填写世界种子，再显示地图</source>
+      <translation>Enter the world seed first to show the map</translation>
+    </message>
+    <message>
+      <source>地图会显示固定搜索范围、区域网格与命中的小屋候选；填写种子后即可预览。</source>
+      <translation>The map shows the fixed search range, region grid, and matching hut candidates; enter a seed to preview.</translation>
+    </message>
+    <message>
+      <source>聚焦命中</source>
+      <translation>Focus hits</translation>
+    </message>
+    <message>
+      <source>放大</source>
+      <translation>Zoom in</translation>
+    </message>
+    <message>
+      <source>缩小</source>
+      <translation>Zoom out</translation>
+    </message>
+    <message>
+      <source>更多选项</source>
+      <translation>More options</translation>
+    </message>
+    <message>
+      <source>更多版本、世界类型与精度设置（规划中）</source>
+      <translation>More versions, world types, and precision settings (planned)</translation>
+    </message>
+    <message>
+      <source>当前实际搜索：Java 26.3 · 普通世界 · 区域 −512…511 · 估算 Y ≤ −40</source>
+      <translation>Current search: Java 26.3 · Normal world · regions −512…511 · estimated Y ≤ −40</translation>
+    </message>
+    <message>
+      <source>以下选项在当前版本固定或尚未接入，修改它们不会改变实际搜索行为。</source>
+      <translation>The following options are fixed or not yet integrated in this version; changing them will not affect actual search behavior.</translation>
+    </message>
+    <message>
+      <source>游戏版本</source>
+      <translation>Game version</translation>
+    </message>
+    <message>
+      <source>仅支持 Java 26.3；1.18.x / 1.19.x–26.2 等更多版本规划中</source>
+      <translation>Java 26.3 only; more versions such as 1.18.x / 1.19.x–26.2 are planned</translation>
+    </message>
+    <message>
+      <source>世界类型</source>
+      <translation>World type</translation>
+    </message>
+    <message>
+      <source>普通世界</source>
+      <translation>Normal world</translation>
+    </message>
+    <message>
+      <source>巨型生物群系、单一沼泽群系规划中</source>
+      <translation>Large biomes and single-swamp-biome worlds are planned</translation>
+    </message>
+    <message>
+      <source>精度模式</source>
+      <translation>Precision mode</translation>
+    </message>
+    <message>
+      <source>地形估算</source>
+      <translation>Terrain estimate</translation>
+    </message>
+    <message>
+      <source>真实生成精确验证规划中；当前全部结果为估算</source>
+      <translation>Exact real generation verification is planned; all current results are estimates</translation>
+    </message>
+    <message>
+      <source>线程数</source>
+      <translation>Threads</translation>
+    </message>
+    <message>
+      <source> 线程（自动）</source>
+      <translation> threads (auto)</translation>
+    </message>
+    <message>
+      <source>逻辑核心 </source>
+      <translation>Logical cores </translation>
+    </message>
+    <message>
+      <source>；自定义线程数规划中</source>
+      <translation>; custom thread count is planned</translation>
+    </message>
+    <message>
+      <source>范围预设</source>
+      <translation>Range preset</translation>
+    </message>
+    <message>
+      <source>区域 −512…511</source>
+      <translation>Regions −512…511</translation>
+    </message>
+    <message>
+      <source>附近 / 局部 / 全局 / 世界预设规划中；v0.2 固定为当前范围</source>
+      <translation>Nearby / Local / Global / World presets are planned; v0.2 is fixed to the current range</translation>
+    </message>
+    <message>
+      <source>最大结果数</source>
+      <translation>Max results</translation>
+    </message>
+    <message>
+      <source>全部</source>
+      <translation>All</translation>
+    </message>
+    <message>
+      <source>限制返回数量规划中</source>
+      <translation>Limiting the number of returned results is planned</translation>
+    </message>
+    <message>
+      <source>平台</source>
+      <translation>Platform</translation>
+    </message>
+    <message>
+      <source>基岩版搜索将在后续版本接入（界面预览）</source>
+      <translation>Bedrock search will be added in a later version (UI preview)</translation>
+    </message>
+    <message>
+      <source>规划中</source>
+      <translation>Planned</translation>
+    </message>
+    <message>
+      <source>仅从 GitHub Releases 获取更新</source>
+      <translation>Updates come only from GitHub Releases</translation>
+    </message>
+    <message>
+      <source>正在检查…</source>
+      <translation>Checking…</translation>
+    </message>
+    <message>
+      <source>仅 GitHub Releases · 无其他更新源</source>
+      <translation>GitHub Releases only · no other update sources</translation>
+    </message>
+    <message>
+      <source>正在检查更新…</source>
+      <translation>Checking for updates…</translation>
+    </message>
+    <message>
+      <source>已是最新版本</source>
+      <translation>Already up to date</translation>
+    </message>
+    <message>
+      <source>发现新版本 v</source>
+      <translation>New version v</translation>
+    </message>
+    <message>
+      <source>GitHub 上暂无 Release</source>
+      <translation>No Release on GitHub yet</translation>
+    </message>
+    <message>
+      <source>检查失败</source>
+      <translation>Check failed</translation>
+    </message>
+    <message>
+      <source>尚未检查更新</source>
+      <translation>Not checked for updates yet</translation>
+    </message>
+    <message>
+      <source>正在访问 GitHub Releases（api.github.com），请稍候。</source>
+      <translation>Accessing GitHub Releases (api.github.com), please wait.</translation>
+    </message>
+    <message>
+      <source>当前版本 v</source>
+      <translation>Current version v</translation>
+    </message>
+    <message>
+      <source> 已是最新发布。</source>
+      <translation> is the latest release.</translation>
+    </message>
+    <message>
+      <source>可前往 GitHub Releases 查看更新说明并下载新版本。</source>
+      <translation>Visit GitHub Releases to view release notes and download the new version.</translation>
+    </message>
+    <message>
+      <source>仓库尚未发布 Release，暂时没有可下载的新版本。</source>
+      <translation>The repository has not published a Release yet, so there is no new version to download.</translation>
+    </message>
+    <message>
+      <source>无法访问 GitHub，请检查网络后重试。</source>
+      <translation>Could not reach GitHub; check your network connection and try again.</translation>
+    </message>
+    <message>
+      <source>点击「检查更新」访问 GitHub Releases 获取最新版本信息。</source>
+      <translation>Click “Check for updates” to access GitHub Releases for the latest version information.</translation>
+    </message>
+    <message>
+      <source>当前版本</source>
+      <translation>Current version</translation>
+    </message>
+    <message>
+      <source>已安装</source>
+      <translation>Installed</translation>
+    </message>
+    <message>
+      <source>最新版本：v</source>
+      <translation>Latest version: v</translation>
+    </message>
+    <message>
+      <source>打开发布页</source>
+      <translation>Open release page</translation>
+    </message>
+    <message>
+      <source>查看新版本</source>
+      <translation>View new version</translation>
+    </message>
+    <message>
+      <source>更新来源仅限 GitHub Releases（api.github.com / github.com）。检查更新会联网访问 GitHub；不发送任何个人信息，也不使用其他更新服务器。</source>
+      <translation>Update sources are limited to GitHub Releases (api.github.com / github.com). Checking for updates accesses GitHub over the network; no personal information is sent, and no other update servers are used.</translation>
+    </message>
+    <message>
+      <source>验证候选</source>
+      <translation>Verify candidate</translation>
+    </message>
+    <message>
+      <source>真实生成验证 · 规划中</source>
+      <translation>Real generation verification · Planned</translation>
+    </message>
+    <message>
+      <source>开始验证（规划中）</source>
+      <translation>Start verification (planned)</translation>
+    </message>
+    <message>
+      <source>真实生成验证将在准确性里程碑接入</source>
+      <translation>Real generation verification will be added at the accuracy milestone</translation>
+    </message>
+    <message>
+      <source>已选候选 #</source>
+      <translation>Selected candidate #</translation>
+    </message>
+    <message>
+      <source> · 估算 Y </source>
+      <translation> · estimated Y </translation>
+    </message>
+    <message>
+      <source>（来自结果列表，尚未真实验证）</source>
+      <translation> (from the results list, not yet verified in-game)</translation>
+    </message>
+    <message>
+      <source>尚未选择候选：请先在结果列表中选择一行，再打开验证。</source>
+      <translation>No candidate selected: select a row in the results list first, then open verification.</translation>
+    </message>
+    <message>
+      <source>待验证</source>
+      <translation>Pending verification</translation>
+    </message>
+    <message>
+      <source>世界种子</source>
+      <translation>World seed</translation>
+    </message>
+    <message>
+      <source>例如 -143551518615525778</source>
+      <translation>e.g. -143551518615525778</translation>
+    </message>
+    <message>
+      <source>验证尚未接入（规划中）</source>
+      <translation>Verification is not integrated yet (planned)</translation>
+    </message>
+    <message>
+      <source>v0.2 只提供估算 Y 与群系门 / 地形估算；官方 26.3 oracle 真实生成验证尚未接入。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。</source>
+      <translation>v0.2 provides only estimated Y and biome gate / terrain estimates; real generation verification with the official 26.3 oracle is not integrated yet. This form is a UI preview only; “Start verification” will not run any computations or change results.</translation>
+    </message>
+    <message>
+      <source>接入后将检查</source>
+      <translation>What will be checked once integrated</translation>
+    </message>
+    <message>
+      <source>候选原点是否属于该区域、群系门是否通过、雕刻与含水层后的真实 footprint 高度，以及结构 piece 是否能实际生成。</source>
+      <translation>Whether the candidate origin belongs to the region, whether the biome gate passes, the real footprint height after carvers and aquifers, and whether the structure pieces can actually generate.</translation>
+    </message>
+    <message>
+      <source>验证结果会与本页的估算 Y 并列展示；在此之前，结果表中的「验证」列仅表示「估算」。</source>
+      <translation>Verification results will be shown alongside the estimated Y on this page; until then, the “Verify” column in the results table only indicates “Estimated”.</translation>
+    </message>
+    <message>
+      <source>已复制 /tp</source>
+      <translation>Copied /tp</translation>
+    </message>
+    <message>
+      <source>范围预设规划中</source>
+      <translation>Range presets are planned</translation>
+    </message>
+    <message>
+      <source>v0.2 固定为区域 −512…511</source>
+      <translation>v0.2 is fixed to regions −512…511</translation>
+    </message>
+    <message>
+      <source>种子无效：请输入 −2^63 到 2^63−1 之间的整数。</source>
+      <translation>Invalid seed: enter an integer between −2^63 and 2^63−1.</translation>
+    </message>
+    <message>
+      <source>搜索失败：内部错误，请重试或查看活动栏。</source>
+      <translation>Search failed: internal error. Try again or check the activity dock.</translation>
+    </message>
+    <message>
+      <source>界面语言加载失败：已保留当前语言。</source>
+      <translation>Failed to load the interface language; keeping the current language.</translation>
+    </message>
+    <message>
+      <source>出现错误，请重试。</source>
+      <translation>An error occurred; please try again.</translation>
+    </message>
+    <message>
+      <source>缺少必要信息</source>
+      <translation>Missing required info</translation>
+    </message>
+    <message>
+      <source>种子无效</source>
+      <translation>Invalid seed</translation>
+    </message>
+    <message>
+      <source>基岩版暂未接入</source>
+      <translation>Bedrock is not available yet</translation>
+    </message>
+    <message>
+      <source>农场规划暂未接入</source>
+      <translation>Farm planning is not available yet</translation>
+    </message>
+    <message>
+      <source>正在搜索…</source>
+      <translation>Searching…</translation>
+    </message>
+    <message>
+      <source>正在停止搜索，请稍候…</source>
+      <translation>Stopping the search, please wait…</translation>
+    </message>
+    <message>
+      <source>搜索进行中 · 可点击「取消」提前结束并保留已有结果</source>
+      <translation>Search in progress · Click “Cancel” to stop early and keep results found so far</translation>
+    </message>
+    <message>
+      <source>请先填写世界种子</source>
+      <translation>Enter the world seed first</translation>
+    </message>
+    <message>
+      <source>请输入 −2^63 到 2^63−1 之间的整数</source>
+      <translation>Enter an integer between −2^63 and 2^63−1</translation>
+    </message>
+    <message>
+      <source>当前仅支持 Java 26.3</source>
+      <translation>Currently only Java 26.3 is supported</translation>
+    </message>
+    <message>
+      <source>点击「低 Y 查找」可返回</source>
+      <translation>Click “Low-Y search” to go back</translation>
+    </message>
+    <message>
+      <source>搜索完成 · 命中 </source>
+      <translation>Search complete · hits: </translation>
+    </message>
+    <message>
+      <source> 条 · 用时 </source>
+      <translation> · time </translation>
+    </message>
+    <message>
+      <source>已停止 · 保留 </source>
+      <translation>Stopped · kept </translation>
+    </message>
+    <message>
+      <source> 条结果</source>
+      <translation> result(s)</translation>
+    </message>
+    <message>
+      <source>搜索失败 · 请查看错误提示后重试</source>
+      <translation>Search failed · check the error message and try again</translation>
+    </message>
+    <message>
+      <source>就绪 · 将扫描 </source>
+      <translation>Ready · will scan </translation>
+    </message>
+    <message>
+      <source> 个区域 · 约 ±262,144 方块</source>
+      <translation> regions · approx. ±262,144 blocks</translation>
+    </message>
+    <message>
+      <source>正在搜索 </source>
+      <translation>Searching </translation>
+    </message>
+    <message>
+      <source>已扫描 </source>
+      <translation>scanned </translation>
+    </message>
+    <message>
+      <source>农场规划 · 预览</source>
+      <translation>Farm planning · Preview</translation>
+    </message>
+    <message>
+      <source>点击行复制 /tp 命令</source>
+      <translation>Click a row to copy the /tp command</translation>
+    </message>
+    <message>
+      <source>还没有结果</source>
+      <translation>No results yet</translation>
+    </message>
+    <message>
+      <source>基岩版搜索尚未接入（界面预览）</source>
+      <translation>Bedrock search is not integrated yet (UI preview)</translation>
+    </message>
+    <message>
+      <source>没有找到估算 Y ≤ -40 的候选</source>
+      <translation>No candidates found with estimated Y ≤ -40</translation>
+    </message>
+    <message>
+      <source>已停止 · 尚无命中</source>
+      <translation>Stopped · no hits yet</translation>
+    </message>
+    <message>
+      <source>搜索失败</source>
+      <translation>Search failed</translation>
+    </message>
+    <message>
+      <source>农场规划尚未接入</source>
+      <translation>Farm planning is not integrated yet</translation>
+    </message>
+    <message>
+      <source>基岩版搜索尚未接入</source>
+      <translation>Bedrock search is not integrated yet</translation>
+    </message>
+    <message>
+      <source>已停止 · 保留 0 条结果</source>
+      <translation>Stopped · kept 0 results</translation>
+    </message>
+    <message>
+      <source>没有找到估算 Y ≤ </source>
+      <translation>No candidates found with estimated Y ≤ </translation>
+    </message>
+    <message>
+      <source> 的候选。</source>
+      <translation> in this range.</translation>
+    </message>
+    <message>
+      <source>填写种子并开始搜索后，结果会显示在这里。</source>
+      <translation>Enter a seed and start a search; results will appear here.</translation>
+    </message>
+    <message>
+      <source>可建农场评分、覆盖率与 AFK 挂机点规划中；点击左侧「返回低 Y 查找」回到当前可用模式。</source>
+      <translation>Farm feasibility score, coverage, and AFK spots are planned; click “Back to Low-Y search” on the left to return to the currently available mode.</translation>
+    </message>
+    <message>
+      <source>基岩版搜索将在后续版本接入（界面预览）；当前仅支持 Java 26.3。</source>
+      <translation>Bedrock search will be added in a later version (UI preview); currently only Java 26.3 is supported.</translation>
+    </message>
+    <message>
+      <source>正在停止搜索，已找到的结果会保留。</source>
+      <translation>Stopping the search; results already found will be kept.</translation>
+    </message>
+    <message>
+      <source> 个区域 · 完成后一次性显示结果</source>
+      <translation> regions · results appear when finished</translation>
+    </message>
+    <message>
+      <source>搜索过程出现内部错误；请查看左侧错误提示后重试，详情可在活动栏查看。</source>
+      <translation>An internal error occurred during the search; check the error message on the left and try again. Details are available in the activity dock.</translation>
+    </message>
+    <message>
+      <source>已停止 · 当前没有命中的候选；可以重新开始搜索。</source>
+      <translation>Stopped · no matching candidates so far; you can start a new search.</translation>
+    </message>
+    <message>
+      <source>可以尝试更换种子；v0.2 的搜索范围固定为区域 −512…511，暂不支持扩大范围。</source>
+      <translation>Try a different seed; the v0.2 search range is fixed to regions −512…511, and expanding it is not supported yet.</translation>
+    </message>
+    <message>
+      <source>请填写有效的世界种子：−2^63 到 2^63−1 之间的整数。</source>
+      <translation>Enter a valid world seed: an integer from −2^63 to 2^63−1.</translation>
+    </message>
+    <message>
+      <source>填写世界种子后，点击左侧「开始搜索」；也可以先用示例种子 -143551518615525778 体验。</source>
+      <translation>After entering the world seed, click “Start search” on the left; you can also try the sample seed -143551518615525778 first.</translation>
+    </message>
+    <message>
+      <source>点击左侧「开始搜索」，结果会按估算 Y 升序显示。</source>
+      <translation>Click “Start search” on the left; results will be listed by estimated Y ascending.</translation>
+    </message>
+    <message>
+      <source> · 保留 </source>
+      <translation> · kept </translation>
+    </message>
+    <message>
+      <source> · 请查看错误提示后重试</source>
+      <translation> · check the error message and try again</translation>
+    </message>
+    <message>
+      <source>输入世界种子，在固定范围内找出估算高度较低的沼泽女巫小屋候选。</source>
+      <translation>Enter a world seed to find swamp witch hut candidates with lower estimated height within the fixed range.</translation>
+    </message>
+    <message>
+      <source>近似估算</source>
+      <translation>Approximate estimate</translation>
+    </message>
+    <message>
+      <source>建议进游戏确认</source>
+      <translation>Verify in-game</translation>
+    </message>
+    <message>
+      <source>搜索设置</source>
+      <translation>Search settings</translation>
+    </message>
+    <message>
+      <source>基岩版</source>
+      <translation>Bedrock Edition</translation>
+    </message>
+    <message>
+      <source>平台、版本与种子</source>
+      <translation>Platform, version and seed</translation>
+    </message>
+    <message>
+      <source>v0.2 仅支持 Minecraft 26.3；更多版本见「更多选项」</source>
+      <translation>v0.2 supports Minecraft 26.3 only; see “More options” for more versions</translation>
+    </message>
+    <message>
+      <source>填入示例</source>
+      <translation>Use sample</translation>
+    </message>
+    <message>
+      <source>示例种子 -143551518615525778（固定范围内命中 15008, -2784）</source>
+      <translation>Sample seed -143551518615525778 (hit at 15008, -2784 within the fixed range)</translation>
+    </message>
+    <message>
+      <source>填写种子，例如 -143551518615525778</source>
+      <translation>Enter a seed, e.g. -143551518615525778</translation>
+    </message>
+    <message>
+      <source>低 Y 查找</source>
+      <translation>Low-Y search</translation>
+    </message>
+    <message>
+      <source>农场规划</source>
+      <translation>Farm planning</translation>
+    </message>
+    <message>
+      <source>基岩版搜索将在后续版本接入（界面预览）。当前仅 Java 26.3 可以开始搜索。</source>
+      <translation>Bedrock search will be added in a later version (UI preview). Currently only Java 26.3 can start a search.</translation>
+    </message>
+    <message>
+      <source>低 Y 筛选</source>
+      <translation>Low-Y filter</translation>
+    </message>
+    <message>
+      <source>估算 Y 门槛</source>
+      <translation>Estimated Y threshold</translation>
+    </message>
+    <message>
+      <source>越低越稀有</source>
+      <translation>The lower, the rarer</translation>
+    </message>
+    <message>
+      <source>沼泽群系门</source>
+      <translation>Swamp biome gate</translation>
+    </message>
+    <message>
+      <source>footprint 地形估算</source>
+      <translation>Footprint height</translation>
+    </message>
+    <message>
+      <source>真实生成验证</source>
+      <translation>Real generation</translation>
+    </message>
+    <message>
+      <source>可建农场评分</source>
+      <translation>Farm score</translation>
+    </message>
+    <message>
+      <source>已启用</source>
+      <translation>Enabled</translation>
+    </message>
+    <message>
+      <source>条件说明</source>
+      <translation>Condition details</translation>
+    </message>
+    <message>
+      <source>清空结果</source>
+      <translation>Clear results</translation>
+    </message>
+    <message>
+      <source>清空当前结果并重置搜索状态</source>
+      <translation>Clear current results and reset search state</translation>
+    </message>
+    <message>
+      <source>尚未接入</source>
+      <translation>Not integrated yet</translation>
+    </message>
+    <message>
+      <source>规划中的能力：</source>
+      <translation>Planned capabilities:</translation>
+    </message>
+    <message>
+      <source>可建农场评分：评估候选能否改建为高效女巫小屋农场</source>
+      <translation>Farm feasibility score: assesses whether a candidate can be converted into an efficient witch hut farm</translation>
+    </message>
+    <message>
+      <source>覆盖率：农场平台覆盖与刷怪范围估算</source>
+      <translation>Coverage: estimate of farm platform coverage and spawn range</translation>
+    </message>
+    <message>
+      <source>AFK 挂机点：建议的挂机位置与安全距离</source>
+      <translation>AFK spots: suggested AFK positions and safe distances</translation>
+    </message>
+    <message>
+      <source>当前为预览，不会执行农场规划计算，也不会生成任何结果。</source>
+      <translation>This is a preview; no farm planning calculations will run and no results will be generated.</translation>
+    </message>
+    <message>
+      <source>返回低 Y 查找</source>
+      <translation>Back to Low-Y search</translation>
+    </message>
+    <message>
+      <source>搜索范围</source>
+      <translation>Search range</translation>
+    </message>
+    <message>
+      <source>固定</source>
+      <translation>Fixed</translation>
+    </message>
+    <message>
+      <source>v0.2 只读</source>
+      <translation>Read-only in v0.2</translation>
+    </message>
+    <message>
+      <source>区域 X/Z  </source>
+      <translation>Region X/Z  </translation>
+    </message>
+    <message>
+      <source> 个区域 · 约 ±262,144 方块（边长 524,288 格）</source>
+      <translation> regions · approx. ±262,144 blocks (524,288 blocks per side)</translation>
+    </message>
+    <message>
+      <source>附近</source>
+      <translation>Nearby</translation>
+    </message>
+    <message>
+      <source>局部</source>
+      <translation>Local</translation>
+    </message>
+    <message>
+      <source>全局</source>
+      <translation>Global</translation>
+    </message>
+    <message>
+      <source>世界</source>
+      <translation>World</translation>
+    </message>
+    <message>
+      <source>v0.2 范围固定为全局（区域 −512…511）；预设切换规划中</source>
+      <translation>v0.2 range is fixed to global (regions −512…511); switching presets is planned</translation>
+    </message>
+    <message>
+      <source>中心 X</source>
+      <translation>Center X</translation>
+    </message>
+    <message>
+      <source>中心 Z</source>
+      <translation>Center Z</translation>
+    </message>
+    <message>
+      <source>最多找几个</source>
+      <translation>Max results to find</translation>
+    </message>
+    <message>
+      <source>耗时预测</source>
+      <translation>Time estimate</translation>
+    </message>
+    <message>
+      <source>查看耗时预测的占位说明</source>
+      <translation>View placeholder note about time estimates</translation>
+    </message>
+    <message>
+      <source>固定范围 · 只读</source>
+      <translation>Fixed range · Read-only</translation>
+    </message>
+    <message>
+      <source>耗时预测 · 规划中：实际耗时取决于 CPU 与命中密度；v0.2 暂不提供预估，请以搜索中的进度与用时为准。</source>
+      <translation>Time estimate · Planned: actual time depends on CPU and hit density; v0.2 does not provide an estimate yet, so use the progress and elapsed time shown during the search.</translation>
+    </message>
+    <message>
+      <source>v0.2 固定为以原点为中心；自定义矩形与范围预设将在后续版本开放。</source>
+      <translation>v0.2 is fixed to an origin-centered range; custom rectangles and range presets will be available in a later version.</translation>
+    </message>
+    <message>
+      <source>关闭错误提示</source>
+      <translation>Close error message</translation>
+    </message>
+    <message>
+      <source>正在取消…</source>
+      <translation>Cancelling…</translation>
+    </message>
+    <message>
+      <source>取消</source>
+      <translation>Cancel</translation>
+    </message>
+    <message>
+      <source>开始搜索</source>
+      <translation>Start search</translation>
+    </message>
+    <message>
+      <source>地图</source>
+      <translation>Map</translation>
+    </message>
+    <message>
+      <source>基岩版 · 预览</source>
+      <translation>Bedrock · Preview</translation>
+    </message>
+    <message>
+      <source>命中小屋</source>
+      <translation>Hut hits</translation>
+    </message>
+    <message>
+      <source>适配</source>
+      <translation>Fit</translation>
+    </message>
+    <message>
+      <source>重置缩放，显示完整搜索范围</source>
+      <translation>Reset zoom to show the full search range</translation>
+    </message>
+    <message>
+      <source>结果</source>
       <translation>Results</translation>
     </message>
     <message>
-      <source>results.sortHint</source>
-      <translation>Sorted by estimated Y, lowest first</translation>
+      <source> 个</source>
+      <translation> item(s)</translation>
     </message>
     <message>
-      <source>results.count</source>
-      <translation>%1 found</translation>
+      <source>排名</source>
+      <translation>Rank</translation>
     </message>
     <message>
-      <source>results.empty.idle</source>
-      <translation>Enter a seed and click "Start search". Candidates will appear here sorted from lowest estimated Y to highest.</translation>
+      <source>小屋估算坐标 (X / 估算 Y / Z)</source>
+      <translation>Hut coords (X / estimated Y / Z)</translation>
     </message>
     <message>
-      <source>results.empty.searching</source>
-      <translation>Searching… results will appear here when the search finishes.</translation>
+      <source>距离</source>
+      <translation>Distance</translation>
     </message>
     <message>
-      <source>results.empty.noHits</source>
-      <translation>No candidate in this scope reaches the low-Y estimated threshold.</translation>
+      <source>验证</source>
+      <translation>Verify</translation>
     </message>
     <message>
-      <source>results.empty.cancelled</source>
-      <translation>Search stopped before finishing; no hits so far.</translation>
+      <source>农场</source>
+      <translation>Farm</translation>
     </message>
     <message>
-      <source>results.empty.failed</source>
-      <translation>Search failed; no results.</translation>
+      <source> 格</source>
+      <translation> blocks</translation>
     </message>
     <message>
-      <source>status.ready</source>
-      <translation>Ready. Enter a seed and click "Start search".</translation>
+      <source>估算</source>
+      <translation>Estimated</translation>
     </message>
     <message>
-      <source>status.searching</source>
-      <translation>Searching… %1% · scanned %2 / %3 regions · hits %4</translation>
+      <source>复制</source>
+      <translation>Copy</translation>
     </message>
     <message>
-      <source>status.cancelling</source>
-      <translation>Stopping… please wait.</translation>
+      <source>复制 /tp</source>
+      <translation>Copy /tp</translation>
     </message>
     <message>
-      <source>status.completed</source>
-      <translation>Search complete: found %1 candidate(s) with estimated Y ≤ %2.</translation>
+      <source> · 点击复制</source>
+      <translation> · click to copy</translation>
     </message>
     <message>
-      <source>status.noHits</source>
-      <translation>Search complete: no candidate with estimated Y ≤ %1 was found.</translation>
+      <source>范围固定 · 区域 −512…511 · 估算 Y ≤ −40</source>
+      <translation>Fixed range · regions −512…511 · estimated Y ≤ −40</translation>
     </message>
     <message>
-      <source>status.cancelled</source>
-      <translation>Stopped: scanned %1 / %2 regions; kept %3 result(s).</translation>
+      <source>已选 #</source>
+      <translation>Selected #</translation>
     </message>
     <message>
-      <source>status.failed</source>
-      <translation>Search failed.</translation>
+      <source> · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中） · 农场评分：未接入</source>
+      <translation> · Biome: Swamp (gate) · Real-gen: unverified · Farm: —</translation>
     </message>
     <message>
-      <source>error.invalidSeed</source>
-      <translation>Invalid seed: enter a decimal integer between -2^63 and 2^63-1.</translation>
+      <source>选择一行以查看候选详情与验证入口</source>
+      <translation>Select a row to view candidate details and open verification</translation>
     </message>
     <message>
-      <source>error.startFailed</source>
-      <translation>Could not start the search task.</translation>
+      <source>打开候选验证（规划中）</source>
+      <translation>Open candidate verification (planned)</translation>
     </message>
     <message>
-      <source>error.init</source>
-      <translation>Failed to initialize the world generator.</translation>
+      <source>已输入 </source>
+      <translation>Entered </translation>
     </message>
     <message>
-      <source>error.internal</source>
-      <translation>An error occurred during the search.</translation>
+      <source> 行</source>
+      <translation> line(s)</translation>
     </message>
     <message>
-      <source>error.translation</source>
-      <translation>Could not load the language file.</translation>
+      <source>有效种子 </source>
+      <translation>Valid seeds: </translation>
     </message>
     <message>
-      <source>note.approx</source>
-      <translation>v0.1 approximate mode: estimated Y comes from the cubiomes-equivalent terrain noise port (average surface height over the oriented footprint, truncated). It is not the official exact hut frame height and does not guarantee that the hut generated; accuracy and in-game verification are a later milestone.</translation>
+      <source>忽略 </source>
+      <translation>Ignored </translation>
     </message>
     <message>
-      <source>footer.credit</source>
-      <translation>LowYWitchHutFinder v%1 · approximate mode · algorithms referenced from cubiomes (MIT) · PolyForm Noncommercial 1.0.0</translation>
+      <source>（预览计数）</source>
+      <translation> (preview count)</translation>
+    </message>
+    <message>
+      <source>每行一个种子；# 开头为注释</source>
+      <translation>One seed per line; lines starting with # are comments</translation>
+    </message>
+    <message>
+      <source>已填入示例种子</source>
+      <translation>Sample seed filled in</translation>
+    </message>
+    <message>
+      <source>预览：不会启动批量筛选</source>
+      <translation>Preview: batch filtering will not start</translation>
+    </message>
+    <message>
+      <source>一次筛选多个种子，找出拥有低 Y 女巫小屋的种子（批量筛选规划中）。</source>
+      <translation>Filter multiple seeds at once to find seeds with low-Y witch huts (batch filtering is planned).</translation>
+    </message>
+    <message>
+      <source>不会生成结果</source>
+      <translation>Will not produce results</translation>
+    </message>
+    <message>
+      <source>预览 · 批量筛选尚未接入</source>
+      <translation>Preview · Batch filtering is not integrated yet</translation>
+    </message>
+    <message>
+      <source>以下为界面预览：可以编辑或粘贴种子列表，但不会启动批量搜索，也不会生成任何结果。当前可用的真实功能仍为「搜索工作台」的单种子搜索。</source>
+      <translation>This is a UI preview: you can edit or paste a seed list, but batch search will not start and no results will be generated. The only working feature remains single-seed search in “Search workbench”.</translation>
+    </message>
+    <message>
+      <source>每行一个种子</source>
+      <translation>One seed per line</translation>
+    </message>
+    <message>
+      <source>每行一个世界种子，例如：
+-143551518615525778
+123456789
+# 以 # 开头的行视为注释</source>
+      <translation>One world seed per line, for example:
+-143551518615525778
+123456789
+# Lines starting with # are treated as comments</translation>
+    </message>
+    <message>
+      <source>导入 TXT</source>
+      <translation>Import TXT</translation>
+    </message>
+    <message>
+      <source>导入 TXT · 规划中</source>
+      <translation>Import TXT · Planned</translation>
+    </message>
+    <message>
+      <source>批量筛选接入后可读取 .txt；现在可直接在上方粘贴种子。</source>
+      <translation>Reading .txt files will be supported once batch filtering is integrated; for now you can paste seeds above.</translation>
+    </message>
+    <message>
+      <source>粘贴示例</source>
+      <translation>Paste sample</translation>
+    </message>
+    <message>
+      <source>清空</source>
+      <translation>Clear</translation>
+    </message>
+    <message>
+      <source>支持空行与 # 注释；每行一个 64 位有符号整数种子。以上计数仅为本地预览。</source>
+      <translation>Blank lines and # comments are supported; one 64-bit signed integer seed per line. The counts above are a local preview only.</translation>
+    </message>
+    <message>
+      <source>筛选条件</source>
+      <translation>Filter conditions</translation>
+    </message>
+    <message>
+      <source>与单种子一致</source>
+      <translation>Same as single-seed search</translation>
+    </message>
+    <message>
+      <source>基岩版批量筛选暂未接入（界面预览）</source>
+      <translation>Bedrock batch filtering is not available yet (UI preview)</translation>
+    </message>
+    <message>
+      <source>Y 门槛</source>
+      <translation>Y threshold</translation>
+    </message>
+    <message>
+      <source>估算 Y ≤ −40</source>
+      <translation>Estimated Y ≤ −40</translation>
+    </message>
+    <message>
+      <source>排序</source>
+      <translation>Sort</translation>
+    </message>
+    <message>
+      <source>估算 Y 升序</source>
+      <translation>Estimated Y ascending</translation>
+    </message>
+    <message>
+      <source>线程</source>
+      <translation>Threads</translation>
+    </message>
+    <message>
+      <source>批量筛选将复用与单种子搜索相同的近似估算与固定范围；每个种子独立按估算 Y 升序输出。</source>
+      <translation>Batch filtering will reuse the same approximate estimation method and fixed range as single-seed search; each seed is output independently by estimated Y ascending.</translation>
+    </message>
+    <message>
+      <source>开始筛选</source>
+      <translation>Start filtering</translation>
+    </message>
+    <message>
+      <source>批量筛选尚未接入 · 当前不会启动搜索；请使用「搜索工作台」进行单种子搜索。</source>
+      <translation>Batch filtering is not integrated yet · no search will start; use “Search workbench” for single-seed search.</translation>
+    </message>
+    <message>
+      <source>筛选结果</source>
+      <translation>Filter results</translation>
+    </message>
+    <message>
+      <source>导出 CSV</source>
+      <translation>Export CSV</translation>
+    </message>
+    <message>
+      <source>批量筛选接入后可导出 CSV（规划中）</source>
+      <translation>CSV export will be available once batch filtering is integrated (planned)</translation>
+    </message>
+    <message>
+      <source>种子</source>
+      <translation>Seed</translation>
+    </message>
+    <message>
+      <source>状态</source>
+      <translation>Status</translation>
+    </message>
+    <message>
+      <source>命中</source>
+      <translation>Hits</translation>
+    </message>
+    <message>
+      <source>最低估算 Y</source>
+      <translation>Min estimated Y</translation>
+    </message>
+    <message>
+      <source>批量筛选尚未接入</source>
+      <translation>Batch filtering is not integrated yet</translation>
+    </message>
+    <message>
+      <source>接入后，这里会显示每个种子的状态、命中数量与最低估算 Y。</source>
+      <translation>Once integrated, this area will show each seed's status, hit count, and lowest estimated Y.</translation>
+    </message>
+    <message>
+      <source>当前页面仅用于展示布局与交互预览，不会生成结果。</source>
+      <translation>This page is for layout and interaction preview only; it will not produce results.</translation>
+    </message>
+    <message>
+      <source>规划流程：导入种子 → 并行筛选 → 导出命中种子 / CSV</source>
+      <translation>Planned flow: Import seeds → Parallel filtering → Export seeds with hits / CSV</translation>
+    </message>
+    <message>
+      <source>导出命中种子（每行一个至少命中一次的种子）与结果 CSV 均为规划中；v0.2 暂不提供批量导出。</source>
+      <translation>Exporting seeds with hits (one per line for each seed with at least one hit) and a results CSV are both planned; v0.2 does not offer batch export.</translation>
+    </message>
+    <message>
+      <source>通用</source>
+      <translation>General</translation>
+    </message>
+    <message>
+      <source>后端与 GPU</source>
+      <translation>Backend and GPU</translation>
+    </message>
+    <message>
+      <source>高级</source>
+      <translation>Advanced</translation>
+    </message>
+    <message>
+      <source>已恢复默认设置</source>
+      <translation>Default settings restored</translation>
+    </message>
+    <message>
+      <source>浅色主题 · GPU 预览关闭 · 系统语言</source>
+      <translation>Light theme · GPU preview off · System language</translation>
+    </message>
+    <message>
+      <source>主题、语言与实验性功能；部分设置将在后续版本开放。</source>
+      <translation>Theme, language, and experimental features; some settings will be available in later versions.</translation>
+    </message>
+    <message>
+      <source>本地保存</source>
+      <translation>Stored locally</translation>
+    </message>
+    <message>
+      <source>设置分类</source>
+      <translation>Settings categories</translation>
+    </message>
+    <message>
+      <source>设置仅保存在本机（QSettings），不联网、不收集遥测。</source>
+      <translation>Settings are saved only on this machine (QSettings); no network access and no telemetry.</translation>
+    </message>
+    <message>
+      <source>外观与语言</source>
+      <translation>Appearance and language</translation>
+    </message>
+    <message>
+      <source>即时生效</source>
+      <translation>Applies immediately</translation>
+    </message>
+    <message>
+      <source>界面主题</source>
+      <translation>Interface theme</translation>
+    </message>
+    <message>
+      <source>浅色为默认；深色保留同一套紫色强调色与深紫侧栏</source>
+      <translation>Light is the default; dark keeps the same purple accent color and deep-purple sidebar</translation>
+    </message>
+    <message>
+      <source>浅色</source>
+      <translation>Light</translation>
+    </message>
+    <message>
+      <source>深色</source>
+      <translation>Dark</translation>
+    </message>
+    <message>
+      <source>界面语言</source>
+      <translation>Interface language</translation>
+    </message>
+    <message>
+      <source>切换后立即应用；翻译文件由外部 .qm 提供</source>
+      <translation>Applies immediately after switching; translation files are provided by external .qm files</translation>
+    </message>
+    <message>
+      <source>结果说明</source>
+      <translation>Result notes</translation>
+    </message>
+    <message>
+      <source>估算 Y 为近似值；真实生成验证与农场评分规划中</source>
+      <translation>Estimated Y is approximate; real generation verification and farm scoring are planned</translation>
+    </message>
+    <message>
+      <source>估算模式</source>
+      <translation>Estimate mode</translation>
+    </message>
+    <message>
+      <source>更新通道</source>
+      <translation>Update channel</translation>
+    </message>
+    <message>
+      <source>只访问 GitHub Releases，不使用其他更新源</source>
+      <translation>Only accesses GitHub Releases; no other update sources are used</translation>
+    </message>
+    <message>
+      <source>主题与语言会立即生效并保存在本机；不会上传任何数据。</source>
+      <translation>Theme and language apply immediately and are saved locally; no data is uploaded.</translation>
+    </message>
+    <message>
+      <source>关于本版本</source>
+      <translation>About this version</translation>
+    </message>
+    <message>
+      <source>预览版</source>
+      <translation>Preview</translation>
+    </message>
+    <message>
+      <source>WitchFinder v0.2 聚焦单种子 Java 26.3 搜索与全新的紫色女巫主题界面。以下是当前各模块的开放状态：</source>
+      <translation>WitchFinder v0.2 focuses on single-seed Java 26.3 search and a new purple witch-themed interface. Here is the current availability of each module:</translation>
+    </message>
+    <message>
+      <source>单种子搜索 · 可用</source>
+      <translation>Single-seed search · Available</translation>
+    </message>
+    <message>
+      <source>种子列表 · 预览</source>
+      <translation>Seed list · Preview</translation>
+    </message>
+    <message>
+      <source>GPU / OpenCL · 评估中</source>
+      <translation>GPU / OpenCL · Evaluating</translation>
+    </message>
+    <message>
+      <source>估算 Y 由 cubiomes 等效地形噪声按 footprint 平均地表高度计算，并非官方精确结构高度；结果仅供候选筛选参考。</source>
+      <translation>Estimated Y is calculated from cubiomes-equivalent terrain noise as the average surface height over the footprint; it is not the official exact structure height, and results are for candidate screening only.</translation>
+    </message>
+    <message>
+      <source>默认搜索设置</source>
+      <translation>Default search settings</translation>
+    </message>
+    <message>
+      <source>只读</source>
+      <translation>Read-only</translation>
+    </message>
+    <message>
+      <source>当前由固定配置决定</source>
+      <translation>Currently determined by fixed configuration</translation>
+    </message>
+    <message>
+      <source>默认线程数</source>
+      <translation>Default threads</translation>
+    </message>
+    <message>
+      <source>自动使用全部逻辑核心；自定义线程数规划中</source>
+      <translation>Automatically uses all logical cores; custom thread counts are planned</translation>
+    </message>
+    <message>
+      <source> 线程</source>
+      <translation> threads</translation>
+    </message>
+    <message>
+      <source>自动</source>
+      <translation>Auto</translation>
+    </message>
+    <message>
+      <source>默认范围预设</source>
+      <translation>Default range preset</translation>
+    </message>
+    <message>
+      <source>区域 −512…511，约 ±262,144 方块；其他预设规划中</source>
+      <translation>Regions −512…511, approx. ±262,144 blocks; other presets are planned</translation>
+    </message>
+    <message>
+      <source>固定 · 全局</source>
+      <translation>Fixed · Global</translation>
+    </message>
+    <message>
+      <source>世界类型与版本</source>
+      <translation>World type and version</translation>
+    </message>
+    <message>
+      <source>普通世界 · Minecraft Java 26.3</source>
+      <translation>Normal world · Minecraft Java 26.3</translation>
+    </message>
+    <message>
+      <source>地形估算；不含雕刻、含水层与真实生成</source>
+      <translation>Terrain estimate; excludes carvers, aquifers, and real generation</translation>
+    </message>
+    <message>
+      <source>返回全部估算 Y ≤ −40 的候选</source>
+      <translation>Returns all candidates with estimated Y ≤ −40</translation>
+    </message>
+    <message>
+      <source>搜索参数当前在「搜索工作台」中按 v0.2 固定配置运行；此页仅展示当前值，编辑能力规划中。</source>
+      <translation>Search parameters currently run with the fixed v0.2 configuration in “Search workbench”; this page only displays current values, and editing is planned.</translation>
+    </message>
+    <message>
+      <source>OpenCL 评估中</source>
+      <translation>OpenCL under evaluation</translation>
+    </message>
+    <message>
+      <source>多线程 CPU，自动选择线程数；搜索中模式锁定为 CPU</source>
+      <translation>Multi-threaded CPU with automatic thread selection; mode is locked to CPU during search</translation>
+    </message>
+    <message>
+      <source>CPU 使用中</source>
+      <translation>CPU in use</translation>
+    </message>
+    <message>
+      <source>尚未接入；当前不影响搜索结果与速度</source>
+      <translation>Not integrated yet; does not currently affect search results or speed</translation>
+    </message>
+    <message>
+      <source>逻辑核心 / 搜索线程</source>
+      <translation>Logical cores / search threads</translation>
+    </message>
+    <message>
+      <source>由硬件与运行时自动决定</source>
+      <translation>Determined automatically by hardware and runtime</translation>
+    </message>
+    <message>
+      <source>实时资源：</source>
+      <translation>Live resources: </translation>
+    </message>
+    <message>
+      <source>日志与反馈</source>
+      <translation>Logs and feedback</translation>
+    </message>
+    <message>
+      <source>当前不写入文件</source>
+      <translation>Not currently written to files</translation>
+    </message>
+    <message>
+      <source>启用日志</source>
+      <translation>Enable logging</translation>
+    </message>
+    <message>
+      <source>把搜索诊断写入本地日志文件（规划中）</source>
+      <translation>Write search diagnostics to a local log file (planned)</translation>
+    </message>
+    <message>
+      <source>日志目录</source>
+      <translation>Log directory</translation>
+    </message>
+    <message>
+      <source>未启用日志；自定义目录规划中</source>
+      <translation>Logging is off; custom directories are planned</translation>
+    </message>
+    <message>
+      <source>反馈面板</source>
+      <translation>Feedback panel</translation>
+    </message>
+    <message>
+      <source>活动栏 → 反馈（规划中）</source>
+      <translation>Activity dock → Feedback (planned)</translation>
+    </message>
+    <message>
+      <source>活动栏 → 命令终端（help / status / version / seed / start / cancel / clear / theme / language）</source>
+      <translation>Activity dock → Command terminal (help / status / version / seed / start / cancel / clear / theme / language)</translation>
+    </message>
+    <message>
+      <source>v0.2 不写入日志文件，也不收集遥测。搜索过程可在活动栏 → 进度 / 命令终端查看。</source>
+      <translation>v0.2 does not write log files or collect telemetry. You can follow the search in Activity dock → Progress / Command terminal.</translation>
+    </message>
+    <message>
+      <source>更新与版本</source>
+      <translation>Updates and version</translation>
+    </message>
+    <message>
+      <source>部分可用</source>
+      <translation>Partially available</translation>
+    </message>
+    <message>
+      <source>GitHub-only</source>
+      <translation>GitHub-only</translation>
+    </message>
+    <message>
+      <source>检查更新源</source>
+      <translation>Update source</translation>
+    </message>
+    <message>
+      <source>仅 GitHub Releases；不使用其他更新源</source>
+      <translation>GitHub Releases only; no other update sources are used</translation>
+    </message>
+    <message>
+      <source>WitchFinder v0.2 预览版</source>
+      <translation>WitchFinder v0.2 preview</translation>
+    </message>
+    <message>
+      <source>配置存储</source>
+      <translation>Configuration storage</translation>
+    </message>
+    <message>
+      <source>仅用本机 QSettings 保存主题、语言与 GPU 预览开关</source>
+      <translation>Only the theme, language, and GPU preview switch are saved locally via QSettings</translation>
+    </message>
+    <message>
+      <source>本地</source>
+      <translation>Local</translation>
+    </message>
+    <message>
+      <source>检查更新可前往侧栏「检查更新」；更新只访问 GitHub Releases。</source>
+      <translation>For updates, use “Check for updates” in the sidebar; updates only access GitHub Releases.</translation>
+    </message>
+    <message>
+      <source>恢复默认设置</source>
+      <translation>Restore default settings</translation>
+    </message>
+    <message>
+      <source>不影响当前搜索结果</source>
+      <translation>Does not affect current search results</translation>
+    </message>
+    <message>
+      <source>恢复浅色主题、关闭 GPU 预览并恢复系统语言；不会清空当前搜索结果或中断正在进行的搜索。</source>
+      <translation>Restores the light theme, turns off GPU preview, and restores the system language; it will not clear current search results or interrupt a search in progress.</translation>
+    </message>
+    <message>
+      <source>主题 · GPU 预览 · 界面语言</source>
+      <translation>Theme · GPU preview · Interface language</translation>
+    </message>
+    <message>
+      <source>WitchFinder 命令终端（预览）
+输入 help 查看命令；↑↓ 历史，Tab 补全。
+</source>
+      <translation>WitchFinder command terminal (preview)
+Type help to see commands; ↑↓ history, Tab completion.
+</translation>
+    </message>
+    <message>
+      <source>开始搜索：种子 %1 · Minecraft Java 26.3 · 普通世界 · 区域 −512…511 · 估算 Y ≤ −40</source>
+      <translation>Start search: seed %1 · Minecraft Java 26.3 · Normal world · regions −512…511 · estimated Y ≤ −40</translation>
+    </message>
+    <message>
+      <source>搜索失败：内部错误。</source>
+      <translation>Search failed: internal error.</translation>
+    </message>
+    <message>
+      <source>正在停止搜索…</source>
+      <translation>Stopping the search…</translation>
+    </message>
+    <message>
+      <source>进度 %1% · 已扫描 %2 / %3 个区域 · 命中 %4</source>
+      <translation>Progress %1% · scanned %2 / %3 regions · hits %4</translation>
+    </message>
+    <message>
+      <source>搜索已停止 · 已扫描 %1 / %2 个区域 · 保留 %3 条结果 · 用时 %4 s</source>
+      <translation>Search stopped · scanned %1 / %2 regions · results kept: %3 · time %4 s</translation>
+    </message>
+    <message>
+      <source>搜索完成 · 命中 %1 条 · 用时 %2 s</source>
+      <translation>Search complete · hits %1 · time %2 s</translation>
+    </message>
+    <message>
+      <source>可用命令：help · status · version · seed &lt;值&gt; · start · cancel · clear · theme &lt;light|dark&gt; · language &lt;zh_CN|zh_TW|en&gt;
+命令终端目前为界面预览，以上基础命令可用。</source>
+      <translation>Available commands: help · status · version · seed &lt;value&gt; · start · cancel · clear · theme &lt;light|dark&gt; · language &lt;zh_CN|zh_TW|en&gt;
+The command terminal is currently a UI preview; the basic commands above are available.</translation>
+    </message>
+    <message>
+      <source>正在搜索… %1% · 已扫描 %2 / %3 · 命中 %4</source>
+      <translation>Searching… %1% · scanned %2 / %3 · hits %4</translation>
+    </message>
+    <message>
+      <source>已完成</source>
+      <translation>Completed</translation>
+    </message>
+    <message>
+      <source>阶段：%1 · 结果 %2 条 · 用时 %3 s</source>
+      <translation>Phase: %1 · results: %2 · time %3 s</translation>
+    </message>
+    <message>
+      <source>用法：seed &lt;世界种子&gt;</source>
+      <translation>Usage: seed &lt;world seed&gt;</translation>
+    </message>
+    <message>
+      <source>世界种子已设为 %1。</source>
+      <translation>World seed set to %1.</translation>
+    </message>
+    <message>
+      <source>正在搜索中，请稍候。</source>
+      <translation>A search is running; please wait.</translation>
+    </message>
+    <message>
+      <source>无法开始：当前为基岩版界面预览（搜索仅支持 Java）。</source>
+      <translation>Cannot start: the Bedrock UI preview is active (search only supports Java).</translation>
+    </message>
+    <message>
+      <source>无法开始：农场规划尚未接入。</source>
+      <translation>Cannot start: farm planning is not integrated yet.</translation>
+    </message>
+    <message>
+      <source>无法开始：请先填写有效的世界种子。</source>
+      <translation>Cannot start: enter a valid world seed first.</translation>
+    </message>
+    <message>
+      <source>已开始搜索。</source>
+      <translation>Search started.</translation>
+    </message>
+    <message>
+      <source>当前没有正在运行的搜索。</source>
+      <translation>No search is currently running.</translation>
+    </message>
+    <message>
+      <source>已请求停止搜索。</source>
+      <translation>Search stop requested.</translation>
+    </message>
+    <message>
+      <source>搜索进行中，暂不能清空结果。</source>
+      <translation>A search is running; results cannot be cleared yet.</translation>
+    </message>
+    <message>
+      <source>主题已切换为深色。</source>
+      <translation>Theme switched to dark.</translation>
+    </message>
+    <message>
+      <source>主题已切换为浅色。</source>
+      <translation>Theme switched to light.</translation>
+    </message>
+    <message>
+      <source>用法：theme &lt;light|dark&gt;</source>
+      <translation>Usage: theme &lt;light|dark&gt;</translation>
+    </message>
+    <message>
+      <source>用法：language &lt;zh_CN|zh_TW|en&gt;</source>
+      <translation>Usage: language &lt;zh_CN|zh_TW|en&gt;</translation>
+    </message>
+    <message>
+      <source>界面语言已切换为 %1。</source>
+      <translation>Interface language switched to %1.</translation>
+    </message>
+    <message>
+      <source>无法加载语言文件：%1</source>
+      <translation>Could not load language file: %1</translation>
+    </message>
+    <message>
+      <source>未知命令：%1。输入 help 查看命令。</source>
+      <translation>Unknown command: %1. Type help to see available commands.</translation>
     </message>
   </context>
 </TS>
