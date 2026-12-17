@@ -1,10 +1,10 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-    QA checks for WitchFinder v0.2 external i18n (Chinese source text = key).
+    QA checks for WitchFinder v0.3 external i18n (Chinese source text = key).
 
 .DESCRIPTION
-    v0.2 i18n model:
+    v0.3 i18n model (597 source strings; count is derived dynamically):
       * QML: qsTranslate("WitchFinder", "<Chinese source>")
       * C++: I18n::t("<Chinese source>")
       * i18n/{zh_CN,zh_TW,en}.ts use the Chinese source text as <source> (key),
@@ -18,8 +18,8 @@
          same set as the extracted sources, no missing/unused keys, no duplicates.
       3. Non-empty translations; zh_CN == source; placeholder (%N) multiset and
          contiguous numbering consistent across source and locales; C++
-         I18n::t("...").arg(...) call sites match the placeholder count; no
-         placeholder-containing strings come from QML (QML uses concatenation).
+         I18n::t("...").arg(...) and QML qsTranslate(...).arg(...) chains match
+         the placeholder count of their source strings.
       4. Compile the .ts with Qt lrelease to external .qm files.
       5. Build and run the standalone Qt probe (links the product's own
          src/ui/i18n.cpp loader) and compare all keys of all locales against the
@@ -139,6 +139,22 @@ function Get-PlaceholderNumbers {
     return @([regex]::Matches($Text, '%(\d+)') | ForEach-Object { [int]$_.Groups[1].Value })
 }
 
+function Test-CppCommentAt {
+    # True when the offset is inside a // line comment or /* ... */ block comment.
+    # Keeps ordinary code strings (e.g. URLs) from being mistaken for calls while
+    # allowing comments such as "are I18n::t() values" to be ignored.
+    param([string]$Text, [int]$Index)
+    $lineStart = $Text.LastIndexOf("`n", [Math]::Max(0, $Index - 1))
+    if ($lineStart -lt 0) { $lineStart = 0 } else { $lineStart++ }
+    $prefix = $Text.Substring($lineStart, $Index - $lineStart)
+    if ($prefix.Contains("//")) { return $true }
+    $before = $Text.Substring(0, $Index)
+    $open = $before.LastIndexOf("/*")
+    $close = $before.LastIndexOf("*/")
+    if ($open -gt $close) { return $true }
+    return $false
+}
+
 # ---------------------------------------------------------------------------
 # 1. Extract source strings from QML + C++ (same literal rules as the extractor).
 # ---------------------------------------------------------------------------
@@ -184,8 +200,8 @@ $cppLiteralCount = 0
 $cppCalls = 0
 foreach ($f in $cppFiles) {
     $text = Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8
-    $calls = ([regex]::Matches($text, 'I18n::t\s*\(')).Count
-    $lits = [regex]::Matches($text, $cppPattern, $regexOpts)
+    $calls = @([regex]::Matches($text, 'I18n::t\s*\(') | Where-Object { -not (Test-CppCommentAt $text $_.Index) }).Count
+    $lits = @([regex]::Matches($text, $cppPattern, $regexOpts) | Where-Object { -not (Test-CppCommentAt $text $_.Index) })
     $cppCalls += $calls
     $cppLiteralCount += $lits.Count
     if ($calls -ne $lits.Count) {
@@ -266,7 +282,6 @@ $textIssues = New-Object System.Collections.Generic.List[string]
 $identical = @{ zh_TW = [System.Collections.Generic.List[string]]::new(); en = [System.Collections.Generic.List[string]]::new() }
 $cjkInEnglish = New-Object System.Collections.Generic.List[string]
 $zhCnMismatch = New-Object System.Collections.Generic.List[string]
-$qmlPlaceholders = New-Object System.Collections.Generic.List[string]
 
 foreach ($key in $srcSet) {
     if (-not $tables["en"].Contains($key)) { continue }
@@ -276,9 +291,6 @@ foreach ($key in $srcSet) {
         $expectedSeq = @(1..($sourceUnique[-1]))
         if (($sourceUnique -join ",") -ne ($expectedSeq -join ",")) {
             $textIssues.Add("non-contiguous placeholders in source (length $($key.Length)): [$($sourceNums -join ',')]")
-        }
-        if ($origin[$key] -eq "qml") {
-            $qmlPlaceholders.Add("QML source has %N placeholder but QML has no .arg(): length $($key.Length)")
         }
     }
     foreach ($loc in $tableNames) {
@@ -308,7 +320,6 @@ foreach ($key in $srcSet) {
 }
 Check ($zhCnMismatch.Count -eq 0) ("zh_CN translations equal the Chinese source text (mismatches: $($zhCnMismatch.Count))")
 Check ($textIssues.Count -eq 0) ("translations non-empty and placeholder sets consistent with source" + $(if ($textIssues.Count -gt 0) { ": " + (($textIssues | Select-Object -First 8) -join " | ") } else { "" }))
-Check ($qmlPlaceholders.Count -eq 0) ("no placeholder-bearing translations originate in QML (QML uses string concatenation, not .arg())" + $(if ($qmlPlaceholders.Count -gt 0) { ": " + ($qmlPlaceholders -join " | ") } else { "" }))
 Check ($cjkInEnglish.Count -eq 0) ("en translations contain no CJK characters (remaining: $($cjkInEnglish.Count))" + $(if ($cjkInEnglish.Count -gt 0) { ": " + (($cjkInEnglish | Select-Object -First 8) -join " | ") } else { "" }))
 Write-Host "[INFO] identical to Chinese source: zh_TW=$($identical['zh_TW'].Count), en=$($identical['en'].Count) (expected: brand/technical terms, symbols, some shared CJK words)"
 if ($identical["en"].Count -gt 0) {
@@ -338,6 +349,58 @@ foreach ($f in $cppFiles) {
 }
 Check ($argIssues.Count -eq 0) "C++ I18n::t() placeholder messages have matching .arg() calls ($argChecked placeholder messages checked)"
 if ($argIssues.Count -gt 0) { Write-Host "[INFO] $($argIssues -join ' | ')" }
+
+# QML .arg() chains for qsTranslate() sources with %N placeholders.
+$qmlArgIssues = New-Object System.Collections.Generic.List[string]
+$qmlArgChecked = 0
+foreach ($f in $qmlFiles) {
+    $text = Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8
+    foreach ($m in [regex]::Matches($text, $qmlPattern, $regexOpts)) {
+        $src = ConvertFrom-CLiteral $m.Groups[1].Value
+        $nums = @(Get-PlaceholderNumbers $src)
+        $maxPh = 0
+        if ($nums.Count -gt 0) { $maxPh = [int](($nums | Measure-Object -Maximum).Maximum) }
+        $tail = $text.Substring($m.Index + $m.Length)
+        $argCount = 0
+        $pos = 0
+        while ($true) {
+            while ($pos -lt $tail.Length -and [char]::IsWhiteSpace($tail[$pos])) { $pos++ }
+            if ($pos + 4 -gt $tail.Length -or $tail.Substring($pos, 4) -ne ".arg") { break }
+            $j = $pos + 4
+            while ($j -lt $tail.Length -and [char]::IsWhiteSpace($tail[$j])) { $j++ }
+            if ($j -ge $tail.Length -or $tail[$j] -ne '(') { break }
+            $depth = 0
+            $inStr = $false
+            $quote = [char]0
+            $escaped = $false
+            $k = $j
+            while ($k -lt $tail.Length) {
+                $ch = $tail[$k]
+                if ($inStr) {
+                    if ($escaped) { $escaped = $false }
+                    elseif ($ch -eq '\') { $escaped = $true }
+                    elseif ($ch -eq $quote) { $inStr = $false }
+                } else {
+                    if ($ch -eq '"' -or $ch -eq "'") { $inStr = $true; $quote = $ch }
+                    elseif ($ch -eq '(') { $depth++ }
+                    elseif ($ch -eq ')') {
+                        $depth--
+                        if ($depth -eq 0) { break }
+                    }
+                }
+                $k++
+            }
+            if ($k -ge $tail.Length -or $depth -ne 0) { break }
+            $argCount++
+            $pos = $k + 1
+        }
+        if ($maxPh -gt 0) { $qmlArgChecked++ }
+        if ($argCount -ne $maxPh) {
+            $qmlArgIssues.Add("$($f.Name): .arg() count=$argCount, max placeholder=$maxPh (source length $($src.Length))")
+        }
+    }
+}
+Check ($qmlArgIssues.Count -eq 0) ("QML qsTranslate() placeholder messages have matching .arg() chains ($qmlArgChecked placeholder messages checked)" + $(if ($qmlArgIssues.Count -gt 0) { ": " + (($qmlArgIssues | Select-Object -First 8) -join " | ") } else { "" }))
 
 # ---------------------------------------------------------------------------
 # 4. Compile .ts -> external .qm with lrelease.

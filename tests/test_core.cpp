@@ -1,21 +1,37 @@
-// WitchFinder v0.2 core regression tests (no Qt).
-// Core search/estimation logic is unchanged from v0.1; v0.2 renames the
-// namespace to `witchfinder`, bumps kAppVersion to 0.2.0 and hardens the issues
-// found in the v0.1 QA (fast coordinator wake-up, int64 regionCount, threads<0).
+// WitchFinder v0.3 core regression tests (no Qt).
+//
+// v0.3 changes the search model from explicit region rectangles to a
+// centre/radius square per platform (derived region bounds), adds selectable
+// Java/Bedrock version groups, Bedrock structure/biome generation through the
+// isolated WitchFinderBedrock DLL, a Bedrock spawn-shell coverage solver and
+// an early-stop variant of the Java terrain estimate.
 //
 // Covers:
-//   * known structure positions + biome gate (11 public low-Y reference points)
-//   * approximate Y regression against the 11 reference points
-//   * search: hit set, progress callbacks, sorting, thread-count independence
-//   * configuration validation, seed parsing, tp formatting
-//   * cancellation (before start / mid-run), SearchJob state machine and restart
-//   * invalid configurations and error propagation
+//   * seed parsing, SearchConfig defaults / validation / centre-radius clipping
+//   * version registry (6 Java groups, 17 Bedrock groups, labels + mappings)
+//   * Java version groups: structure position, swamp gate, estimates
+//   * known 11-point low-Y regression + early-stop equivalence for hits
+//   * centre/radius inclusion/exclusion at exact boundaries
+//   * search: hit set, progress, sorting, thread-count independence
+//   * Bedrock structure/gate vectors, version differences, small-square totals
+//   * Bedrock spawn model rules (legacy / D=4 / D>4) and coverage solver
+//   * Bedrock runSearch pipeline + cancellation + thread consistency
+//   * cancellation, SearchJob state machine, invalid configuration errors
+//   * biome palette and biome-grid sampling basics
 //
 // The optional `--benchmark` mode is used by benchmarks/benchmark.ps1.
 #include "app/search_job.h"
 #include "core/model/types.h"
+#include "core/search/bedrock_coverage.h"
+#include "core/search/bedrock_mechanics.h"
 #include "core/search/search_engine.h"
+#include "core/worldgen/bedrock_adapter.h"
+#include "core/worldgen/biome_map.h"
+#include "core/worldgen/biome_palette.h"
+#include "core/worldgen/cubiomes_adapter.h"
+#include "core/worldgen/version_registry.h"
 #include "core/worldgen/world_gen_adapter.h"
+#include "cubiomes_port/biomes.h"
 
 #include <algorithm>
 #include <atomic>
@@ -72,24 +88,26 @@ struct Known {
     int x;
     int z;
     int trueY;
-    int dir;
-    int sizeX;
-    int sizeZ;
-    int approxY;  // measured v0.1 cubiomes-port estimate (oriented footprint average)
+    int approxY;  // measured v0.1/v0.2/v0.3 cubiomes-port estimate
 };
 
 // Public 11-point low-Y reference table (M33Galaxy/LowYSwampHut README §4.2).
-// `approxY` is this v0.1 implementation's measured output, NOT the true Y.
 const Known kKnown[] = {
-    {-18740992, -18206128, -54, 1, 9, 7, -55}, {15008, -2784, -54, 1, 9, 7, -55},
-    {7652592, -26905808, -43, 3, 9, 7, -43},   {-12547840, 13669712, -43, 0, 7, 9, -43},
-    {8248000, 17264960, -44, 2, 7, 9, -44},    {12008512, -681920, -47, 1, 9, 7, -47},
-    {-27133216, 20324032, -46, 2, 7, 9, -46},  {29190240, -12559360, -53, 2, 7, 9, -53},
-    {14535024, -18059072, -47, 2, 7, 9, -47},  {-13654720, -21911344, -53, 3, 9, 7, -53},
-    {-18756416, 6244480, -43, 3, 9, 7, -52},
+    {-18740992, -18206128, -54, -55}, {15008, -2784, -54, -55},
+    {7652592, -26905808, -43, -43},   {-12547840, 13669712, -43, -43},
+    {8248000, 17264960, -44, -44},    {12008512, -681920, -47, -47},
+    {-27133216, 20324032, -46, -46},  {29190240, -12559360, -53, -53},
+    {14535024, -18059072, -47, -47},  {-13654720, -21911344, -53, -53},
+    {-18756416, 6244480, -43, -52},
 };
 
 constexpr std::int64_t kKnownSeed = -143551518615525778LL;
+constexpr int kJavaDefaultId = 6;      // 26.4 (current default; 26.3 is id 0)
+constexpr int kBedrockModernId = 104;  // 1.21.60–26.10
+// 1.16–1.17.41 uses the modern spawn model but still has the older biome gate
+// at the known vector; 1.14 (id 110) and older are the legacy-spawn groups.
+constexpr int kBedrockGateFalseFirstId = 109;
+constexpr int kBedrockLegacyId = 110;
 
 struct ProgressLog {
     std::mutex mutex;
@@ -119,15 +137,60 @@ double elapsedSince(std::chrono::steady_clock::time_point start) {
 }
 
 void printOutcome(const char* label, const SearchOutcome& outcome) {
-    std::printf("  %s: hits=%zu processed=%lld/%lld completed=%d cancelled=%d\n", label,
-                outcome.hits.size(),
+    std::printf("  %s: hits=%zu processed=%lld/%lld completed=%d cancelled=%d cov.valid=%d cov.count=%d totalHuts=%d\n",
+                label, outcome.hits.size(),
                 static_cast<long long>(outcome.progress.processedRegions),
                 static_cast<long long>(outcome.progress.totalRegions),
-                outcome.progress.completed ? 1 : 0, outcome.cancelled ? 1 : 0);
+                outcome.progress.completed ? 1 : 0, outcome.cancelled ? 1 : 0,
+                outcome.coverage.valid ? 1 : 0, outcome.coverage.count,
+                outcome.coverage.totalHuts);
+}
+
+SearchOutcome searchAt(std::int64_t seed, std::int64_t cx, std::int64_t cz, std::int64_t radius,
+                       int threshold = -40, int threads = 1, int versionId = kJavaDefaultId) {
+    SearchConfig cfg = defaultSearchConfig();
+    cfg.seed = seed;
+    cfg.centerX = cx;
+    cfg.centerZ = cz;
+    cfg.radius = radius;
+    cfg.lowYThreshold = threshold;
+    cfg.threads = threads;
+    cfg.versionId = versionId;
+    return runSearch(cfg);
+}
+
+SearchOutcome bedrockSearch(std::int64_t seed, int versionId, std::int64_t cx, std::int64_t cz,
+                            std::int64_t radius, int simDistance = 8, int threads = 1) {
+    SearchConfig cfg = defaultSearchConfig();
+    cfg.seed = seed;
+    cfg.platform = Platform::Bedrock;
+    cfg.versionId = versionId;
+    cfg.centerX = cx;
+    cfg.centerZ = cz;
+    cfg.radius = radius;
+    cfg.bedrockSimDistance = simDistance;
+    cfg.threads = threads;
+    return runSearch(cfg);
+}
+
+bool sameHits(const std::vector<SearchHit>& a, const std::vector<SearchHit>& b) {
+    if (a.size() != b.size()) return false;
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        if (a[i].approxY != b[i].approxY || a[i].x != b[i].x || a[i].z != b[i].z) return false;
+    }
+    return true;
+}
+
+bool sameHuts(const std::vector<BedrockHut>& a, const std::vector<BedrockHut>& b) {
+    if (a.size() != b.size()) return false;
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        if (a[i].x != b[i].x || a[i].z != b[i].z) return false;
+    }
+    return true;
 }
 
 // ---------------------------------------------------------------------------
-// Seed parsing / config validation
+// Seed parsing / SearchConfig / centre-radius clipping and region math
 // ---------------------------------------------------------------------------
 void testSeedParsingAndConfig() {
     std::int64_t seed = 0;
@@ -138,15 +201,13 @@ void testSeedParsingAndConfig() {
     EXPECT(parseSeed("00012", seed) && seed == 12);
     EXPECT(parseSeed("-0", seed) && seed == 0);
 
-    // int64 limits.
     EXPECT(parseSeed("-9223372036854775808", seed));
     EXPECT_EQ(seed, std::numeric_limits<std::int64_t>::min());
     EXPECT(parseSeed("9223372036854775807", seed));
     EXPECT_EQ(seed, std::numeric_limits<std::int64_t>::max());
-    EXPECT(!parseSeed("9223372036854775808", seed));   // overflow by one
-    EXPECT(!parseSeed("-9223372036854775809", seed));  // underflow by one
+    EXPECT(!parseSeed("9223372036854775808", seed));
+    EXPECT(!parseSeed("-9223372036854775809", seed));
 
-    // Empty / malformed / trailing characters.
     EXPECT(!parseSeed("", seed));
     EXPECT(!parseSeed("  ", seed));
     EXPECT(!parseSeed("12x", seed));
@@ -161,82 +222,280 @@ void testSeedParsingAndConfig() {
     EXPECT(!parseSeed("+ 42", seed));
     EXPECT(!parseSeed("12\n34", seed));
 
+    // parseBlockInt accepts the same integer grammar (used for centre/radius).
+    std::int64_t block = 0;
+    EXPECT(parseBlockInt("-29999984", block) && block == -29999984);
+    EXPECT(parseBlockInt("+262144", block) && block == 262144);
+    EXPECT(!parseBlockInt("1.5", block));
+    EXPECT(!parseBlockInt("", block));
+
+    // ---- default config ---------------------------------------------------
     SearchConfig cfg = defaultSearchConfig();
     EXPECT_EQ(cfg.seed, 0);
-    EXPECT_EQ(cfg.regionMinX, -512);
-    EXPECT_EQ(cfg.regionMaxX, 511);
-    EXPECT_EQ(cfg.regionMinZ, -512);
-    EXPECT_EQ(cfg.regionMaxZ, 511);
+    EXPECT(cfg.platform == Platform::Java);
+    EXPECT_EQ(cfg.versionId, kJavaDefaultId);
+    EXPECT_EQ(cfg.centerX, 0);
+    EXPECT_EQ(cfg.centerZ, 0);
+    EXPECT_EQ(cfg.radius, kDefaultRadius);
     EXPECT_EQ(cfg.lowYThreshold, -40);
     EXPECT_EQ(cfg.threads, 0);
+    EXPECT_EQ(cfg.bedrockSimDistance, kDefaultBedrockSimDistance);
+    EXPECT_EQ(cfg.bedrockSimDistance, 4);  // v0.3: in-game Bedrock default
     EXPECT(validateSearchConfig(cfg));
-    EXPECT_EQ(regionCount(cfg), 1048576LL);
-    EXPECT_EQ(regionCount(SearchConfig{0, 29, 29, -6, -6, -40, 1}), 1LL);
-
-    std::string reason;
-    SearchConfig bad = cfg;
-    bad.regionMinX = 5;
-    bad.regionMaxX = 4;
-    EXPECT(!validateSearchConfig(bad, &reason));
-    EXPECT(!reason.empty());
-    EXPECT_EQ(regionCount(bad), 0LL);
-    reason.clear();
-
-    bad = cfg;
-    bad.regionMinZ = 5;
-    bad.regionMaxZ = 4;
-    EXPECT(!validateSearchConfig(bad, &reason));
-    EXPECT(!reason.empty());
-    EXPECT_EQ(regionCount(bad), 0LL);
-
-    // World-border limits (regions -58594..58593).
-    for (int which = 0; which < 4; ++which) {
-        bad = cfg;
-        if (which == 0) bad.regionMinX = -58595;
-        if (which == 1) bad.regionMaxX = 58594;
-        if (which == 2) bad.regionMinZ = -58595;
-        if (which == 3) bad.regionMaxZ = 58594;
-        EXPECT(!validateSearchConfig(bad));
+    EXPECT_EQ(radiusMaxForPlatform(Platform::Java), 30000000);
+    EXPECT_EQ(radiusMaxForPlatform(Platform::Bedrock), 2097152);
+    EXPECT_EQ(simDistanceForConfig(cfg), 4);
+    {
+        SearchConfig s = cfg;
+        s.bedrockSimDistance = 0;
+        EXPECT_EQ(simDistanceForConfig(s), 4);
+        s.bedrockSimDistance = 99;
+        EXPECT_EQ(simDistanceForConfig(s), 12);
+        s.bedrockSimDistance = -7;
+        EXPECT_EQ(simDistanceForConfig(s), 4);
     }
-    SearchConfig world = cfg;
-    world.regionMinX = world.regionMinZ = -58594;
-    world.regionMaxX = world.regionMaxZ = 58593;
-    EXPECT(validateSearchConfig(world));
-    EXPECT_EQ(regionCount(world), 13733027344LL);
 
-    // Extreme invalid bounds must not overflow regionCount (v0.2 hardening):
-    // INT_MIN..INT_MAX in X (2^32 columns) times a single Z region.
-    SearchConfig extreme = cfg;
-    extreme.regionMinX = std::numeric_limits<int>::min();
-    extreme.regionMaxX = std::numeric_limits<int>::max();
-    extreme.regionMinZ = 0;
-    extreme.regionMaxZ = 0;
-    EXPECT(!validateSearchConfig(extreme));
-    EXPECT_EQ(regionCount(extreme), 4294967296LL);
+    // Default square: +/-262144 blocks inclusive -> 524289 blocks per side and
+    // regions -512..512 (1025^2 = 1,050,625), NOT the v0.2 region rectangle.
+    {
+        const BlockBounds b = effectiveSearchBounds(cfg);
+        EXPECT(b.valid());
+        EXPECT_EQ(b.minX, -262144);
+        EXPECT_EQ(b.maxX, 262144);
+        EXPECT_EQ(b.minZ, -262144);
+        EXPECT_EQ(b.maxZ, 262144);
+        EXPECT_EQ(b.width(), 524289);
+        EXPECT_EQ(b.height(), 524289);
+        int mnx = 0, mxx = 0, mnz = 0, mxz = 0;
+        computeRegionBounds(b, mnx, mxx, mnz, mxz);
+        EXPECT_EQ(mnx, -512);
+        EXPECT_EQ(mxx, 512);
+        EXPECT_EQ(mnz, -512);
+        EXPECT_EQ(mxz, 512);
+        EXPECT_EQ(regionCount(cfg), 1050625LL);
+        EXPECT_EQ(countRegions(b), 1050625LL);
+    }
 
-    // Threads: 0 means auto; negative values are rejected (v0.2 hardening).
+    // A zero radius is valid and covers exactly the centre block.
+    {
+        SearchConfig p = cfg;
+        p.centerX = 15008;
+        p.centerZ = -2784;
+        p.radius = 0;
+        EXPECT(validateSearchConfig(p));
+        const BlockBounds b = effectiveSearchBounds(p);
+        EXPECT_EQ(b.minX, 15008);
+        EXPECT_EQ(b.maxX, 15008);
+        EXPECT_EQ(b.minZ, -2784);
+        EXPECT_EQ(b.maxZ, -2784);
+        EXPECT_EQ(regionCount(p), 1LL);
+        int mnx = 0, mxx = 0, mnz = 0, mxz = 0;
+        computeRegionBounds(b, mnx, mxx, mnz, mxz);
+        EXPECT_EQ(mnx, 29);
+        EXPECT_EQ(mxx, 29);
+        EXPECT_EQ(mnz, -6);
+        EXPECT_EQ(mxz, -6);
+    }
+
+    // Region floor division across negative / positive boundaries.
+    {
+        int mnx = 0, mxx = 0, mnz = 0, mxz = 0;
+        computeRegionBounds(BlockBounds{-1, 0, -1, 0}, mnx, mxx, mnz, mxz);
+        EXPECT_EQ(mnx, -1);
+        EXPECT_EQ(mxx, 0);
+        EXPECT_EQ(mnz, -1);
+        EXPECT_EQ(mxz, 0);
+        EXPECT_EQ(countRegions(BlockBounds{-1, 0, -1, 0}), 4LL);
+        EXPECT_EQ(countRegions(BlockBounds{0, 0, 0, 0}), 1LL);
+        EXPECT_EQ(countRegions(BlockBounds{1, 0, 0, 0}), 0LL);
+        computeRegionBounds(BlockBounds{}, mnx, mxx, mnz, mxz);
+        EXPECT(mnx > mxx && mnz > mxz);
+    }
+
+    // ---- Java maximum radius: clipped to the +/-29,999,984 world border ---
+    {
+        SearchConfig c = cfg;
+        c.radius = kJavaMaxRadius;
+        EXPECT(validateSearchConfig(c));
+        const BlockBounds b = effectiveSearchBounds(c);
+        EXPECT_EQ(b.minX, -29999984);
+        EXPECT_EQ(b.maxX, 29999984);
+        EXPECT_EQ(b.minZ, -29999984);
+        EXPECT_EQ(b.maxZ, 29999984);
+        EXPECT_EQ(regionCount(c), 13733027344LL);
+        int mnx = 0, mxx = 0, mnz = 0, mxz = 0;
+        computeRegionBounds(b, mnx, mxx, mnz, mxz);
+        EXPECT_EQ(mnx, -58594);
+        EXPECT_EQ(mxx, 58593);
+        EXPECT_EQ(mnz, -58594);
+        EXPECT_EQ(mxz, 58593);
+
+        // Centre on a world-border corner: the square is still clipped.
+        SearchConfig corner = cfg;
+        corner.centerX = -kWorldBorder;
+        corner.centerZ = kWorldBorder;
+        corner.radius = kJavaMaxRadius;
+        EXPECT(validateSearchConfig(corner));
+        const BlockBounds cb = effectiveSearchBounds(corner);
+        EXPECT_EQ(cb.minX, -29999984);
+        EXPECT_EQ(cb.maxX, 16);
+        EXPECT_EQ(cb.minZ, -16);
+        EXPECT_EQ(cb.maxZ, 29999984);
+        EXPECT_EQ(regionCount(corner), 3433374025LL);
+    }
+
+    // ---- Bedrock maximum radius (2,097,152) --------------------------------
+    {
+        SearchConfig c = cfg;
+        c.platform = Platform::Bedrock;
+        c.versionId = defaultVersionId(Platform::Bedrock);
+        c.radius = kBedrockMaxRadius;
+        EXPECT(validateSearchConfig(c));
+        const BlockBounds b = effectiveSearchBounds(c);
+        EXPECT_EQ(b.minX, -2097152);
+        EXPECT_EQ(b.maxX, 2097152);
+        EXPECT_EQ(b.minZ, -2097152);
+        EXPECT_EQ(b.maxZ, 2097152);
+        EXPECT_EQ(regionCount(c), 67125249LL);
+        int mnx = 0, mxx = 0, mnz = 0, mxz = 0;
+        computeRegionBounds(b, mnx, mxx, mnz, mxz);
+        EXPECT_EQ(mnx, -4096);
+        EXPECT_EQ(mxx, 4096);
+        EXPECT_EQ(mnz, -4096);
+        EXPECT_EQ(mxz, 4096);
+    }
+
+    // Centre at the border plus small radius: bounds remain inside the border.
+    {
+        SearchConfig c = cfg;
+        c.centerX = kWorldBorder;
+        c.centerZ = -kWorldBorder;
+        c.radius = 100;
+        EXPECT(validateSearchConfig(c));
+        const BlockBounds b = effectiveSearchBounds(c);
+        EXPECT_EQ(b.minX, 29999884);
+        EXPECT_EQ(b.maxX, 29999984);
+        EXPECT_EQ(b.minZ, -29999984);
+        EXPECT_EQ(b.maxZ, -29999884);
+        EXPECT_EQ(regionCount(c), 1LL);
+    }
+    {
+        SearchConfig c = cfg;
+        c.centerX = kWorldBorder - 1000;
+        c.radius = 5000;
+        EXPECT(validateSearchConfig(c));
+        const BlockBounds b = effectiveSearchBounds(c);
+        EXPECT_EQ(b.minX, 29993984);
+        EXPECT_EQ(b.maxX, 29999984);
+        EXPECT_EQ(b.minZ, -5000);
+        EXPECT_EQ(b.maxZ, 5000);
+        EXPECT_EQ(regionCount(c), 240LL);
+    }
+
+    // ---- invalid configurations -------------------------------------------
+    std::string reason;
+    auto invalid = [&](SearchConfig bad, const char* what) {
+        reason.clear();
+        const bool ok = validateSearchConfig(bad, &reason);
+        if (ok || reason.empty()) {
+            std::fprintf(stderr, "FAIL expected invalid config: %s (reason=%s)\n", what,
+                         reason.c_str());
+            ++g_failures;
+        }
+        ++g_checks;
+    };
+
+    SearchConfig bad = cfg;
+    bad.centerX = kWorldBorder + 1;
+    invalid(bad, "centreX out of border");
+    EXPECT(!effectiveSearchBounds(bad).valid());
+    EXPECT_EQ(regionCount(bad), 0LL);
+
     bad = cfg;
-    bad.threads = -1;
-    EXPECT(!validateSearchConfig(bad, &reason));
-    EXPECT(!reason.empty());
-    bad.threads = 0;
-    EXPECT(validateSearchConfig(bad));
-    bad.threads = 3;
-    EXPECT(validateSearchConfig(bad));
+    bad.centerX = -kWorldBorder - 1;
+    invalid(bad, "centreX below -border");
+    bad = cfg;
+    bad.centerZ = kWorldBorder + 1;
+    invalid(bad, "centreZ out of border");
+    bad = cfg;
+    bad.centerZ = -kWorldBorder - 1;
+    invalid(bad, "centreZ below -border");
 
-    // Threshold range is -64..320 (v0.1/v0.2 fixed default is -40; tests use 320 for sorting).
+    bad = cfg;
+    bad.radius = -1;
+    invalid(bad, "negative radius");
+    EXPECT(!effectiveSearchBounds(bad).valid());
+    EXPECT_EQ(regionCount(bad), 0LL);
+
+    bad = cfg;
+    bad.radius = kJavaMaxRadius + 1;
+    invalid(bad, "Java radius over 30M");
+
+    bad = cfg;
+    bad.platform = Platform::Bedrock;
+    bad.versionId = defaultVersionId(Platform::Bedrock);
+    bad.radius = kBedrockMaxRadius + 1;
+    invalid(bad, "Bedrock radius over 2,097,152");
+
+    bad = cfg;
+    bad.platform = static_cast<Platform>(9);
+    invalid(bad, "unknown platform");
+
+    // versionId must exist in the registry and belong to the platform.
+    bad = cfg;
+    bad.versionId = 9999;
+    invalid(bad, "unknown version id");
+    bad = cfg;
+    bad.versionId = 104;  // Bedrock group on a Java config
+    invalid(bad, "cross-platform version id");
+    bad = cfg;
+    bad.platform = Platform::Bedrock;
+    bad.versionId = 6;  // Java 26.4 group on a Bedrock config
+    invalid(bad, "Java version on Bedrock config");
+    bad = cfg;
+    bad.platform = Platform::Bedrock;
+    bad.versionId = defaultVersionId(Platform::Bedrock);
+    EXPECT(validateSearchConfig(bad));  // all other defaults are valid for Bedrock
+
     bad = cfg;
     bad.lowYThreshold = -65;
-    EXPECT(!validateSearchConfig(bad, &reason));
-    EXPECT(!reason.empty());
+    invalid(bad, "lowY below -64");
     bad.lowYThreshold = 321;
-    EXPECT(!validateSearchConfig(bad));
+    invalid(bad, "lowY above 320");
+    bad = cfg;
+    bad.threads = -1;
+    invalid(bad, "negative threads");
+    bad = cfg;
+    bad.bedrockSimDistance = kMinBedrockSimDistance - 1;
+    invalid(bad, "sim distance below 4");
+    bad = cfg;
+    bad.bedrockSimDistance = kMaxBedrockSimDistance + 1;
+    invalid(bad, "sim distance above 12");
+
+    // Accepted boundary values.
+    bad = cfg;
     bad.lowYThreshold = -64;
     EXPECT(validateSearchConfig(bad));
     bad.lowYThreshold = 320;
     EXPECT(validateSearchConfig(bad));
+    bad = cfg;
+    bad.threads = 0;
+    EXPECT(validateSearchConfig(bad));
+    bad.threads = 3;
+    EXPECT(validateSearchConfig(bad));
+    bad = cfg;
+    bad.bedrockSimDistance = 4;
+    EXPECT(validateSearchConfig(bad));
+    bad.bedrockSimDistance = 12;
+    EXPECT(validateSearchConfig(bad));
+    bad = cfg;
+    bad.centerX = kWorldBorder;
+    bad.centerZ = -kWorldBorder;
+    bad.radius = 0;
+    EXPECT(validateSearchConfig(bad));
+    EXPECT_EQ(regionCount(bad), 1LL);
 
-    // tp command formatting.
+    // tp formatting and app version.
     SearchHit hit;
     hit.approxY = -55;
     hit.x = 15008;
@@ -244,66 +503,194 @@ void testSeedParsingAndConfig() {
     EXPECT(tpCommand(hit) == "/tp 15008 -55 -2784");
     SearchHit neg{-5, -12, 34};
     EXPECT(tpCommand(neg) == "/tp -12 -5 34");
-    EXPECT(std::string(kAppVersion) == "0.2.0");
+    EXPECT(std::string(kAppVersion) == "0.3.0");
 }
 
 // ---------------------------------------------------------------------------
-// Structure position + biome gate (11 known points)
+// Version registry: groups, labels, mappings, defaults
 // ---------------------------------------------------------------------------
-void testStructureAndBiome() {
-    auto world = makeCubiomesWorldGen(kKnownSeed);
-    const StructurePosition p = world->structurePosition(29, -6);
-    EXPECT_EQ(p.x, 15008);
-    EXPECT_EQ(p.z, -2784);
-    EXPECT(world->isViableSwampHut(p.x, p.z));
+void testVersionRegistry() {
+    const char* javaLabels[] = {"26.4", "26.3", "26.2", "1.21.6–26.1.2",
+                                "1.21.5", "1.21.4", "1.21–1.21.3"};
+    const int javaIds[] = {6, 0, 1, 2, 3, 4, 5};
+    const int expectedJavaMc[] = {MC_26_4, MC_26_3, MC_26_2, MC_26_1,
+                                  MC_1_21_5, MC_1_21_4, MC_1_21_3};
+    const char* bedrockLabels[] = {
+        "26.60–26.71", "26.40–26.52", "26.30–26.35", "26.20–26.23", "1.21.60–26.13",
+        "1.21.50–1.21.51", "1.20–1.21.44", "1.19", "1.18", "1.16–1.17.41", "1.14",
+        "1.7–1.13", "1.4–1.6", "1.2", "1.1", "1.0", "0.14–0.16"};
 
-    // (0,0) is not a swamp biome at the chunk-centre sample height in this seed.
-    EXPECT(!world->isViableSwampHut(0, 0));
+    // 7 Java groups (26.4 is the newest/default) + 17 Bedrock groups.
+    EXPECT_EQ(allVersions().size(), 24);
+    EXPECT_EQ(versionsForPlatform(Platform::Java).size(), 7);
+    EXPECT_EQ(versionsForPlatform(Platform::Bedrock).size(), 17);
 
-    int positioned = 0;
-    int viable = 0;
+    std::vector<const VersionInfo*> java = versionsForPlatform(Platform::Java);
+    for (int i = 0; i < 7; ++i) {
+        const VersionInfo* v = java[static_cast<std::size_t>(i)];
+        EXPECT(v != nullptr);
+        if (!v) continue;
+        EXPECT_EQ(v->id, javaIds[i]);
+        EXPECT(v->platform == Platform::Java);
+        EXPECT(std::string(v->label) == javaLabels[i]);
+        EXPECT(!v->approximate);
+        EXPECT(!v->legacySpawn);
+        EXPECT_EQ(v->bedrockIndex, -1);
+        EXPECT_EQ(v->javaMc, expectedJavaMc[i]);
+        EXPECT(findVersion(javaIds[i]) == v);
+    }
+    // All Java biome groups must map to distinct MCVersion values (26.4 newest).
+    for (int a = 0; a < 7; ++a) {
+        for (int b = a + 1; b < 7; ++b) {
+            EXPECT(java[static_cast<std::size_t>(a)]->javaMc !=
+                   java[static_cast<std::size_t>(b)]->javaMc);
+        }
+    }
+    EXPECT_EQ(defaultVersionId(Platform::Java), 6);
+    EXPECT(std::string(findVersion(defaultVersionId(Platform::Java))->label) == "26.4");
+
+    std::vector<const VersionInfo*> bedrock = versionsForPlatform(Platform::Bedrock);
+    for (int i = 0; i < 17; ++i) {
+        const VersionInfo* v = bedrock[static_cast<std::size_t>(i)];
+        EXPECT(v != nullptr);
+        if (!v) continue;
+        EXPECT_EQ(v->id, 100 + i);
+        EXPECT(v->platform == Platform::Bedrock);
+        EXPECT(std::string(v->label) == bedrockLabels[i]);
+        EXPECT_EQ(v->bedrockIndex, 16 - i);
+        EXPECT_EQ(v->javaMc, 0);
+        EXPECT((v->approximate ? 1 : 0) == (i == 16 ? 1 : 0));
+        // 1.14 (id 110) and older use the legacy 24..54 spawn shell; 1.16–1.17.41
+        // (id 109) and newer follow the simulation-distance model.
+        EXPECT((v->legacySpawn ? 1 : 0) == (i >= 10 ? 1 : 0));
+        EXPECT(findVersion(100 + i) == v);
+        EXPECT(versionForBedrockIndex(16 - i) == v);
+    }
+    EXPECT_EQ(defaultVersionId(Platform::Bedrock), 100);
+    EXPECT(std::string(findVersion(defaultVersionId(Platform::Bedrock))->label) ==
+           "26.60–26.71");
+    EXPECT(versionForBedrockIndex(-1) == nullptr);
+    EXPECT(versionForBedrockIndex(17) == nullptr);
+    EXPECT(findVersion(-1) == nullptr);
+    EXPECT(findVersion(7) == nullptr);
+    EXPECT(findVersion(99) == nullptr);
+    EXPECT(findVersion(117) == nullptr);
+    EXPECT(findVersion(9999) == nullptr);
+    EXPECT(findVersion(6) != nullptr);
+    EXPECT(versionsForPlatform(static_cast<Platform>(7)).empty());
+
+    // Factory honours platform/version membership.
+    WorldGenSettings ws;
+    EXPECT_EQ(ws.seed, 0);
+    EXPECT(ws.platform == Platform::Java);
+    EXPECT_EQ(ws.versionId, 6);  // Java 26.4, matches SearchConfig / registry default
+    EXPECT_EQ(ws.bedrockSimDistance, kDefaultBedrockSimDistance);
+    EXPECT(makeWorldGen(WorldGenSettings{1, Platform::Java, 100, 8}) == nullptr);
+    EXPECT(makeWorldGen(WorldGenSettings{1, Platform::Bedrock, 0, 8}) == nullptr);
+    EXPECT(makeWorldGen(WorldGenSettings{1, Platform::Java, 9999, 8}) == nullptr);
+    EXPECT(makeWorldGen(WorldGenSettings{1, Platform::Java, 6, 8}) != nullptr);
+    EXPECT(makeWorldGen(WorldGenSettings{1, Platform::Java, 5, 8}) != nullptr);
+    EXPECT(makeWorldGen(WorldGenSettings{1, Platform::Bedrock, 104, 8}) != nullptr);
+    EXPECT(bedrockRuntimeAvailable());
+    EXPECT(makeWorldGen(WorldGenSettings{1, Platform::Bedrock, 116, 8}) != nullptr);
+
+    // Convenience Java overloads follow the registry.
+    {
+        auto def = makeCubiomesWorldGen(kKnownSeed);
+        auto* cd = dynamic_cast<CubiomesWorldGen*>(def.get());
+        // Convenience overload now follows the registry default (26.4); the
+        // explicit version overloads resolve their own registry entry.
+        EXPECT(cd != nullptr);
+        if (cd) EXPECT(cd->javaMc() == MC_26_4);
+        auto v5 = makeCubiomesWorldGenForVersion(kKnownSeed, 5);
+        auto* c5 = dynamic_cast<CubiomesWorldGen*>(v5.get());
+        EXPECT(c5 != nullptr && c5->javaMc() == MC_1_21_3);
+        auto v6 = makeCubiomesWorldGenForVersion(kKnownSeed, 6);
+        auto* c6 = dynamic_cast<CubiomesWorldGen*>(v6.get());
+        EXPECT(c6 != nullptr && c6->javaMc() == MC_26_4);
+        EXPECT(makeCubiomesWorldGenForVersion(kKnownSeed, 104) == nullptr);
+        EXPECT(makeCubiomesWorldGenForVersion(kKnownSeed, 9999) == nullptr);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Java version groups: structure position, swamp gate, estimate, biome sample
+// ---------------------------------------------------------------------------
+void testJavaVersionGroups() {
+    for (const VersionInfo* vi : versionsForPlatform(Platform::Java)) {
+        const int id = vi->id;
+        auto g = makeWorldGen(WorldGenSettings{kKnownSeed, Platform::Java, id, 8});
+        EXPECT(g != nullptr);
+        if (!g) continue;
+        auto* cg = dynamic_cast<CubiomesWorldGen*>(g.get());
+        EXPECT(cg != nullptr);
+        if (cg) EXPECT_EQ(cg->javaMc(), vi->javaMc);
+
+        const StructurePosition p = g->structurePosition(29, -6);
+        EXPECT_EQ(p.x, 15008);
+        EXPECT_EQ(p.z, -2784);
+        EXPECT(g->isViableSwampHut(p.x, p.z));
+
+        const int exact = g->estimateFrameY(p.x, p.z);
+        EXPECT_EQ(exact, -55);
+        EXPECT(std::abs(exact - kKnown[1].trueY) <= 12);
+        // A hit for lowYThreshold=-40: early-stop must return the exact value.
+        EXPECT_EQ(g->estimateFrameY(p.x, p.z, -40), exact);
+        EXPECT_EQ(g->estimateFrameY(p.x, p.z, 0x7fffffff), exact);
+        // Not a hit at -56: any value > -56 is permissible.
+        const int early56 = g->estimateFrameY(p.x, p.z, -56);
+        EXPECT(early56 > -56);
+
+        // Map biome sample at the known hut is swamp in every Java group.
+        const int biome = g->biomeAt(p.x + 4, 63, p.z + 4);
+        EXPECT_EQ(biome, 6);
+        EXPECT(std::string(biomeName(biome)) == "swamp");
+        // v0.2's swamp gate sample height is also swamp for this point.
+        EXPECT(g->biomeAt(p.x + 8, 79, p.z + 8) == 6);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Known 11 points: structure position + biome gate + estimate regression
+// ---------------------------------------------------------------------------
+void testKnownPointsAndEstimate() {
+    auto g = makeWorldGen(WorldGenSettings{kKnownSeed, Platform::Java, kJavaDefaultId, 8});
+    EXPECT(g != nullptr);
+    if (!g) return;
+
+    int positioned = 0, viable = 0;
     for (const Known& k : kKnown) {
         const int rx = floorDiv(k.x, 512);
         const int rz = floorDiv(k.z, 512);
-        const StructurePosition pos = world->structurePosition(rx, rz);
-        if (pos.x == k.x && pos.z == k.z) ++positioned;
-        if (world->isViableSwampHut(k.x, k.z)) ++viable;
+        const StructurePosition p = g->structurePosition(rx, rz);
+        if (p.x == k.x && p.z == k.z) ++positioned;
+        if (g->isViableSwampHut(k.x, k.z)) ++viable;
     }
     std::printf("known points: structurePosition ok=%d/11, biome viable=%d/11\n", positioned,
                 viable);
     EXPECT_EQ(positioned, 11);
     EXPECT_EQ(viable, 11);
 
-    // The candidate of region (0,0) is not a swamp hut biome; even a permissive
-    // threshold must not report it. This checks the biome filter (not just the
-    // threshold) in the end-to-end search path.
-    const StructurePosition nonSwamp = world->structurePosition(0, 0);
-    EXPECT(!world->isViableSwampHut(nonSwamp.x, nonSwamp.z));
-    SearchConfig cfg = defaultSearchConfig();
-    cfg.seed = kKnownSeed;
-    cfg.regionMinX = cfg.regionMaxX = 0;
-    cfg.regionMinZ = cfg.regionMaxZ = 0;
-    cfg.lowYThreshold = 320;
-    cfg.threads = 1;
-    const SearchOutcome nonSwampOutcome = runSearch(cfg);
-    EXPECT(nonSwampOutcome.error == SearchError::None);
-    EXPECT(nonSwampOutcome.progress.completed);
-    EXPECT(!nonSwampOutcome.cancelled);
-    EXPECT_EQ(nonSwampOutcome.hits.size(), 0);
-    std::printf("  non-swamp candidate (%d,%d) in region (0,0) filtered; hits=%zu\n", nonSwamp.x,
-                nonSwamp.z, nonSwampOutcome.hits.size());
-}
+    // Candidate of region (0,0) is not swamp: search must filter it even at a
+    // permissive threshold (checks the biome gate, not just low-Y).
+    const StructurePosition nonSwamp = g->structurePosition(0, 0);
+    EXPECT(!g->isViableSwampHut(nonSwamp.x, nonSwamp.z));
+    {
+        SearchOutcome o = searchAt(kKnownSeed, nonSwamp.x, nonSwamp.z, 0, 320, 1);
+        EXPECT(o.error == SearchError::None);
+        EXPECT(o.progress.completed);
+        EXPECT(!o.cancelled);
+        EXPECT_EQ(o.progress.totalRegions, 1);
+        EXPECT_EQ(o.progress.processedRegions, 1);
+        EXPECT_EQ(o.hits.size(), 0);
+        std::printf("  non-swamp candidate (%d,%d) in region (0,0) filtered; hits=%zu\n",
+                    nonSwamp.x, nonSwamp.z, o.hits.size());
+    }
 
-// ---------------------------------------------------------------------------
-// Approximate Y regression against the 11 reference points
-// ---------------------------------------------------------------------------
-void testEstimateKnownPoints() {
-    auto world = makeCubiomesWorldGen(kKnownSeed);
-    int exact = 0;
-    int withinOne = 0;
-    int withinTen = 0;
+    // ---- approximate Y regression -----------------------------------------
+    int exact = 0, withinOne = 0, withinTen = 0;
     for (const Known& k : kKnown) {
-        const int approx = world->estimateFrameY(k.x, k.z);
+        const int approx = g->estimateFrameY(k.x, k.z);
         const int diff = approx - k.trueY;
         std::printf("  known (%d,%d): trueY=%d approxFootprint=%d diff=%+d\n", k.x, k.z,
                     k.trueY, approx, diff);
@@ -312,32 +699,88 @@ void testEstimateKnownPoints() {
         if (diff == 0) ++exact;
         if (std::abs(diff) <= 1) ++withinOne;
         if (std::abs(diff) <= 10) ++withinTen;
+        // Every reference point is a low-Y hit (all approx <= -40): the
+        // early-stop variant must equal exact for hits.
+        EXPECT_EQ(g->estimateFrameY(k.x, k.z, -40), approx);
+        EXPECT_EQ(g->estimateFrameY(k.x, k.z, 0x7fffffff), approx);
+        EXPECT(g->estimateFrameY(k.x, k.z, k.approxY - 1) > k.approxY - 1);
     }
     std::printf("known points: exact=%d/11 within1=%d/11 within10=%d/11\n", exact, withinOne,
                 withinTen);
-    // Measured v0.1 result: 8 exact, 10 within 1, 11 within 10; point 11 is -9.
     EXPECT_EQ(exact, 8);
     EXPECT_EQ(withinOne, 10);
     EXPECT_EQ(withinTen, 11);
-    EXPECT_EQ(world->estimateFrameY(kKnown[10].x, kKnown[10].z) - kKnown[10].trueY, -9);
+    EXPECT_EQ(g->estimateFrameY(kKnown[10].x, kKnown[10].z) - kKnown[10].trueY, -9);
 }
 
 // ---------------------------------------------------------------------------
-// End-to-end: each known point is found in its own structure region
+// Early-stop correctness across a wider candidate window
+// ---------------------------------------------------------------------------
+void testEarlyStopCorrectness() {
+    auto g = makeWorldGen(WorldGenSettings{kKnownSeed, Platform::Java, kJavaDefaultId, 8});
+    EXPECT(g != nullptr);
+    if (!g) return;
+
+    // Window rx 24..34, rz -12..0: measured 10 swamp candidates, 1 low-Y hit.
+    int viable = 0, hits = 0, earlyTriggered = 0, mismatches = 0;
+    for (int rz = -12; rz <= 0; ++rz) {
+        for (int rx = 24; rx <= 34; ++rx) {
+            const StructurePosition p = g->structurePosition(rx, rz);
+            if (!g->isViableSwampHut(p.x, p.z)) continue;
+            ++viable;
+            const int exactY = g->estimateFrameY(p.x, p.z);
+            const int early = g->estimateFrameY(p.x, p.z, -40);
+            const int exactEarly320 = g->estimateFrameY(p.x, p.z, 320);
+            if (exactEarly320 != exactY) {
+                ++mismatches;
+                std::fprintf(stderr, "FAIL early(320) != exact at (%d,%d): %d vs %d\n", p.x,
+                             p.z, exactEarly320, exactY);
+            }
+            if (exactY <= -40) {
+                ++hits;
+                if (early != exactY) {
+                    ++mismatches;
+                    std::fprintf(stderr, "FAIL hit early mismatch (%d,%d): exact=%d early=%d\n",
+                                 p.x, p.z, exactY, early);
+                }
+            } else {
+                if (early != exactY) ++earlyTriggered;
+                // Non-hits may be cut short; the returned value must prove it
+                // is not a hit (> threshold), and anything other than exact
+                // must be threshold+1 from the early exit.
+                if (early <= -40 || (early != exactY && early != -39)) {
+                    ++mismatches;
+                    std::fprintf(stderr, "FAIL bad early non-hit (%d,%d): exact=%d early=%d\n",
+                                 p.x, p.z, exactY, early);
+                }
+            }
+        }
+    }
+    std::printf("early-stop window (11x13 regions): viable=%d hits=%d earlyTriggered=%d mismatches=%d\n",
+                viable, hits, earlyTriggered, mismatches);
+    EXPECT_EQ(viable, 10);
+    EXPECT_EQ(hits, 1);
+    EXPECT_EQ(earlyTriggered, 9);
+    EXPECT_EQ(mismatches, 0);
+
+}
+
+// ---------------------------------------------------------------------------
+// End-to-end: every known point found via a centre/radius=0 search
 // ---------------------------------------------------------------------------
 void testKnownRegionsEndToEnd() {
+    auto g = makeWorldGen(WorldGenSettings{kKnownSeed, Platform::Java, kJavaDefaultId, 8});
+    EXPECT(g != nullptr);
     int matched = 0;
-    int excludedNeighbours = 0;
     const auto startAll = std::chrono::steady_clock::now();
     for (const Known& k : kKnown) {
-        const int rx = floorDiv(k.x, 512);
-        const int rz = floorDiv(k.z, 512);
         SearchConfig cfg = defaultSearchConfig();
         cfg.seed = kKnownSeed;
-        cfg.regionMinX = cfg.regionMaxX = rx;
-        cfg.regionMinZ = cfg.regionMaxZ = rz;
+        cfg.centerX = k.x;
+        cfg.centerZ = k.z;
+        cfg.radius = 0;
         cfg.threads = 1;
-
+        EXPECT_EQ(regionCount(cfg), 1LL);
         const SearchOutcome outcome = runSearch(cfg);
         EXPECT(outcome.error == SearchError::None);
         EXPECT(!outcome.cancelled);
@@ -345,39 +788,39 @@ void testKnownRegionsEndToEnd() {
         EXPECT_EQ(outcome.progress.processedRegions, 1);
         EXPECT_EQ(outcome.progress.totalRegions, 1);
         EXPECT_EQ(outcome.progress.hits, 1);
+        EXPECT(!outcome.progress.coveragePhase);
         EXPECT_EQ(outcome.hits.size(), 1);
         if (outcome.hits.size() == 1) {
             const SearchHit& h = outcome.hits[0];
             EXPECT_EQ(h.approxY, k.approxY);
             EXPECT_EQ(h.x, k.x);
             EXPECT_EQ(h.z, k.z);
-            EXPECT(tpCommand(h) ==
-                   "/tp " + std::to_string(k.x) + " " + std::to_string(k.approxY) + " " +
-                       std::to_string(k.z));
+            EXPECT(tpCommand(h) == "/tp " + std::to_string(k.x) + " " +
+                                       std::to_string(k.approxY) + " " + std::to_string(k.z));
             if (h.x == k.x && h.z == k.z && h.approxY == k.approxY) ++matched;
         }
     }
-    std::printf("known regions end-to-end: matched=%d/11 elapsed=%.2fs\n", matched,
-                elapsedSince(startAll));
+    std::printf("known regions end-to-end (centre=hit, r=0): matched=%d/11 elapsed=%.2fs\n",
+                matched, elapsedSince(startAll));
     EXPECT_EQ(matched, 11);
 
-    // Immediate neighbours of (29,-6) contain no low-Y hit for this seed.
-    for (int which = 0; which < 3; ++which) {
+    // Immediate neighbours of (29,-6) contain no low-Y hit; put the centre on
+    // each neighbour's structure candidate with radius 0 so only that region is
+    // enumerated and the origin is exactly on the boundary.
+    int excludedNeighbours = 0;
+    const int nbr[3][2] = {{28, -6}, {29, -7}, {30, -6}};
+    for (const auto& rc : nbr) {
+        const StructurePosition p = g->structurePosition(rc[0], rc[1]);
         SearchConfig cfg = defaultSearchConfig();
         cfg.seed = kKnownSeed;
+        cfg.centerX = p.x;
+        cfg.centerZ = p.z;
+        cfg.radius = 0;
         cfg.threads = 1;
-        if (which == 0) {
-            cfg.regionMinX = cfg.regionMaxX = 28;
-            cfg.regionMinZ = cfg.regionMaxZ = -6;
-        } else if (which == 1) {
-            cfg.regionMinX = cfg.regionMaxX = 29;
-            cfg.regionMinZ = cfg.regionMaxZ = -7;
-        } else {
-            cfg.regionMinX = cfg.regionMaxX = 30;
-            cfg.regionMinZ = cfg.regionMaxZ = -6;
-        }
         const SearchOutcome outcome = runSearch(cfg);
+        EXPECT(outcome.error == SearchError::None);
         EXPECT(outcome.progress.completed);
+        EXPECT_EQ(outcome.progress.processedRegions, 1);
         EXPECT_EQ(outcome.hits.size(), 0);
         if (outcome.hits.empty()) ++excludedNeighbours;
     }
@@ -385,24 +828,79 @@ void testKnownRegionsEndToEnd() {
 }
 
 // ---------------------------------------------------------------------------
-// Small range search: known hit + progress callbacks
+// Centre/radius boundary inclusion: |x-cx| <= R and |z-cz| <= R are inclusive
+// ---------------------------------------------------------------------------
+void testCenterRadiusBoundaries() {
+    // (15008,-2784) is the low-Y hit of region (29,-6).
+    struct Case {
+        const char* name;
+        long long cx, cz, radius;
+        int expectHits;
+        long long expectRegions;
+    };
+    const Case cases[] = {
+        {"centre on hit r=0", 15008, -2784, 0, 1, 1},
+        {"x max boundary included", 14908, -2784, 100, 1, 2},
+        {"x max boundary excluded", 14908, -2784, 99, 0, 2},
+        {"x min boundary included", 15108, -2784, 100, 1, 1},
+        {"x min boundary excluded", 15108, -2784, 99, 0, 1},
+        {"z max boundary included", 15008, -2884, 100, 1, 1},
+        {"z max boundary excluded", 15008, -2884, 99, 0, 1},
+        {"z min boundary included", 15008, -2684, 100, 1, 1},
+        {"z min boundary excluded", 15008, -2684, 99, 0, 1},
+        {"corner max/max included", 14908, -2884, 100, 1, 2},
+        {"corner min/min included", 15108, -2684, 100, 1, 1},
+        {"positive-x only misses", 14008, -2784, 100, 0, 1},
+    };
+    for (const Case& c : cases) {
+        const SearchConfig cfg = [&] {
+            SearchConfig s = defaultSearchConfig();
+            s.seed = kKnownSeed;
+            s.centerX = c.cx;
+            s.centerZ = c.cz;
+            s.radius = c.radius;
+            s.threads = 1;
+            return s;
+        }();
+        EXPECT(validateSearchConfig(cfg));
+        EXPECT_EQ(regionCount(cfg), c.expectRegions);
+        const SearchOutcome o = runSearch(cfg);
+        EXPECT(o.error == SearchError::None);
+        EXPECT(o.progress.completed);
+        EXPECT_EQ(o.progress.processedRegions, c.expectRegions);
+        EXPECT_EQ(o.progress.totalRegions, c.expectRegions);
+        if (static_cast<int>(o.hits.size()) != c.expectHits) {
+            std::fprintf(stderr, "FAIL boundary case '%s': hits=%zu expected=%d\n", c.name,
+                         o.hits.size(), c.expectHits);
+        }
+        EXPECT_EQ(static_cast<int>(o.hits.size()), c.expectHits);
+        for (const SearchHit& h : o.hits) {
+            EXPECT(h.x >= cfg.centerX - cfg.radius && h.x <= cfg.centerX + cfg.radius);
+            EXPECT(h.z >= cfg.centerZ - cfg.radius && h.z <= cfg.centerZ + cfg.radius);
+            EXPECT(std::llabs((long long)h.x - cfg.centerX) <= cfg.radius);
+            EXPECT(std::llabs((long long)h.z - cfg.centerZ) <= cfg.radius);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Small range search: 401x401 regions, known hit + progress callbacks
 // ---------------------------------------------------------------------------
 void testSearchSmallRange() {
     SearchConfig config = defaultSearchConfig();
     config.seed = kKnownSeed;
-    config.regionMinX = -200;
-    config.regionMaxX = 200;
-    config.regionMinZ = -200;
-    config.regionMaxZ = 200;
+    config.centerX = 0;
+    config.centerZ = 0;
+    config.radius = 102400;  // blocks -> regions -200..200 (160,801)
     config.threads = 0;
+    EXPECT_EQ(regionCount(config), 160801LL);
 
     ProgressLog log;
     const auto start = std::chrono::steady_clock::now();
     const SearchOutcome outcome = runSearch(config, nullptr,
                                             [&log](const SearchProgress& p) { log.add(p); });
     const double elapsed = elapsedSince(start);
-
-    std::printf("small search [-200..200]^2: hits=%zu elapsed=%.2fs processed=%lld/%lld\n",
+    std::printf("small search centre 0 r=102400: hits=%zu elapsed=%.2fs processed=%lld/%lld\n",
                 outcome.hits.size(), elapsed,
                 static_cast<long long>(outcome.progress.processedRegions),
                 static_cast<long long>(outcome.progress.totalRegions));
@@ -410,10 +908,14 @@ void testSearchSmallRange() {
     EXPECT(!outcome.cancelled);
     EXPECT(outcome.progress.completed);
     EXPECT(!outcome.progress.cancelled);
+    EXPECT(!outcome.progress.coveragePhase);
     EXPECT_EQ(outcome.progress.processedRegions, 160801LL);
     EXPECT_EQ(outcome.progress.totalRegions, 160801LL);
     EXPECT_EQ(outcome.progress.hits, 1);
     EXPECT_EQ(outcome.hits.size(), 1);
+    EXPECT(outcome.config.seed == config.seed && outcome.config.centerX == config.centerX &&
+           outcome.config.centerZ == config.centerZ && outcome.config.radius == config.radius &&
+           outcome.config.versionId == config.versionId);
     if (!outcome.hits.empty()) {
         EXPECT_EQ(outcome.hits[0].approxY, -55);
         EXPECT_EQ(outcome.hits[0].x, 15008);
@@ -421,7 +923,6 @@ void testSearchSmallRange() {
         EXPECT(tpCommand(outcome.hits[0]) == "/tp 15008 -55 -2784");
     }
 
-    // Progress callbacks: never concurrent, monotonic, final snapshot is complete.
     const std::vector<SearchProgress> events = log.snapshot();
     EXPECT(!log.overlapped.load());
     EXPECT(events.size() >= 2);
@@ -441,6 +942,7 @@ void testSearchSmallRange() {
         const SearchProgress& last = events.back();
         EXPECT(last.completed);
         EXPECT(!last.cancelled);
+        EXPECT(!last.coveragePhase);
         EXPECT_EQ(last.processedRegions, 160801LL);
         EXPECT_EQ(last.hits, 1);
         EXPECT_EQ(last.processedRegions, outcome.progress.processedRegions);
@@ -448,6 +950,24 @@ void testSearchSmallRange() {
     }
     std::printf("  progress callbacks=%zu (final completed=%d)\n", events.size(),
                 events.empty() ? 0 : (events.back().completed ? 1 : 0));
+
+    // No-hit seed over the same square: 0 hits, clean completion.
+    {
+        SearchConfig nh = config;
+        nh.seed = 123456789;
+        nh.threads = 4;
+        const SearchOutcome o = runSearch(nh);
+        std::printf("no-hit seed 123456789 centre 0 r=102400: hits=%zu processed=%lld/%lld\n",
+                    o.hits.size(), static_cast<long long>(o.progress.processedRegions),
+                    static_cast<long long>(o.progress.totalRegions));
+        EXPECT(o.error == SearchError::None);
+        EXPECT(!o.cancelled);
+        EXPECT(o.progress.completed);
+        EXPECT_EQ(o.progress.totalRegions, 160801LL);
+        EXPECT_EQ(o.progress.processedRegions, 160801LL);
+        EXPECT_EQ(o.progress.hits, 0);
+        EXPECT(o.hits.empty());
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -456,13 +976,15 @@ void testSearchSmallRange() {
 void testThreadConsistencyAndSorting() {
     SearchConfig base = defaultSearchConfig();
     base.seed = kKnownSeed;
-    base.regionMinX = base.regionMinZ = -20;
-    base.regionMaxX = base.regionMaxZ = 19;
-    base.lowYThreshold = 320;  // permissive: captures every swamp candidate in the patch
+    base.centerX = 0;
+    base.centerZ = 0;
+    base.radius = 10239;  // blocks -> regions -20..19 (1,600)
+    base.lowYThreshold = 320;
+    EXPECT_EQ(regionCount(base), 1600LL);
+
     const int threadCounts[3] = {1, 4, 12};
     SearchOutcome runs[3];
     double seconds[3] = {0.0, 0.0, 0.0};
-
     for (int i = 0; i < 3; ++i) {
         SearchConfig cfg = base;
         cfg.threads = threadCounts[i];
@@ -485,7 +1007,6 @@ void testThreadConsistencyAndSorting() {
         return a.z < b.z;
     };
 
-    // Same hit set and same order for every thread count.
     for (int t = 1; t < 3; ++t) {
         EXPECT_EQ(runs[t].hits.size(), runs[0].hits.size());
         const std::size_t n = std::min(runs[0].hits.size(), runs[t].hits.size());
@@ -504,24 +1025,24 @@ void testThreadConsistencyAndSorting() {
         EXPECT_EQ(equalPrefix, n);
     }
 
-    // Sorted by (approxY, x, z), strictly unique, every hit re-derived independently.
-    auto world = makeCubiomesWorldGen(kKnownSeed);
+    auto world = makeWorldGen(WorldGenSettings{kKnownSeed, Platform::Java, kJavaDefaultId, 8});
+    EXPECT(world != nullptr);
+    if (!world) return;
     std::vector<SearchHit> sorted = runs[0].hits;
     std::sort(sorted.begin(), sorted.end(), keyLess);
-    int sortedOk = 0;
-    int derivedOk = 0;
-    int inBounds = 0;
+    int sortedOk = 0, derivedOk = 0, inBounds = 0;
     for (std::size_t i = 0; i < runs[0].hits.size(); ++i) {
         if (runs[0].hits[i].approxY == sorted[i].approxY && runs[0].hits[i].x == sorted[i].x &&
             runs[0].hits[i].z == sorted[i].z) {
             ++sortedOk;
         }
         const SearchHit& h = runs[0].hits[i];
+        if (std::llabs((long long)h.x - base.centerX) <= base.radius &&
+            std::llabs((long long)h.z - base.centerZ) <= base.radius) {
+            ++inBounds;
+        }
         const int rx = floorDiv(h.x, 512);
         const int rz = floorDiv(h.z, 512);
-        const bool within = rx >= base.regionMinX && rx <= base.regionMaxX &&
-                            rz >= base.regionMinZ && rz <= base.regionMaxZ;
-        if (within) ++inBounds;
         const StructurePosition pos = world->structurePosition(rx, rz);
         if (pos.x == h.x && pos.z == h.z && world->isViableSwampHut(h.x, h.z) &&
             world->estimateFrameY(h.x, h.z) == h.approxY && h.approxY <= base.lowYThreshold) {
@@ -545,25 +1066,805 @@ void testThreadConsistencyAndSorting() {
         EXPECT_EQ(runs[0].hits.back().z, 7296);
     }
 
-    // All candidates that pass the biome gate are reported at threshold 320,
-    // and no non-swamp candidate is: count matches the hit set exactly.
     int viableCount = 0;
-    for (int rz = base.regionMinZ; rz <= base.regionMaxZ; ++rz) {
-        for (int rx = base.regionMinX; rx <= base.regionMaxX; ++rx) {
+    for (int rz = -20; rz <= 19; ++rz) {
+        for (int rx = -20; rx <= 19; ++rx) {
             const StructurePosition pos = world->structurePosition(rx, rz);
             if (world->isViableSwampHut(pos.x, pos.z)) ++viableCount;
         }
     }
     EXPECT_EQ(viableCount, 33);
-    std::printf("patch [-20..19]^2: viable candidates=%d, hits=%zu, ordering/thread consistency ok\n",
+    std::printf("patch regions -20..19: viable candidates=%d, hits=%zu, ordering/thread consistency ok\n",
                 viableCount, runs[0].hits.size());
+}
+
+// ---------------------------------------------------------------------------
+// Bedrock spawn-shell model rules
+// ---------------------------------------------------------------------------
+void testBedrockSpawnModel() {
+    // Modern, D=4: 24..44, no chunk constraint.
+    for (int d : {4, 5, 8, 12}) {
+        BedrockSpawnModel m = bedrockSpawnModel(false, d);
+        EXPECT_EQ(m.innerRadius, 24);
+        EXPECT(!m.legacySpawn);
+        EXPECT(m.modernSimDistance());
+        EXPECT_EQ(m.simDistance, d);
+        if (d == 4) {
+            EXPECT_EQ(m.outerRadius, 44);
+            EXPECT_EQ(m.chunkTaxicabLimit, 0);
+            EXPECT(!m.usesChunkTaxicab());
+        } else {
+            EXPECT_EQ(m.outerRadius, 128);
+            EXPECT_EQ(m.chunkTaxicabLimit, d - 1);
+            EXPECT(m.usesChunkTaxicab());
+        }
+    }
+    // Clamping to 4..12.
+    {
+        BedrockSpawnModel lo = bedrockSpawnModel(false, 3);
+        EXPECT_EQ(lo.simDistance, 4);
+        EXPECT_EQ(lo.outerRadius, 44);
+        EXPECT_EQ(lo.chunkTaxicabLimit, 0);
+        BedrockSpawnModel hi = bedrockSpawnModel(false, 13);
+        EXPECT_EQ(hi.simDistance, 12);
+        EXPECT_EQ(hi.outerRadius, 128);
+        EXPECT_EQ(hi.chunkTaxicabLimit, 11);
+    }
+    // Legacy (<1.18): fixed 24..54, simulation distance ignored geometrically.
+    for (int d : {4, 8, 12}) {
+        BedrockSpawnModel m = bedrockSpawnModel(true, d);
+        EXPECT_EQ(m.innerRadius, 24);
+        EXPECT_EQ(m.outerRadius, 54);
+        EXPECT_EQ(m.chunkTaxicabLimit, 0);
+        EXPECT(m.legacySpawn);
+        EXPECT(!m.modernSimDistance());
+        EXPECT(!m.usesChunkTaxicab());
+        EXPECT_EQ(m.simDistance, d);
+    }
+    {
+        BedrockSpawnModel lo = bedrockSpawnModel(true, 0);
+        EXPECT_EQ(lo.simDistance, 4);
+        EXPECT_EQ(lo.outerRadius, 54);
+        BedrockSpawnModel hi = bedrockSpawnModel(true, 99);
+        EXPECT_EQ(hi.simDistance, 12);
+        EXPECT_EQ(hi.outerRadius, 54);
+    }
+    // Registry legacy flag maps exactly to <1.18 spawn model.
+    for (const VersionInfo& v : allVersions()) {
+        if (v.platform != Platform::Bedrock) continue;
+        BedrockSpawnModel m = bedrockSpawnModel(v.legacySpawn, 8);
+        if (v.legacySpawn) {
+            EXPECT_EQ(m.outerRadius, 54);
+            EXPECT_EQ(m.chunkTaxicabLimit, 0);
+            EXPECT(m.legacySpawn);
+        } else {
+            EXPECT_EQ(m.outerRadius, 128);
+            EXPECT_EQ(m.chunkTaxicabLimit, 7);
+            EXPECT(!m.legacySpawn);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Bedrock adapter vectors (structure positions, biome gates, version groups)
+// ---------------------------------------------------------------------------
+void testBedrockAdapterVectors() {
+    EXPECT(bedrockRuntimeAvailable());
+    auto mod = makeWorldGen(WorldGenSettings{12345, Platform::Bedrock, kBedrockModernId, 8});
+    EXPECT(mod != nullptr);
+    if (!mod) return;
+
+    // Required known vector.
+    const StructurePosition p = mod->structurePosition(-61, -31);
+    EXPECT_EQ(p.x, -30984);
+    EXPECT_EQ(p.z, -15752);
+    EXPECT(mod->isViableSwampHut(p.x, p.z));
+    EXPECT(mod->isViableSwampHut(-11256, -488));
+    EXPECT(mod->isViableSwampHut(-504, -16248));
+    EXPECT(!mod->isViableSwampHut(-11480, -4376));
+    EXPECT(!mod->isViableSwampHut(104, 56));
+
+    std::printf("Bedrock version-group gate vectors (seed 12345):\n");
+    // Groups whose biome gate at (-30984,-15752) is swamp (1.18..26.60 groups,
+    // ids 100..108): same origin and swamp gate. (1.16–1.17.41, id 109, also
+    // uses the modern spawn model but has the older biome gate; see below.)
+    for (int id = 100; id <= 108; ++id) {
+        auto g = makeWorldGen(WorldGenSettings{12345, Platform::Bedrock, id, 8});
+        EXPECT(g != nullptr);
+        if (!g) continue;
+        const StructurePosition q = g->structurePosition(-61, -31);
+        EXPECT_EQ(q.x, -30984);
+        EXPECT_EQ(q.z, -15752);
+        EXPECT(g->isViableSwampHut(q.x, q.z));
+        const int b = g->biomeAt(q.x, 63, q.z);
+        EXPECT_EQ(b, 6);
+        EXPECT(std::string(biomeName(b)) == "swamp");
+        std::printf("  id=%d [%s] origin=(%d,%d) gate=1 biome=%s\n", id, findVersion(id)->label,
+                    q.x, q.z, biomeName(b));
+    }
+    // Old-biome groups (1.16–1.17.41 and the legacy-spawn groups 1.14 and
+    // older): identical origin, but (-30984,-15752) is not swamp there.
+    for (int id = kBedrockGateFalseFirstId; id <= 116; ++id) {
+        auto g = makeWorldGen(WorldGenSettings{12345, Platform::Bedrock, id, 8});
+        EXPECT(g != nullptr);
+        if (!g) continue;
+        const StructurePosition q = g->structurePosition(-61, -31);
+        EXPECT_EQ(q.x, -30984);
+        EXPECT_EQ(q.z, -15752);
+        EXPECT(!g->isViableSwampHut(q.x, q.z));
+        const std::string name = biomeName(g->biomeAt(q.x, 63, q.z));
+        if (id <= 112) EXPECT(name == "deep_lukewarm_ocean");
+        else EXPECT(name == "deep_ocean");
+        std::printf("  id=%d [%s] origin=(%d,%d) gate=0 biome=%s\n", id, findVersion(id)->label,
+                    q.x, q.z, name.c_str());
+    }
+
+    // Version-group split: 1.18 only at region (-23,-9) -> (-11480,-4376).
+    {
+        const StructurePosition q = mod->structurePosition(-23, -9);
+        EXPECT_EQ(q.x, -11480);
+        EXPECT_EQ(q.z, -4376);
+        auto g108 = makeWorldGen(WorldGenSettings{12345, Platform::Bedrock, 108, 8});
+        auto g107 = makeWorldGen(WorldGenSettings{12345, Platform::Bedrock, 107, 8});
+        auto g109 = makeWorldGen(WorldGenSettings{12345, Platform::Bedrock, kBedrockLegacyId, 8});
+        EXPECT(g108 && g107 && g109);
+        if (g108 && g107 && g109) {
+            EXPECT(g108->isViableSwampHut(q.x, q.z));
+            EXPECT(!g107->isViableSwampHut(q.x, q.z));
+            EXPECT(!g109->isViableSwampHut(q.x, q.z));
+            EXPECT(std::string(biomeName(g108->biomeAt(q.x, 63, q.z))) == "swamp");
+            EXPECT(std::string(biomeName(g107->biomeAt(q.x, 63, q.z))) == "savanna");
+            EXPECT(std::string(biomeName(g109->biomeAt(q.x, 63, q.z))) == "forest");
+        }
+    }
+    // Region (0,0): origin same for all Bedrock groups; never swamp.
+    // Biome sample itself differs by era (modern 1.21.60 ocean, legacy 1.16 river).
+    {
+        auto g104 = makeWorldGen(WorldGenSettings{12345, Platform::Bedrock, kBedrockModernId, 8});
+        auto g109 = makeWorldGen(WorldGenSettings{12345, Platform::Bedrock, kBedrockLegacyId, 8});
+        EXPECT(g104 && g109);
+        for (auto* g : {g104.get(), g109.get()}) {
+            if (!g) continue;
+            const StructurePosition q = g->structurePosition(0, 0);
+            EXPECT_EQ(q.x, 104);
+            EXPECT_EQ(q.z, 56);
+            EXPECT(!g->isViableSwampHut(q.x, q.z));
+        }
+        if (g104 && g109) {
+            EXPECT(std::string(biomeName(g104->biomeAt(104, 63, 56))) == "ocean");
+            EXPECT(std::string(biomeName(g109->biomeAt(104, 63, 56))) == "river");
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Bedrock window scans: total huts + first-hit regressions for five seeds
+// ---------------------------------------------------------------------------
+void testBedrockWindowVectors() {
+    struct Vec {
+        long long seed;
+        int count;
+        int scanX, scanZ;   // first viable origin in (rz asc, rx asc) scan order
+        int byX, byZ;       // lexicographically first origin by (x, z)
+    };
+    // Window rx -80..79, rz -40..39 (12,800 regions), version 1.21.60–26.10.
+    const Vec vecs[] = {
+        {12345, 84, 37912, -20136, -40808, 11960},
+        {0, 149, 22264, -20296, -40200, 8312},
+        {1, 111, -1288, -20456, -38632, 7544},
+        {42, 133, 17032, -20120, -40888, 17512},
+        {987654321, 172, -4456, -20168, -40696, -7320},
+    };
+    auto g = makeWorldGen(WorldGenSettings{1, Platform::Bedrock, kBedrockModernId, 8});
+    EXPECT(g != nullptr);
+    if (!g) return;
+    for (const Vec& v : vecs) {
+        auto wg = makeWorldGen(WorldGenSettings{v.seed, Platform::Bedrock, kBedrockModernId, 8});
+        EXPECT(wg != nullptr);
+        if (!wg) continue;
+        std::vector<BedrockHut> huts;
+        for (int rz = -40; rz <= 39; ++rz) {
+            for (int rx = -80; rx <= 79; ++rx) {
+                const StructurePosition p = wg->structurePosition(rx, rz);
+                if (p.x == 0 && p.z == 0) continue;
+                if (wg->isViableSwampHut(p.x, p.z)) huts.push_back(BedrockHut{p.x, p.z});
+            }
+        }
+        std::printf("Bedrock window seed=%lld: huts=%zu (expect %d), scan-first=(%d,%d)\n", v.seed,
+                    huts.size(), v.count, v.scanX, v.scanZ);
+        EXPECT_EQ(huts.size(), v.count);
+        if (!huts.empty()) {
+            EXPECT_EQ(huts.front().x, v.scanX);
+            EXPECT_EQ(huts.front().z, v.scanZ);
+        }
+        BedrockHut minHut{0, 0};
+        bool haveMin = false;
+        for (const BedrockHut& h : huts) {
+            if (!haveMin || h.x < minHut.x || (h.x == minHut.x && h.z < minHut.z)) {
+                minHut = h;
+                haveMin = true;
+            }
+        }
+        if (haveMin) {
+            EXPECT_EQ(minHut.x, v.byX);
+            EXPECT_EQ(minHut.z, v.byZ);
+        }
+    }
+    // Small centred square: 4,225 regions (centre 0, radius 16,384 blocks) for
+    // seed 12345 has 25 swamp huts in the 1.21.60–26.10 group.
+    {
+        const SearchOutcome o = bedrockSearch(12345, kBedrockModernId, 0, 0, 16384, 8, 4);
+        EXPECT(o.error == SearchError::None);
+        EXPECT(o.progress.completed);
+        EXPECT_EQ(o.progress.totalRegions, 4225);
+        EXPECT_EQ(o.progress.hits, 25);
+        EXPECT_EQ(o.coverage.totalHuts, 25);
+        EXPECT_EQ(o.coverage.count, 1);
+        EXPECT(o.coverage.valid);
+        EXPECT_EQ(o.coverage.huts.size(), 1);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Coverage solver: boundary semantics, duplicates, tie-break, cancellation
+// ---------------------------------------------------------------------------
+void testBedrockCoverageSolver() {
+    const BedrockSpawnModel d8 = bedrockSpawnModel(false, 8);
+    const BedrockSpawnModel d4 = bedrockSpawnModel(false, 4);
+    const BedrockSpawnModel legacy = bedrockSpawnModel(true, 8);
+    const std::vector<BedrockHut> one = {{0, 0}};
+
+    auto cov = [](const std::vector<BedrockHut>& hs, BlockBounds b, const BedrockSpawnModel& m) {
+        return findBestBedrockCoverage(hs, b, m, nullptr);
+    };
+
+    // ---- empty / no-cover cases -------------------------------------------
+    {
+        const BedrockCoverage c = cov({}, BlockBounds{-10, 10, -10, 10}, d8);
+        EXPECT(!c.valid);
+        EXPECT_EQ(c.count, 0);
+        EXPECT_EQ(c.totalHuts, 0);
+        EXPECT(c.huts.empty());
+        EXPECT_EQ(c.centerX, -10);
+        EXPECT_EQ(c.centerZ, -10);
+    }
+    {
+        const BedrockCoverage c = cov(one, BlockBounds{0, 0, 0, 0}, d8);
+        EXPECT(!c.valid);
+        EXPECT_EQ(c.count, 0);
+        EXPECT_EQ(c.totalHuts, 1);
+        EXPECT(c.huts.empty());
+        EXPECT_EQ(c.centerX, 0);
+        EXPECT_EQ(c.centerZ, 0);
+    }
+    {
+        // Far-away square: nearest center (200,200) is ~283 blocks from the
+        // hut, well outside the 128 shell, so no plan is possible.
+        const BedrockCoverage c = cov(one, BlockBounds{200, 250, 200, 250}, d8);
+        EXPECT(!c.valid);
+        EXPECT_EQ(c.count, 0);
+        EXPECT_EQ(c.totalHuts, 1);
+        EXPECT_EQ(c.centerX, 200);
+        EXPECT_EQ(c.centerZ, 200);
+    }
+
+    // ---- single-hut exact boundaries, modern D=8: 24..128 + chunk diff <= 7 -
+    // Bounds restricted to one candidate center makes the expected optimum
+    // unambiguous. Negative chunk boundaries exercise floor division.
+    struct OneCase {
+        const char* name;
+        BlockBounds b;
+        const BedrockSpawnModel* m;
+        bool valid;
+        int cx, cz;
+    };
+    {
+        const OneCase cases[] = {
+            {"D8 d=24 included", {24, 24, 0, 0}, &d8, true, 24, 0},
+            {"D8 d=23 excluded", {23, 23, 0, 0}, &d8, false, 23, 0},
+            {"D8 x=112 boundary valid", {112, 112, 0, 0}, &d8, true, 112, 0},
+            {"D8 x=128 chunk diff 8 invalid", {128, 128, 0, 0}, &d8, false, 128, 0},
+            {"D8 x=-112 boundary valid", {-112, -112, 0, 0}, &d8, true, -112, 0},
+            {"D8 x=-111 valid", {-111, -111, 0, 0}, &d8, true, -111, 0},
+            {"D8 x=-128 chunk diff 8 invalid", {-128, -128, 0, 0}, &d8, false, -128, 0},
+            {"D8 z=-112 boundary valid", {0, 0, -112, -112}, &d8, true, 0, -112},
+            {"D8 z=-128 invalid", {0, 0, -128, -128}, &d8, false, 0, -128},
+            {"D8 x=-112 z=15 valid", {-112, -112, 15, 15}, &d8, true, -112, 15},
+            {"D8 x=-112 z=-1 invalid (taxicab)", {-112, -112, -1, -1}, &d8, false, -112, -1},
+            {"D4 d=24 included", {24, 24, 0, 0}, &d4, true, 24, 0},
+            {"D4 d=44 included", {44, 44, 0, 0}, &d4, true, 44, 0},
+            {"D4 d=45 excluded", {45, 45, 0, 0}, &d4, false, 45, 0},
+            {"legacy d=24 included", {24, 24, 0, 0}, &legacy, true, 24, 0},
+            {"legacy d=54 included", {-54, -54, 0, 0}, &legacy, true, -54, 0},
+            {"legacy d=55 excluded", {-55, -55, 0, 0}, &legacy, false, -55, 0},
+            {"legacy d=23 excluded", {-23, -23, 0, 0}, &legacy, false, -23, 0},
+        };
+        int boundaryCases = 0;
+        for (const OneCase& c : cases) {
+            const BedrockCoverage r = cov(one, c.b, *c.m);
+            if (r.valid != c.valid || r.centerX != c.cx || r.centerZ != c.cz) {
+                std::fprintf(stderr,
+                             "FAIL coverage boundary '%s': got valid=%d center=(%d,%d), expected valid=%d center=(%d,%d)\n",
+                             c.name, r.valid ? 1 : 0, r.centerX, r.centerZ, c.valid ? 1 : 0, c.cx,
+                             c.cz);
+            }
+            ++g_checks;
+            EXPECT_EQ(r.valid ? 1 : 0, c.valid ? 1 : 0);
+            EXPECT_EQ(r.centerX, c.cx);
+            EXPECT_EQ(r.centerZ, c.cz);
+            EXPECT_EQ(r.count, c.valid ? 1 : 0);
+            EXPECT_EQ(r.huts.size(), static_cast<std::size_t>(c.valid ? 1 : 0));
+            EXPECT_EQ(r.totalHuts, 1);
+            ++boundaryCases;
+        }
+        std::printf("coverage single-hut boundary cases: %d checked\n", boundaryCases);
+    }
+
+    // Lexicographically smallest feasible center for a single hut (header
+    // tie-break): wide bounds [-200..200]^2.
+    {
+        const BlockBounds wide{-200, 200, -200, 200};
+        const BedrockCoverage d8c = cov(one, wide, d8);
+        EXPECT(d8c.valid);
+        EXPECT_EQ(d8c.count, 1);
+        EXPECT_EQ(d8c.centerX, -112);
+        EXPECT_EQ(d8c.centerZ, 0);
+        const BedrockCoverage d4c = cov(one, wide, d4);
+        EXPECT(d4c.valid);
+        EXPECT_EQ(d4c.centerX, -44);
+        EXPECT_EQ(d4c.centerZ, 0);
+        const BedrockCoverage lc = cov(one, wide, legacy);
+        EXPECT(lc.valid);
+        EXPECT_EQ(lc.centerX, -54);
+        EXPECT_EQ(lc.centerZ, 0);
+    }
+
+    // ---- duplicates collapse; totalHuts keeps the input count ------------
+    {
+        const std::vector<BedrockHut> dup = {{0, 0}, {0, 0}};
+        const BedrockCoverage c = cov(dup, BlockBounds{-100, 100, -100, 100}, d8);
+        EXPECT(c.valid);
+        EXPECT_EQ(c.totalHuts, 2);
+        EXPECT_EQ(c.count, 1);
+        EXPECT_EQ(c.huts.size(), 1);
+        EXPECT_EQ(c.huts[0].x, 0);
+        EXPECT_EQ(c.huts[0].z, 0);
+        EXPECT(c.centerX >= -100 && c.centerX <= 100 && c.centerZ >= -100 && c.centerZ <= 100);
+    }
+
+    // ---- two-hut cluster: maximum is 2, coverage is subset of valid huts --
+    {
+        const std::vector<BedrockHut> two = {{0, 0}, {30, 0}};
+        const BlockBounds wide{-200, 200, -200, 200};
+        for (const BedrockSpawnModel* m : {&d8, &d4, &legacy}) {
+            const BedrockCoverage c = cov(two, wide, *m);
+            EXPECT(c.valid);
+            EXPECT_EQ(c.totalHuts, 2);
+            EXPECT_EQ(c.count, 2);
+            EXPECT_EQ(c.huts.size(), 2);
+            if (c.huts.size() == 2) {
+                EXPECT_EQ(c.huts[0].x, 0);
+                EXPECT_EQ(c.huts[0].z, 0);
+                EXPECT_EQ(c.huts[1].x, 30);
+                EXPECT_EQ(c.huts[1].z, 0);
+            }
+            // Validate every covered hut against the model.
+            for (const BedrockHut& h : c.huts) {
+                const long long dx = (long long)h.x - c.centerX;
+                const long long dz = (long long)h.z - c.centerZ;
+                const long long d2 = dx * dx + dz * dz;
+                EXPECT(d2 >= (long long)m->innerRadius * m->innerRadius);
+                EXPECT(d2 <= (long long)m->outerRadius * m->outerRadius);
+                if (m->chunkTaxicabLimit > 0) {
+                    const int tax = std::abs(floorDiv(h.x, 16) - floorDiv(c.centerX, 16)) +
+                                    std::abs(floorDiv(h.z, 16) - floorDiv(c.centerZ, 16));
+                    EXPECT(tax <= m->chunkTaxicabLimit);
+                }
+            }
+            EXPECT(c.centerX >= -200 && c.centerX <= 200 && c.centerZ >= -200 &&
+                   c.centerZ <= 200);
+        }
+        // Reversed input must give the same plan (input-order independence).
+        const std::vector<BedrockHut> rev = {{30, 0}, {0, 0}};
+        const BedrockCoverage a = cov(two, wide, d8);
+        const BedrockCoverage b = cov(rev, wide, d8);
+        EXPECT_EQ(a.count, b.count);
+        EXPECT_EQ(a.centerX, b.centerX);
+        EXPECT_EQ(a.centerZ, b.centerZ);
+        EXPECT(sameHuts(a.huts, b.huts));
+        // Covered origins must be sorted by (x, z).
+        for (std::size_t i = 1; i < a.huts.size(); ++i) {
+            EXPECT(a.huts[i - 1].x < a.huts[i].x ||
+                   (a.huts[i - 1].x == a.huts[i].x && a.huts[i - 1].z < a.huts[i].z));
+        }
+        // Heuristic-only path (exact scan disabled) still finds both.
+        BedrockCoverageOptions opt;
+        opt.allowExactScan = false;
+        opt.exactScanWorkBudget = 0;
+        const BedrockCoverage h = findBestBedrockCoverage(two, wide, d8, nullptr, opt);
+        EXPECT(h.valid);
+        EXPECT_EQ(h.count, 2);
+        EXPECT_EQ(h.huts.size(), 2);
+    }
+
+    // ---- pre-cancelled solver returns promptly with cancel flag -----------
+    {
+        std::vector<BedrockHut> many;
+        for (int i = 0; i < 20; ++i) many.push_back(BedrockHut{i * 24, 0});
+        std::atomic<bool> cancel{true};
+        bool wasCancelled = false;
+        BedrockCoverageOptions opt;
+        opt.cancelled = &wasCancelled;
+        const BedrockCoverage c =
+            findBestBedrockCoverage(many, BlockBounds{-100, 1000, -1000, 1000}, d8, &cancel, opt);
+        EXPECT(wasCancelled);
+        EXPECT_EQ(c.totalHuts, 20);
+        EXPECT(c.count == static_cast<int>(c.huts.size()));
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Bedrock search pipeline: coverage, versions, simulation distance, threads
+// ---------------------------------------------------------------------------
+void testBedrockSearchPipeline() {
+    // The required vector around (-30984,-15752), 1.21.60–26.10 / D=8.
+    {
+        const SearchOutcome o = bedrockSearch(12345, kBedrockModernId, -30984, -15752, 100, 8, 1);
+        EXPECT(o.error == SearchError::None);
+        EXPECT(o.progress.completed);
+        EXPECT_EQ(o.progress.totalRegions, 1);
+        EXPECT_EQ(o.progress.processedRegions, 1);
+        EXPECT_EQ(o.progress.hits, 1);
+        EXPECT(o.progress.coveragePhase);
+        EXPECT(o.hits.empty());  // Java hits are not used for Bedrock
+        EXPECT_EQ(o.coverage.totalHuts, 1);
+        EXPECT(o.coverage.valid);
+        EXPECT_EQ(o.coverage.count, 1);
+        EXPECT_EQ(o.coverage.huts.size(), 1);
+        EXPECT_EQ(o.coverage.outerRadius, 128);
+        EXPECT_EQ(o.coverage.innerRadius, 24);
+        EXPECT_EQ(o.coverage.chunkTaxicabLimit, 7);
+        EXPECT_EQ(o.coverage.simDistance, 8);
+        EXPECT(!o.coverage.legacySpawn);
+        if (!o.coverage.huts.empty()) {
+            EXPECT_EQ(o.coverage.huts[0].x, -30984);
+            EXPECT_EQ(o.coverage.huts[0].z, -15752);
+        }
+        const long long dx = (long long)o.coverage.centerX + 30984;
+        const long long dz = (long long)o.coverage.centerZ + 15752;
+        const long long d2 = dx * dx + dz * dz;
+        EXPECT(d2 >= 24LL * 24 && d2 <= 128LL * 128);
+        EXPECT(o.coverage.centerX >= -31084 && o.coverage.centerX <= -30884);
+        EXPECT(o.coverage.centerZ >= -15852 && o.coverage.centerZ <= -15652);
+        const int tax = std::abs(floorDiv(-30984, 16) - floorDiv(o.coverage.centerX, 16)) +
+                        std::abs(floorDiv(-15752, 16) - floorDiv(o.coverage.centerZ, 16));
+        EXPECT(tax <= 7);
+        std::printf("Bedrock coverage centre=%d,%d dist2=%lld chunkdiff=%d count=%d\n",
+                    o.coverage.centerX, o.coverage.centerZ, d2, tax, o.coverage.count);
+    }
+    // D=4: shell 24..44, no chunk constraint.
+    {
+        const SearchOutcome o = bedrockSearch(12345, kBedrockModernId, -30984, -15752, 100, 4, 1);
+        EXPECT(o.error == SearchError::None);
+        EXPECT(o.progress.completed);
+        EXPECT_EQ(o.coverage.outerRadius, 44);
+        EXPECT_EQ(o.coverage.chunkTaxicabLimit, 0);
+        EXPECT_EQ(o.coverage.simDistance, 4);
+        EXPECT(o.coverage.valid);
+        EXPECT_EQ(o.coverage.count, 1);
+        const long long dx = (long long)o.coverage.centerX + 30984;
+        const long long dz = (long long)o.coverage.centerZ + 15752;
+        EXPECT(dx * dx + dz * dz >= 24LL * 24 && dx * dx + dz * dz <= 44LL * 44);
+    }
+    // Legacy version group: same candidate origin, but gate fails -> no huts.
+    {
+        const SearchOutcome o =
+            bedrockSearch(12345, kBedrockLegacyId, -30984, -15752, 100, 12, 1);
+        EXPECT(o.error == SearchError::None);
+        EXPECT(o.progress.completed);
+        EXPECT_EQ(o.progress.totalRegions, 1);
+        EXPECT_EQ(o.progress.hits, 0);
+        EXPECT_EQ(o.coverage.totalHuts, 0);
+        EXPECT(!o.coverage.valid);
+        EXPECT_EQ(o.coverage.count, 0);
+        EXPECT(o.hits.empty());
+    }
+    // Candidate origin exactly at the centre with r=0: the single swamp hut is
+    // found (totalHuts=1) but no center can cover it because d=0 < 24.
+    {
+        const SearchOutcome o = bedrockSearch(12345, kBedrockModernId, -30984, -15752, 0, 8, 1);
+        EXPECT(o.error == SearchError::None);
+        EXPECT(o.progress.completed);
+        EXPECT_EQ(o.progress.totalRegions, 1);
+        EXPECT_EQ(o.progress.hits, 1);
+        EXPECT_EQ(o.coverage.totalHuts, 1);
+        EXPECT(!o.coverage.valid);
+        EXPECT_EQ(o.coverage.count, 0);
+    }
+    // No-hut region: totalHuts=0, invalid coverage, still a clean completion.
+    {
+        ProgressLog log;
+        SearchConfig cfg = defaultSearchConfig();
+        cfg.seed = 12345;
+        cfg.platform = Platform::Bedrock;
+        cfg.versionId = kBedrockModernId;
+        cfg.centerX = 0;
+        cfg.centerZ = 0;
+        cfg.radius = 0;
+        cfg.threads = 1;
+        const SearchOutcome o = runSearch(cfg, nullptr, [&log](const SearchProgress& p) { log.add(p); });
+        EXPECT(o.error == SearchError::None);
+        EXPECT(o.progress.completed);
+        EXPECT(o.progress.coveragePhase);
+        EXPECT_EQ(o.progress.totalRegions, 1);
+        EXPECT_EQ(o.progress.processedRegions, 1);
+        EXPECT_EQ(o.progress.hits, 0);
+        EXPECT_EQ(o.coverage.totalHuts, 0);
+        EXPECT(!o.coverage.valid);
+        EXPECT(o.coverage.huts.empty());
+        const std::vector<SearchProgress> ev = log.snapshot();
+        EXPECT(!ev.empty());
+        if (!ev.empty()) {
+            EXPECT(ev.back().completed);
+            EXPECT(ev.back().coveragePhase);
+            EXPECT_EQ(ev.back().hits, 0);
+        }
+    }
+    // Version difference inside one square (centre 0, r=16384):
+    // 1.21.60–26.10 has 25 huts; 1.18 has 33 (its own biome gate).
+    {
+        const SearchOutcome m104 = bedrockSearch(12345, 104, 0, 0, 16384, 8, 4);
+        const SearchOutcome m108 = bedrockSearch(12345, 108, 0, 0, 16384, 8, 4);
+        const SearchOutcome m107 = bedrockSearch(12345, 107, 0, 0, 16384, 8, 4);
+        EXPECT(m104.error == SearchError::None && m108.error == SearchError::None &&
+               m107.error == SearchError::None);
+        EXPECT_EQ(m104.coverage.totalHuts, 25);
+        EXPECT_EQ(m108.coverage.totalHuts, 33);
+        EXPECT_EQ(m107.coverage.totalHuts, 25);
+        EXPECT_EQ(m104.progress.hits, 25);
+        EXPECT_EQ(m108.progress.hits, 33);
+        EXPECT(m104.coverage.valid && m108.coverage.valid && m107.coverage.valid);
+    }
+    // Thread consistency for the Bedrock pipeline (deterministic result order).
+    {
+        SearchOutcome r1 = bedrockSearch(12345, kBedrockModernId, 0, 0, 16384, 8, 1);
+        SearchOutcome r4 = bedrockSearch(12345, kBedrockModernId, 0, 0, 16384, 8, 4);
+        SearchOutcome r12 = bedrockSearch(12345, kBedrockModernId, 0, 0, 16384, 8, 12);
+        for (const SearchOutcome* r : {&r4, &r12}) {
+            EXPECT(r->error == SearchError::None);
+            EXPECT(r->progress.completed);
+            EXPECT_EQ(r->coverage.totalHuts, r1.coverage.totalHuts);
+            EXPECT_EQ(r->coverage.count, r1.coverage.count);
+            EXPECT_EQ(r->coverage.centerX, r1.coverage.centerX);
+            EXPECT_EQ(r->coverage.centerZ, r1.coverage.centerZ);
+            EXPECT(sameHuts(r->coverage.huts, r1.coverage.huts));
+        }
+    }
+    // Simulation distance changes the shell/chunk constraint and coverage.
+    {
+        const SearchOutcome s4 = bedrockSearch(12345, kBedrockModernId, 0, 0, 16384, 4, 4);
+        const SearchOutcome s8 = bedrockSearch(12345, kBedrockModernId, 0, 0, 16384, 8, 4);
+        const SearchOutcome s12 = bedrockSearch(12345, kBedrockModernId, 0, 0, 16384, 12, 4);
+        EXPECT(s4.coverage.valid && s8.coverage.valid && s12.coverage.valid);
+        EXPECT_EQ(s4.coverage.outerRadius, 44);
+        EXPECT_EQ(s4.coverage.chunkTaxicabLimit, 0);
+        EXPECT_EQ(s8.coverage.outerRadius, 128);
+        EXPECT_EQ(s8.coverage.chunkTaxicabLimit, 7);
+        EXPECT_EQ(s12.coverage.outerRadius, 128);
+        EXPECT_EQ(s12.coverage.chunkTaxicabLimit, 11);
+        EXPECT_EQ(s4.coverage.simDistance, 4);
+        EXPECT_EQ(s8.coverage.simDistance, 8);
+        EXPECT_EQ(s12.coverage.simDistance, 12);
+        EXPECT(s12.coverage.count >= s8.coverage.count);
+        EXPECT(s8.coverage.count >= s4.coverage.count);
+        // Validate every covered hut against the corresponding model.
+        auto validate = [](const SearchOutcome& o, const BedrockSpawnModel& m) {
+            for (const BedrockHut& h : o.coverage.huts) {
+                const long long dx = (long long)h.x - o.coverage.centerX;
+                const long long dz = (long long)h.z - o.coverage.centerZ;
+                const long long d2 = dx * dx + dz * dz;
+                if (d2 < (long long)m.innerRadius * m.innerRadius ||
+                    d2 > (long long)m.outerRadius * m.outerRadius)
+                    return false;
+                if (m.chunkTaxicabLimit > 0) {
+                    const int tax = std::abs(floorDiv(h.x, 16) - floorDiv(o.coverage.centerX, 16)) +
+                                    std::abs(floorDiv(h.z, 16) - floorDiv(o.coverage.centerZ, 16));
+                    if (tax > m.chunkTaxicabLimit) return false;
+                }
+            }
+            return true;
+        };
+        EXPECT(validate(s4, bedrockSpawnModel(false, 4)));
+        EXPECT(validate(s8, bedrockSpawnModel(false, 8)));
+        EXPECT(validate(s12, bedrockSpawnModel(false, 12)));
+    }
+    // A square small enough to contain two coverable huts: seed 1, centre 0,
+    // r=8192 has 14 swamp huts; the solver covers at least 2 of them.
+    {
+        const SearchOutcome o = bedrockSearch(1, kBedrockModernId, 0, 0, 8192, 8, 4);
+        EXPECT(o.error == SearchError::None);
+        EXPECT(o.progress.completed);
+        EXPECT_EQ(o.progress.totalRegions, 1089);
+        EXPECT_EQ(o.coverage.totalHuts, 14);
+        EXPECT(o.coverage.valid);
+        EXPECT(o.coverage.count >= 2);
+        EXPECT_EQ(o.coverage.huts.size(), static_cast<std::size_t>(o.coverage.count));
+        EXPECT(o.coverage.count <= o.coverage.totalHuts);
+    }
+
+    // ---- invalid Bedrock search configurations ----------------------------
+    {
+        SearchConfig c = defaultSearchConfig();
+        c.seed = 12345;
+        c.platform = Platform::Bedrock;
+        c.versionId = kBedrockModernId;
+        c.radius = kBedrockMaxRadius + 1;
+        const SearchOutcome o = runSearch(c);
+        EXPECT(o.error == SearchError::InvalidConfiguration);
+        EXPECT_EQ(o.progress.totalRegions, 0);
+        EXPECT_EQ(o.progress.processedRegions, 0);
+        EXPECT(o.hits.empty());
+        EXPECT(!o.coverage.valid);
+    }
+    {
+        SearchConfig c = defaultSearchConfig();
+        c.seed = 12345;
+        c.platform = Platform::Bedrock;
+        c.versionId = 999;  // unknown
+        const SearchOutcome o = runSearch(c);
+        EXPECT(o.error == SearchError::InvalidConfiguration);
+        EXPECT(o.hits.empty());
+        EXPECT(!o.coverage.valid);
+        c.versionId = 0;  // Java group with Bedrock platform
+        const SearchOutcome o2 = runSearch(c);
+        EXPECT(o2.error == SearchError::InvalidConfiguration);
+    }
+
+    // ---- Bedrock cancellation ---------------------------------------------
+    {
+        SearchConfig c = defaultSearchConfig();
+        c.seed = 12345;
+        c.platform = Platform::Bedrock;
+        c.versionId = kBedrockModernId;
+        c.centerX = 0;
+        c.centerZ = 0;
+        c.radius = 262144;  // 1,050,625 regions: long enough to cancel mid-scan
+        c.threads = 4;
+        std::atomic<bool> cancel{false};
+        std::thread t([&] {
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+            cancel.store(true);
+        });
+        const SearchOutcome o = runSearch(c, &cancel);
+        t.join();
+        std::printf("Bedrock cancel: processed=%lld/%lld hits=%d cancelled=%d cov.valid=%d\n",
+                    (long long)o.progress.processedRegions, (long long)o.progress.totalRegions,
+                    o.progress.hits, o.cancelled ? 1 : 0, o.coverage.valid ? 1 : 0);
+        EXPECT(o.error == SearchError::None);
+        EXPECT(o.cancelled);
+        EXPECT(o.progress.cancelled);
+        EXPECT(!o.progress.completed);
+        EXPECT(o.progress.processedRegions < o.progress.totalRegions);
+        EXPECT(!o.coverage.valid);
+    }
+    {
+        const SearchOutcome o = [&] {
+            SearchConfig c = defaultSearchConfig();
+            c.seed = 12345;
+            c.platform = Platform::Bedrock;
+            c.versionId = kBedrockModernId;
+            c.centerX = 0;
+            c.centerZ = 0;
+            c.radius = 16384;
+            c.threads = 1;
+            std::atomic<bool> cancel{true};
+            return runSearch(c, &cancel);
+        }();
+        EXPECT(o.error == SearchError::None);
+        EXPECT(o.cancelled);
+        EXPECT_EQ(o.progress.processedRegions, 0);
+        EXPECT_EQ(o.progress.totalRegions, 4225);
+        EXPECT(!o.progress.completed);
+        EXPECT_EQ(o.progress.hits, 0);
+        EXPECT(!o.coverage.valid);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Biome palette + biome-grid basics
+// ---------------------------------------------------------------------------
+void testBiomePaletteAndGrid() {
+    EXPECT_EQ(biomeColor(6), 0x4B6B3Au);
+    EXPECT(std::string(biomeName(6)) == "swamp");
+    EXPECT_EQ(biomeColor(0), 0x3D6FBEu);
+    EXPECT(std::string(biomeName(0)) == "ocean");
+    EXPECT_EQ(biomeColor(1), 0x8DB360u);
+    EXPECT(std::string(biomeName(1)) == "plains");
+    EXPECT_EQ(biomeColor(-1), 0x2A2A2Au);
+    EXPECT(std::string(biomeName(-1)) == "unknown");
+    EXPECT(std::string(biomeName(9999)) == "unknown");
+    const std::uint32_t unk1 = biomeColor(9999);
+    const std::uint32_t unk2 = biomeColor(9999);
+    EXPECT(unk1 == unk2);
+    EXPECT(unk1 != 0u);
+    EXPECT(unk1 != biomeColor(6));
+
+    const WorldGenSettings js{kKnownSeed, Platform::Java, kJavaDefaultId, 8};
+    const BiomeGrid g = sampleBiomeGrid(js, 13000, -4000, 17000, 0, 20, 12);
+    EXPECT(g.ok);
+    EXPECT(g.error.empty());
+    EXPECT_EQ(g.x0, 13000);
+    EXPECT_EQ(g.x1, 17000);
+    EXPECT_EQ(g.z0, -4000);
+    EXPECT_EQ(g.z1, 0);
+    EXPECT_EQ(g.cols, 20);
+    EXPECT_EQ(g.rows, 12);
+    EXPECT_EQ(g.sampleY, 63);
+    EXPECT_EQ(g.colors.size(), 240);
+    EXPECT(!g.legend.empty());
+    EXPECT(g.legend.size() <= 8);
+    for (std::size_t i = 0; i < g.legend.size(); ++i) {
+        EXPECT(!g.legend[i].name.empty());
+        EXPECT(g.legend[i].rgb == biomeColor(g.legend[i].id));
+        EXPECT(g.legend[i].cells > 0);
+        EXPECT(g.legend[i].id != -1);
+        if (i > 0) EXPECT(g.legend[i - 1].cells >= g.legend[i].cells);
+    }
+    int nonzero = 0;
+    for (std::uint32_t c : g.colors) {
+        if (c != 0u) ++nonzero;
+    }
+    EXPECT_EQ(nonzero, 240);
+    const BiomeGrid g2 = sampleBiomeGrid(js, 13000, -4000, 17000, 0, 20, 12);
+    EXPECT(g2.ok);
+    EXPECT(g2.colors == g.colors);
+
+    // Bedrock grid uses its own biome data and differs from the Java grid.
+    const WorldGenSettings bs{12345, Platform::Bedrock, kBedrockModernId, 8};
+    const BiomeGrid gb = sampleBiomeGrid(bs, 13000, -4000, 17000, 0, 20, 12);
+    EXPECT(gb.ok);
+    EXPECT(gb.error.empty());
+    EXPECT_EQ(gb.colors.size(), 240);
+    EXPECT_EQ(gb.sampleY, 63);
+    EXPECT(!gb.legend.empty());
+    EXPECT(gb.legend.size() <= 8);
+    EXPECT(gb.colors != g.colors);
+    for (const BiomeLegendEntry& e : gb.legend) {
+        EXPECT(!e.name.empty());
+        EXPECT(e.rgb == biomeColor(e.id));
+    }
+
+    // Invalid grids are rejected with a message, never silently sampled.
+    {
+        const BiomeGrid b1 = sampleBiomeGrid(js, 1, 1, 0, 0, 2, 2);
+        EXPECT(!b1.ok);
+        EXPECT(!b1.error.empty());
+        EXPECT(b1.colors.empty());
+        const BiomeGrid b2 = sampleBiomeGrid(js, 0, 0, 10, 10, 0, 2);
+        EXPECT(!b2.ok);
+        EXPECT(!b2.error.empty());
+        const BiomeGrid b3 = sampleBiomeGrid(js, 0, 0, 10, 10, 257, 2);
+        EXPECT(!b3.ok);
+        const BiomeGrid b4 = sampleBiomeGrid(js, -30000000, 0, 0, 10, 2, 2);
+        EXPECT(!b4.ok);
+        EXPECT(!b4.error.empty());
+        const BiomeGrid b5 = sampleBiomeGrid(js, 0, 0, 10, 10, 2, 0);
+        EXPECT(!b5.ok);
+        const WorldGenSettings badWs{1, Platform::Java, 9999, 8};
+        const BiomeGrid b6 = sampleBiomeGrid(badWs, 0, 0, 10, 10, 2, 2);
+        EXPECT(!b6.ok);
+        EXPECT(!b6.error.empty());
+    }
 }
 
 // ---------------------------------------------------------------------------
 // Cancellation, SearchJob state machine, restart, invalid-config errors
 // ---------------------------------------------------------------------------
 void testCancellationAndJob() {
-    // A) cancel flag already set before runSearch: nothing processed, cancelled outcome.
+    const std::int64_t defaultRegions = regionCount(defaultSearchConfig());
+    EXPECT_EQ(defaultRegions, 1050625LL);
+
+    // A) cancel flag already set before runSearch: nothing processed.
     {
         SearchConfig cfg = defaultSearchConfig();
         cfg.seed = kKnownSeed;
@@ -577,7 +1878,7 @@ void testCancellationAndJob() {
         EXPECT(out.progress.cancelled);
         EXPECT(!out.progress.completed);
         EXPECT_EQ(out.progress.processedRegions, 0);
-        EXPECT_EQ(out.progress.totalRegions, 1048576LL);
+        EXPECT_EQ(out.progress.totalRegions, defaultRegions);
         EXPECT(out.hits.empty());
         const std::vector<SearchProgress> events = log.snapshot();
         EXPECT(!events.empty());
@@ -585,20 +1886,21 @@ void testCancellationAndJob() {
             EXPECT(events.back().cancelled);
             EXPECT(!events.back().completed);
             EXPECT_EQ(events.back().processedRegions, 0);
-            EXPECT_EQ(events.back().totalRegions, 1048576LL);
+            EXPECT_EQ(events.back().totalRegions, defaultRegions);
         }
-        std::printf("cancel-before-start: cancelled=%d processed=%lld\n", out.cancelled ? 1 : 0,
+        std::printf("Java cancel-before-start: cancelled=%d processed=%lld\n",
+                    out.cancelled ? 1 : 0,
                     static_cast<long long>(out.progress.processedRegions));
     }
 
     // B) SearchJob state, mid-run cancellation, takeOutcome() semantics.
     SearchConfig big = defaultSearchConfig();
     big.seed = 0;
-    big.regionMinX = -1024;
-    big.regionMaxX = 1023;
-    big.regionMinZ = -1024;
-    big.regionMaxZ = 1023;
+    big.centerX = 0;
+    big.centerZ = 0;
+    big.radius = 524287;  // blocks -> regions -1024..1023 (4,194,304)
     big.threads = 2;
+    EXPECT_EQ(regionCount(big), 4194304LL);
 
     SearchJob job;
     EXPECT(!job.isRunning());
@@ -652,14 +1954,12 @@ void testCancellationAndJob() {
     EXPECT(outcome.progress.processedRegions < outcome.progress.totalRegions);
     EXPECT_EQ(outcome.progress.hits, static_cast<int>(outcome.hits.size()));
 
-    // takeOutcome() moves the result out; a second call yields a default outcome.
     {
         const SearchOutcome second = job.takeOutcome();
         EXPECT(second.hits.empty());
         EXPECT(!second.progress.completed);
         EXPECT_EQ(second.progress.totalRegions, 0);
     }
-    // progress() keeps the final snapshot after the outcome has been taken.
     {
         const SearchProgress after = job.progress();
         EXPECT(after.cancelled);
@@ -667,11 +1967,12 @@ void testCancellationAndJob() {
         EXPECT_EQ(after.totalRegions, 4194304LL);
     }
 
-    // C) restart the same SearchJob after cancellation: no stale hits leak through.
+    // C) restart the same SearchJob after cancellation: no stale hits leak.
     SearchConfig small = defaultSearchConfig();
     small.seed = kKnownSeed;
-    small.regionMinX = small.regionMaxX = 29;
-    small.regionMinZ = small.regionMaxZ = -6;
+    small.centerX = 15008;
+    small.centerZ = -2784;
+    small.radius = 0;
     small.threads = 1;
     EXPECT(job.start(small));
     job.wait();
@@ -694,26 +1995,37 @@ void testCancellationAndJob() {
     // D) invalid configuration through runSearch and SearchJob: error, not a crash.
     {
         SearchConfig invalid = defaultSearchConfig();
-        invalid.regionMinX = 5;
-        invalid.regionMaxX = 4;
+        invalid.centerX = kWorldBorder + 1;
         const SearchOutcome direct = runSearch(invalid);
-        EXPECT(direct.error == SearchError::InternalError);
+        EXPECT(direct.error == SearchError::InvalidConfiguration);
         EXPECT(direct.hits.empty());
         EXPECT(!direct.progress.completed);
         EXPECT(!direct.cancelled);
+        EXPECT_EQ(direct.progress.totalRegions, 0);
 
         SearchConfig badY = defaultSearchConfig();
         badY.lowYThreshold = 321;
         const SearchOutcome directY = runSearch(badY);
-        EXPECT(directY.error == SearchError::InternalError);
+        EXPECT(directY.error == SearchError::InvalidConfiguration);
         EXPECT(directY.hits.empty());
+
+        // runSearch rejects unknown / cross-platform version ids even though
+        // validateSearchConfig itself only covers the geometry/limit fields.
+        SearchConfig badVersion = defaultSearchConfig();
+        badVersion.versionId = 9999;
+        const SearchOutcome directV = runSearch(badVersion);
+        EXPECT(directV.error == SearchError::InvalidConfiguration);
+        EXPECT(directV.hits.empty());
+        badVersion.versionId = 104;
+        const SearchOutcome directCross = runSearch(badVersion);
+        EXPECT(directCross.error == SearchError::InvalidConfiguration);
 
         SearchJob errorJob;
         EXPECT(errorJob.start(invalid));
         errorJob.wait();
         EXPECT(errorJob.isFinished());
         const SearchOutcome fromJob = errorJob.takeOutcome();
-        EXPECT(fromJob.error == SearchError::InternalError);
+        EXPECT(fromJob.error == SearchError::InvalidConfiguration);
         EXPECT(!fromJob.progress.completed);
         EXPECT(!fromJob.cancelled);
         EXPECT(fromJob.hits.empty());
@@ -743,17 +2055,17 @@ void testCancellationAndJob() {
 int main(int argc, char** argv) {
     if (argc > 1 && std::strcmp(argv[1], "--benchmark") == 0) {
         SearchConfig config = defaultSearchConfig();
-        config.seed = kKnownSeed;
-        int radius = 512;
-        bool haveRect = false;
         int repeat = 1;
         bool dump = false;
         for (int i = 2; i < argc; ++i) {
             const char* opt = argv[i];
             auto value = [&]() -> const char* { return i + 1 < argc ? argv[++i] : ""; };
             if (std::strcmp(opt, "--radius") == 0) {
-                radius = std::atoi(value());
-                haveRect = false;
+                config.radius = std::atoll(value());
+            } else if (std::strcmp(opt, "--center-x") == 0) {
+                config.centerX = std::atoll(value());
+            } else if (std::strcmp(opt, "--center-z") == 0) {
+                config.centerZ = std::atoll(value());
             } else if (std::strcmp(opt, "--threads") == 0) {
                 config.threads = std::atoi(value());
             } else if (std::strcmp(opt, "--seed") == 0) {
@@ -763,18 +2075,18 @@ int main(int argc, char** argv) {
                 }
             } else if (std::strcmp(opt, "--threshold") == 0) {
                 config.lowYThreshold = std::atoi(value());
-            } else if (std::strcmp(opt, "--min-x") == 0) {
-                config.regionMinX = std::atoi(value());
-                haveRect = true;
-            } else if (std::strcmp(opt, "--max-x") == 0) {
-                config.regionMaxX = std::atoi(value());
-                haveRect = true;
-            } else if (std::strcmp(opt, "--min-z") == 0) {
-                config.regionMinZ = std::atoi(value());
-                haveRect = true;
-            } else if (std::strcmp(opt, "--max-z") == 0) {
-                config.regionMaxZ = std::atoi(value());
-                haveRect = true;
+            } else if (std::strcmp(opt, "--platform") == 0) {
+                if (std::strcmp(value(), "bedrock") == 0) {
+                    config.platform = Platform::Bedrock;
+                    config.versionId = defaultVersionId(Platform::Bedrock);
+                } else {
+                    config.platform = Platform::Java;
+                    config.versionId = defaultVersionId(Platform::Java);
+                }
+            } else if (std::strcmp(opt, "--version") == 0) {
+                config.versionId = std::atoi(value());
+            } else if (std::strcmp(opt, "--sim-distance") == 0) {
+                config.bedrockSimDistance = std::atoi(value());
             } else if (std::strcmp(opt, "--repeat") == 0) {
                 repeat = std::atoi(value());
             } else if (std::strcmp(opt, "--dump") == 0) {
@@ -785,46 +2097,62 @@ int main(int argc, char** argv) {
             }
         }
         if (repeat < 1) repeat = 1;
-        if (!haveRect) {
-            config.regionMinX = -radius;
-            config.regionMaxX = radius - 1;
-            config.regionMinZ = -radius;
-            config.regionMaxZ = radius - 1;
-        }
-        double best = 1e30;
+
         std::vector<double> times;
-        int lastHits = -1;
         SearchOutcome outcome;
+        int lastHits = -1;
+        int lastCoverage = -1;
         for (int r = 0; r < repeat; ++r) {
             const auto start = std::chrono::steady_clock::now();
             outcome = runSearch(config);
             const double elapsed = elapsedSince(start);
             times.push_back(elapsed);
-            if (elapsed < best) best = elapsed;
+            const int hitValue = config.platform == Platform::Bedrock
+                                     ? outcome.progress.hits
+                                     : static_cast<int>(outcome.hits.size());
             std::printf(
                 "benchmark: seed=%lld regions=%lld threads=%d threshold=%d elapsed=%.3fs "
-                "throughput=%.2fMregions/s hits=%zu error=%d cancelled=%d completed=%d "
+                "throughput=%.2fMregions/s hits=%d error=%d cancelled=%d completed=%d "
                 "processed=%lld\n",
                 static_cast<long long>(config.seed),
                 static_cast<long long>(outcome.progress.totalRegions), config.threads,
                 config.lowYThreshold, elapsed,
                 elapsed > 0.0 ? static_cast<double>(outcome.progress.totalRegions) / elapsed / 1e6
                               : 0.0,
-                outcome.hits.size(), static_cast<int>(outcome.error), outcome.cancelled ? 1 : 0,
+                hitValue, static_cast<int>(outcome.error), outcome.cancelled ? 1 : 0,
                 outcome.progress.completed ? 1 : 0,
                 static_cast<long long>(outcome.progress.processedRegions));
-            if (lastHits >= 0 && lastHits != static_cast<int>(outcome.hits.size())) {
+            if (lastHits >= 0 && lastHits != hitValue) {
                 std::fprintf(stderr, "ERROR: hit count changed between runs\n");
                 return 1;
             }
-            lastHits = static_cast<int>(outcome.hits.size());
+            lastHits = hitValue;
+            if (config.platform == Platform::Bedrock) {
+                if (lastCoverage >= 0 && lastCoverage != outcome.coverage.count) {
+                    std::fprintf(stderr, "ERROR: coverage count changed between runs\n");
+                    return 1;
+                }
+                lastCoverage = outcome.coverage.count;
+            }
         }
+        const double best = *std::min_element(times.begin(), times.end());
         std::sort(times.begin(), times.end());
         if (repeat > 1) {
             std::printf("benchmark summary: runs=%d best=%.3fs median=%.3fs\n", repeat, best,
                         times[times.size() / 2]);
         }
-        if (dump) {
+        if (config.platform == Platform::Bedrock) {
+            std::printf("coverage: valid=%d count=%d center=(%d,%d) totalHuts=%d outer=%d tax=%d legacy=%d\n",
+                        outcome.coverage.valid ? 1 : 0, outcome.coverage.count,
+                        outcome.coverage.centerX, outcome.coverage.centerZ,
+                        outcome.coverage.totalHuts, outcome.coverage.outerRadius,
+                        outcome.coverage.chunkTaxicabLimit, outcome.coverage.legacySpawn ? 1 : 0);
+            if (!dump) {
+                for (const BedrockHut& h : outcome.coverage.huts) {
+                    std::printf("  covered x=%d z=%d\n", h.x, h.z);
+                }
+            }
+        } else if (dump) {
             for (const SearchHit& h : outcome.hits) {
                 std::printf("hit %d %d %d\n", h.approxY, h.x, h.z);
             }
@@ -839,11 +2167,20 @@ int main(int argc, char** argv) {
 
     std::printf("WitchFinder %s core regression tests\n", kAppVersion);
     testSeedParsingAndConfig();
-    testStructureAndBiome();
-    testEstimateKnownPoints();
+    testVersionRegistry();
+    testJavaVersionGroups();
+    testKnownPointsAndEstimate();
+    testEarlyStopCorrectness();
     testKnownRegionsEndToEnd();
+    testCenterRadiusBoundaries();
     testSearchSmallRange();
     testThreadConsistencyAndSorting();
+    testBedrockSpawnModel();
+    testBedrockAdapterVectors();
+    testBedrockWindowVectors();
+    testBedrockCoverageSolver();
+    testBedrockSearchPipeline();
+    testBiomePaletteAndGrid();
     testCancellationAndJob();
 
     if (g_failures == 0) {

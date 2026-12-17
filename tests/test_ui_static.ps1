@@ -1,7 +1,7 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-    Static review checks for the WitchFinder v0.2 QML UI <-> QmlBridge boundary.
+    Static review checks for the WitchFinder v0.3 QML UI <-> QmlBridge boundary.
 
 .DESCRIPTION
     Complements tests/test_ui_smoke.ps1 (runtime screenshots) with cheap,
@@ -16,14 +16,15 @@
         hook), so startup is offline;
       * placeholder features are visibly marked (preview / planned / not wired)
         and the batch SeedsPage neither reads backend.hits nor calls start();
-      * results are populated only from SearchJob's SearchOutcome.hits, never
-        from hard-coded/demo values; the SearchPage result model is backend.hits;
-      * copy /tp logic: tpOf() uses the bridge-provided hit.tp (built from
-        tpCommand()); copyHit() calls backend.copyText(); the row click and the
-        copy chip both call copyHit();
+      * Java results are populated only from SearchJob's SearchOutcome.hits;
+        Bedrock rows come from SearchOutcome.coverage.huts (page.covHuts);
+        version options come from the registry; the biome map uses biomeGrid();
+      * copy /tp logic: tpOfRow() uses the bridge-provided hit.tp (built from
+        tpCommand()) or the Bedrock /tp x ~ z form; copyRow()/copyAfkCenter()
+        call backend.copyText(); row clicks and copy chips call copyRow();
       * the command terminal implements all nine documented commands;
       * all documented WITCHFINDER_* env hooks exist in src/main.cpp;
-      * version is 0.2.0 in types.h / CMakeLists / CMake project.
+      * version is 0.3.0 in types.h / CMakeLists / CMake project.
 #>
 [CmdletBinding()]
 param([string]$RepoRoot = "")
@@ -83,7 +84,7 @@ $bridgeText = Read-Text $bridgePath
 $headerText = Read-Text $headerPath
 $mainText = Read-Text $mainPath
 
-Write-Host "== WitchFinder v0.2 UI static checks =="
+Write-Host "== WitchFinder v0.3 UI static checks =="
 Write-Host "[INFO] QML files=$($qmlFiles.Count)"
 
 # 1. backend.* references vs QmlBridge declarations -------------------------
@@ -172,15 +173,20 @@ Check ($clearCount -ge 3) "QmlBridge clears hits_ on reset/start/finish (count=$
 Check ($bridgeText -match 'for \(const SearchHit& h : outcome\.hits\)') "QmlBridge converts only outcome.hits from SearchJob into QML rows"
 Check ($bridgeText -match 'item\.insert\(QStringLiteral\("approxY"\), h\.approxY\)') "QML row approxY comes from the SearchHit field"
 Check ($bridgeText -notmatch '15008') "QmlBridge contains no hard-coded example hit (15008)"
-Check (($searchText -match 'return \(backend\.platform === 0 && backend\.mode === 0\) \? backend\.hits : \[\]') -and ($searchText -match 'model:\s*page\.activeHits')) "SearchPage result list is bound to backend.hits (gated to Java + low-Y mode)"
+Check (($searchText -match 'return \(!page\.isBedrock && backend\.mode === 0\) \? backend\.hits : \[\]') -and ($searchText -match 'model:\s*page\.activeHits')) "SearchPage Java result list is bound to backend.hits (gated to Java + low-Y/coverage mode)"
+Check (($searchText -match 'readonly property var covHuts: \(page\.isBedrock && page\.coverage && page\.coverage\.huts\) \? page\.coverage\.huts : \[\]') -and ($searchText -match 'model:\s*page\.covHuts')) "SearchPage Bedrock rows derive from backend.coverage.huts (model: page.covHuts)"
+Check ($bridgeText -match 'coverageToVariant\(outcome\.coverage\)') "QmlBridge converts only SearchOutcome.coverage into the Bedrock coverage map"
+Check ($bridgeText -match 'versionsForPlatform\(' -and $bridgeText -match 'versionOptions') "QmlBridge derives versionOptions from the version registry for the current platform"
+Check ($bridgeText -match 'sampleBiomeGrid\(' -and $qmlText -match 'backend\.biomeGrid\(') "biome map only calls QmlBridge::biomeGrid -> sampleBiomeGrid (no hard-coded map data)"
 Check ($qmlText -notmatch 'ListElement\s*\{\s*[^}]*approxY') "no hard-coded ListElement result rows in QML"
 
 # 6. COPY /tp logic ----------------------------------------------------------
-Check ($searchText -match 'function tpOf\(hit\)' -and $searchText -match 'if \(hit\.tp && hit\.tp\.length > 0\) return hit\.tp') "SearchPage tpOf() prefers the bridge-provided hit.tp (with /tp x y z fallback)"
-Check ($searchText -match 'backend\.copyText\(tp\)') "copyHit() writes the /tp command through backend.copyText()"
+Check ($searchText -match 'function tpOfRow\(row\)' -and $searchText -match 'if \(row\.tp && row\.tp\.length > 0\) return row\.tp') "SearchPage tpOfRow() prefers the bridge-provided hit.tp (with /tp x y z fallback)"
+Check ($searchText -match 'function copyRow\(row\)[\s\S]{0,220}backend\.copyText\(tp\)' -and $searchText -match 'function copyAfkCenter\(\)[\s\S]{0,220}backend\.copyText\(tp\)') "copyRow()/copyAfkCenter() write the /tp command through backend.copyText()"
+Check ($searchText -match 'function tpAfk\(\)[\s\S]{0,200}"/tp " \+ c\.centerX \+ " ~ " \+ c\.centerZ') "Bedrock AFK copy uses the coverage center (/tp x ~ z)"
 Check ($bridgeText -match 'item\.insert\(QStringLiteral\("tp"\), QString::fromStdString\(tpCommand\(h\)\)\)') "QmlBridge builds hit.tp with tpCommand(h)"
-Check ($searchText -match 'onClicked:\s*\{\s*page\.selectedIndex = index\s*page\.copyHit\(modelData\)') "the row copy chip calls copyHit(modelData)"
-Check ($searchText -match 'onClicked:\s*page\.activateHit\(index\)' -and $searchText -match 'function activateHit\(index\)[\s\S]{0,220}page\.copyHit\(page\.activeHits\[index\]\)') "clicking a result row selects it and copies /tp"
+Check (([regex]::Matches($searchText, 'page\.selectedIndex = index\s*page\.copyRow\(modelData\)')).Count -ge 2) "both Java and Bedrock row copy chips call copyRow(modelData)"
+Check ($searchText -match 'onClicked: page\.activateRow\(index\)' -and $searchText -match 'function activateRow\(index\)[\s\S]{0,220}page\.copyRow\(page\.rowForIndex\(index\)\)') "clicking a result row selects it and copies /tp (Java + Bedrock rowForIndex)"
 Check ($bridgeText -match 'clipboard\(\)\)\s*clipboard->setText\(text\)') "QmlBridge::copyText writes to QGuiApplication::clipboard()"
 Check ($searchText -notmatch 'copyText\("') "QML never calls copyText with a hard-coded command"
 
@@ -200,17 +206,20 @@ $hooks = @("WITCHFINDER_SEED", "WITCHFINDER_AUTOSTART", "WITCHFINDER_SHOT", "WIT
     "WITCHFINDER_PAGE", "WITCHFINDER_OVERLAY", "WITCHFINDER_DARK", "WITCHFINDER_LOCALE",
     "WITCHFINDER_MODE", "WITCHFINDER_PLATFORM", "WITCHFINDER_ACTIVITY", "WITCHFINDER_ACTIVITY_TAB",
     "WITCHFINDER_CHECK_UPDATES", "WITCHFINDER_WIDTH", "WITCHFINDER_HEIGHT",
-    "WITCHFINDER_LOCALE_AFTER", "WITCHFINDER_LOCALE_AFTER_MS")
+    "WITCHFINDER_LOCALE_AFTER", "WITCHFINDER_LOCALE_AFTER_MS",
+    "WITCHFINDER_VERSION", "WITCHFINDER_CENTER_X", "WITCHFINDER_CENTER_Z",
+    "WITCHFINDER_RADIUS", "WITCHFINDER_SIM_DISTANCE", "WITCHFINDER_RESET_SETTINGS")
 $missingHooks = @($hooks | Where-Object { $mainText -notmatch [regex]::Escape($_) })
 Check ($missingHooks.Count -eq 0) ("main.cpp implements all $($hooks.Count) WITCHFINDER_* QA env hooks (missing: " + ($missingHooks -join ", ") + ")")
+Check ($mainText -match 'WITCHFINDER_RESET_SETTINGS[\s\S]{0,300}settings\.clear\(\)') "WITCHFINDER_RESET_SETTINGS clears QSettings before the bridge is constructed"
 Check ([regex]::IsMatch($mainText, 'connect\(\s*&bridge,\s*&(?:witchfinder::)?QmlBridge::localeChanged,\s*&engine,\s*&QQmlEngine::retranslate\s*\)', [System.Text.RegularExpressions.RegexOptions]::Singleline)) "main.cpp retranslates QML on runtime locale change (QQmlEngine::retranslate)"
 Check ($mainText -match 'engine\.loadFromModule\(QStringLiteral\("WitchFinder"\),\s*QStringLiteral\("Main"\)\)') "main.cpp loads the compiled WitchFinder/Main QML module"
 
 # 9. Version / branding ------------------------------------------------------
 $typesText = Read-Text (Join-Path $RepoRoot "src\core\model\types.h")
 $cmakeText = Read-Text (Join-Path $RepoRoot "CMakeLists.txt")
-Check ($typesText -match 'kAppVersion\s*=\s*"0\.2\.0"') "kAppVersion is 0.2.0"
-Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.2\.0') "CMake project is WitchFinder 0.2.0"
+Check ($typesText -match 'kAppVersion\s*=\s*"0\.3\.0"') "kAppVersion is 0.3.0"
+Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.3\.0') "CMake project is WitchFinder 0.3.0"
 Check ($cmakeText -match 'WITCHFINDER_BUILD_GUI' -and $cmakeText -match 'WITCHFINDER_BUILD_TESTS') "CMake uses WITCHFINDER_BUILD_GUI / WITCHFINDER_BUILD_TESTS options"
 
 if ($script:failures -eq 0) {
