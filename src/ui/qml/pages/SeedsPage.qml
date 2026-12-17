@@ -322,8 +322,8 @@ Item {
                                             { k: qsTranslate("WitchFinder", "世界类型"), v: qsTranslate("WitchFinder", "普通世界") },
                                             { k: qsTranslate("WitchFinder", "版本"), v: qsTranslate("WitchFinder", "跟随工作台（按平台分组）") },
                                             { k: qsTranslate("WitchFinder", "搜索范围"), v: qsTranslate("WitchFinder", "跟随工作台（自定义中心 / 半径）") },
-                                            { k: qsTranslate("WitchFinder", "Y 门槛"), v: qsTranslate("WitchFinder", "估算 Y ≤ −40") },
-                                            { k: qsTranslate("WitchFinder", "排序"), v: qsTranslate("WitchFinder", "估算 Y 升序") },
+                                            { k: qsTranslate("WitchFinder", "Y 门槛"), v: qsTranslate("WitchFinder", "Y ≤ −40") },
+                                            { k: qsTranslate("WitchFinder", "排序"), v: qsTranslate("WitchFinder", "Y 升序") },
                                             { k: qsTranslate("WitchFinder", "线程"), v: backend.threadCount + qsTranslate("WitchFinder", " 线程（自动）") }
                                         ]
                                     }
@@ -350,7 +350,7 @@ Item {
                             }
                             Text {
                                 Layout.fillWidth: true
-                                text: qsTranslate("WitchFinder", "批量筛选将复用与单种子搜索相同的平台 / 版本 / 范围与估算或覆盖规则；每个种子独立输出。")
+                            text: qsTranslate("WitchFinder", "批量筛选将复用与单种子搜索相同的平台 / 版本 / 范围与精度档或覆盖规则；每个种子独立输出。")
                                 color: Theme.muted
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 9
@@ -461,7 +461,7 @@ Item {
                         }
                         Text {
                             Layout.preferredWidth: 86
-                            text: qsTranslate("WitchFinder", "最低估算 Y")
+                            text: qsTranslate("WitchFinder", "最低 Y")
                             color: Theme.muted
                             font.family: Theme.fontFamily
                             font.pixelSize: 9

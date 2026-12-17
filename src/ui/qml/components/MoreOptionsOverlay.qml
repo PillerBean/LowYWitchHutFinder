@@ -18,7 +18,8 @@ AppModal {
         s += (backend.isBedrock ? "Bedrock · " : "Java · ") + backend.versionLabel
         s += " · " + backend.scopeSummary
         s += backend.isBedrock ? (" · " + qsTranslate("WitchFinder", "球壳覆盖搜索"))
-                               : (" · " + qsTranslate("WitchFinder", "估算 Y ≤ ") + backend.threshold)
+                               : (" · " + (backend.javaExact ? qsTranslate("WitchFinder", "精确 Y ≤ ")
+                                                             : qsTranslate("WitchFinder", "估算 Y ≤ ")) + backend.threshold)
         return s
     }
 
@@ -56,7 +57,7 @@ AppModal {
                   hint: qsTranslate("WitchFinder", "已在「搜索设置」按平台分组可选；更多版本随上游更新补充"),
                   pill: qsTranslate("WitchFinder", "可选"), tone: "brand" },
                 { title: qsTranslate("WitchFinder", "平台"), value: backend.isBedrock ? qsTranslate("WitchFinder", "基岩版") : "Java",
-                  hint: qsTranslate("WitchFinder", "Java 低 Y 估算与 Bedrock 球壳覆盖均可搜索"),
+                  hint: qsTranslate("WitchFinder", "Java 低 Y 筛选（精确档 / 近似档）与 Bedrock 球壳覆盖均可搜索"),
                   pill: qsTranslate("WitchFinder", "可用"), tone: "brand" },
                 { title: qsTranslate("WitchFinder", "搜索范围"), value: qsTranslate("WitchFinder", "自定义中心 + 半径"),
                   hint: qsTranslate("WitchFinder", "中心 X/Z 与半径 R 可调（已按世界边界裁剪）；快捷范围预设规划中"),
@@ -64,9 +65,21 @@ AppModal {
                 { title: qsTranslate("WitchFinder", "世界类型"), value: qsTranslate("WitchFinder", "普通世界"),
                   hint: qsTranslate("WitchFinder", "巨型生物群系、单一沼泽群系规划中"),
                   pill: qsTranslate("WitchFinder", "规划中"), tone: "amber" },
-                { title: qsTranslate("WitchFinder", "精度模式"), value: backend.isBedrock ? qsTranslate("WitchFinder", "球壳覆盖模型") : qsTranslate("WitchFinder", "地形估算"),
-                  hint: qsTranslate("WitchFinder", "真实生成验证规划中；当前结果均为估算 / 几何近似"),
-                  pill: backend.isBedrock ? qsTranslate("WitchFinder", "模型") : qsTranslate("WitchFinder", "估算"), tone: "amber" },
+                { title: qsTranslate("WitchFinder", "精度模式"),
+                  value: backend.isBedrock
+                         ? qsTranslate("WitchFinder", "球壳覆盖模型")
+                         : (backend.javaExact ? qsTranslate("WitchFinder", "第三方精确档")
+                                              : qsTranslate("WitchFinder", "近似估算")),
+                  hint: backend.isBedrock
+                        ? qsTranslate("WitchFinder", "旧组 D≥6 的 96 格限制已建模；1.20–1.20.41 子集未建模；真实生成验证规划中")
+                        : (backend.javaExact
+                           ? qsTranslate("WitchFinder", "LowYSwampHut 2.0.3；支持 26.3/26.2/1.21.6–26.1.2/1.21.5；26.4/1.21.4/1.21–1.21.3 近似")
+                           : qsTranslate("WitchFinder", "当前版本暂无第三方精确引擎（支持 26.3/26.2/1.21.6–26.1.2/1.21.5）；真实生成验证规划中")),
+                  pill: backend.isBedrock
+                        ? qsTranslate("WitchFinder", "模型")
+                        : (backend.javaExact ? qsTranslate("WitchFinder", "精确档")
+                                             : qsTranslate("WitchFinder", "估算")),
+                  tone: backend.isBedrock ? "amber" : (backend.javaExact ? "brand" : "amber") },
                 { title: qsTranslate("WitchFinder", "线程数"), value: backend.threadCount + qsTranslate("WitchFinder", " 线程（自动）"),
                   hint: qsTranslate("WitchFinder", "逻辑核心 ") + backend.hardwareThreads + qsTranslate("WitchFinder", "；自定义线程数规划中"),
                   pill: qsTranslate("WitchFinder", "自动"), tone: "brand" },

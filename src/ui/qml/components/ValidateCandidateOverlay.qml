@@ -60,7 +60,9 @@ AppModal {
                 Layout.fillWidth: true
                 text: root.hasCandidate
                       ? qsTranslate("WitchFinder", "已选候选 #") + root.rank
-                        + qsTranslate("WitchFinder", " · 估算 Y ") + root.approxY
+                        + " · " + (backend.javaExact ? qsTranslate("WitchFinder", "精确 Y")
+                                                     : qsTranslate("WitchFinder", "估算 Y"))
+                        + " " + root.approxY
                         + qsTranslate("WitchFinder", "（来自结果列表，尚未真实验证）")
                       : qsTranslate("WitchFinder", "尚未选择候选：请先在结果列表中选择一行，再打开验证。")
                 color: Theme.ink2
@@ -72,6 +74,11 @@ AppModal {
                 visible: root.hasCandidate
                 text: qsTranslate("WitchFinder", "待验证")
                 tone: "amber"
+            }
+            StatusPill {
+                visible: root.hasCandidate && backend.javaExact
+                text: qsTranslate("WitchFinder", "第三方精确档")
+                tone: "brand"
             }
         }
     }
@@ -97,8 +104,9 @@ AppModal {
             onTextChanged: if (text !== root.xText) root.xText = text
         }
         Field {
-            label: qsTranslate("WitchFinder", "估算 Y")
-            placeholder: "-55"
+            label: backend.javaExact ? qsTranslate("WitchFinder", "精确 Y")
+                                      : qsTranslate("WitchFinder", "估算 Y")
+            placeholder: backend.javaExact ? "-54" : "-55"
             text: root.yText
             mono: true
             Layout.fillWidth: true
@@ -145,7 +153,9 @@ AppModal {
                 }
                 Text {
                     Layout.fillWidth: true
-                    text: qsTranslate("WitchFinder", "v0.3 的 Java 结果仍只提供估算 Y 与群系门 / 地形估算；官方生成 oracle 的真实生成验证尚未接入（Bedrock 的覆盖结果同样是几何模型，不估算 Y）。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。")
+                    text: backend.javaExact
+                          ? qsTranslate("WitchFinder", "精确档使用第三方 LowYSwampHutFinderBase 2.0.3（含含水层与雕刻层、真实沼泽群系门），但它不是官方游戏内实测或真实结构生成；官方生成 oracle 的真实生成验证尚未接入。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。")
+                          : qsTranslate("WitchFinder", "近似档的 Java 结果只提供估算 Y 与群系门 / 地形估算；官方生成 oracle 的真实生成验证尚未接入。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。")
                     color: Theme.ink2
                     font.family: Theme.fontFamily
                     font.pixelSize: 10
@@ -160,7 +170,9 @@ AppModal {
         heading: qsTranslate("WitchFinder", "接入后将检查")
         lines: [
             qsTranslate("WitchFinder", "候选原点是否属于该区域、群系门是否通过、雕刻与含水层后的真实 footprint 高度，以及结构 piece 是否能实际生成。"),
-            qsTranslate("WitchFinder", "验证会按当前所选版本组进行；验证结果将与本页的估算 Y 并列展示；在此之前，结果表中的「验证」列仅表示「估算」。")
+            backend.javaExact
+                ? qsTranslate("WitchFinder", "验证会按当前所选版本组进行；验证结果将与本页的精确 Y 并列展示；在此之前，结果表中的「验证」列显示「精确」（第三方精确档），不代表已进游戏验证。")
+                : qsTranslate("WitchFinder", "验证会按当前所选版本组进行；验证结果将与本页的估算 Y 并列展示；在此之前，结果表中的「验证」列仅表示「估算」。")
         ]
     }
 }
